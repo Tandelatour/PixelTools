@@ -1,0 +1,56 @@
+import { Events, type NotificationInfo } from "@/Events";
+import type { JQueryEvent } from "@/lib/jquery-1.8.0";
+import { Dom } from "@/utils/Dom";
+import { assertInitialized } from "@/utils/core";
+
+export class NotificationController {
+  /**
+   * @public
+   */
+  init(): void {
+    $.subscribe(Events.SHOW_NOTIFICATION, this.displayMessage_.bind(this));
+    $.subscribe(Events.HIDE_NOTIFICATION, this.removeMessage_.bind(this));
+  }
+
+  /**
+   * @private
+   */
+  displayMessage_(_evt: JQueryEvent, messageInfo: NotificationInfo): void {
+    this.removeMessage_();
+
+    const message = document.createElement("div");
+    message.id = "user-message";
+    message.className = "user-message";
+    // Messages often carry user values (file or palette names): they are
+    // plain text unless the sender marks them as trusted markup.
+    if (messageInfo.html) {
+      message.innerHTML = messageInfo.content;
+    } else {
+      message.textContent = messageInfo.content;
+    }
+    message.insertAdjacentHTML(
+      "beforeend",
+      '<div title="Close message" class="close">x</div>'
+    );
+    document.body.appendChild(message);
+
+    Dom.getElement<HTMLElement>(".close", message).addEventListener(
+      "click",
+      this.removeMessage_.bind(this)
+    );
+
+    if (messageInfo.hideDelay) {
+      window.setTimeout(this.removeMessage_.bind(this), messageInfo.hideDelay);
+    }
+  }
+
+  /**
+   * @private
+   */
+  removeMessage_(): void {
+    const message = document.querySelector("#user-message");
+    if (message) {
+      assertInitialized(message.parentNode, "parentNode").removeChild(message);
+    }
+  }
+}

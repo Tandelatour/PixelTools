@@ -1,0 +1,328 @@
+type Locale = "en" | "fr";
+
+type I18nApi = {
+  t: (text: string) => string;
+  translateHtml: (html: string) => string;
+  translateDocument: () => void;
+  getLocale: () => Locale;
+  setLocale: (locale: Locale) => void;
+};
+
+const STORAGE_KEY = "piskel.locale";
+
+// English is the source language. Keeping strings as keys lets legacy HTML
+// templates participate in localisation without changing their structure.
+const french: Record<string, string> = {
+  "Loading Piskel ...": "Chargement de Piskel…",
+  "New Piskel": "Nouveau Piskel",
+  "Layer 1": "Calque 1",
+  "This will replace your current animation, are you sure you want to continue?":
+    "Cette action remplacera votre animation actuelle. Voulez-vous continuer ?",
+  "This will erase your current workspace. Continue ?":
+    "Cette action effacera votre espace de travail actuel. Continuer ?",
+  "Are you sure you want to delete this session?":
+    "Voulez-vous vraiment supprimer cette session ?",
+  "Your current sprite has unsaved changes. Are you sure you want to quit?":
+    "Votre sprite actuel comporte des modifications non enregistrées. Voulez-vous vraiment quitter ?",
+  "This will erase your current piskel. Continue ?":
+    "Cette action effacera votre Piskel actuel. Continuer ?",
+  "This will permanently DELETE this piskel from your computer. Continue ?":
+    "Cette action supprimera définitivement ce Piskel de votre ordinateur. Continuer ?",
+  "Keyboard shortcuts": "Raccourcis clavier",
+  "Performance problem detected, learn more.":
+    "Problème de performances détecté : en savoir plus.",
+  "Create a new sprite": "Créer un nouveau sprite",
+  "Create a character workspace": "Créer un espace de personnage",
+  Character: "Personnage",
+  "Character 2D": "Personnage 2D",
+  "add as layer": "ajouter comme calque",
+  "Pen size<br/>from 1 to 4 pixels": "Taille du crayon<br/>de 1 à 4 pixels",
+  "Primary - left mouse button": "Couleur principale — bouton gauche",
+  "Secondary - right mouse button": "Couleur secondaire — bouton droit",
+  "Swap colors (X)": "Permuter les couleurs (X)",
+  Layers: "Calques",
+  "Move layer up": "Monter le calque",
+  "Move layer down": "Descendre le calque",
+  "Edit layer name": "Modifier le nom du calque",
+  "Merge with layer below": "Fusionner avec le calque inférieur",
+  "Delete selected layer": "Supprimer le calque sélectionné",
+  "Lock selected layer": "Verrouiller/déverrouiller le calque sélectionné",
+  "Locked layer": "Calque verrouillé",
+  "Layer opacity ({{opacity}})": "Opacité du calque ({{opacity}})",
+  "Create a new palette": "Créer une palette",
+  "Manage this palette": "Gérer cette palette",
+  "No color in this palette…": "Cette palette ne contient aucune couleur…",
+  Full: "Plein écran",
+  "Toggle grid": "Afficher/masquer la grille",
+  "Open preview in popup": "Ouvrir l’aperçu dans une fenêtre",
+  PREFERENCES: "PRÉFÉRENCES",
+  RESIZE: "REDIMENSIONNER",
+  "Resize the drawing area": "Redimensionner la zone de dessin",
+  SAVE: "ENREGISTRER",
+  "Save locally or export as a file":
+    "Enregistrer localement ou exporter dans un fichier",
+  EXPORT: "EXPORTER",
+  "Export as Image, as Spritesheet<br/>or as Animated GIF":
+    "Exporter comme image, planche de sprites<br/>ou GIF animé",
+  IMPORT: "IMPORTER",
+  "Import an existing image,<br/>an animated GIF or a .piskel file":
+    "Importer une image existante,<br/>un GIF animé ou un fichier .piskel",
+  Transform: "Transformer",
+  "View more tools": "Afficher plus d’outils",
+  "Exported image as data-uri": "Image exportée en URI de données",
+  "Data-uri for the exported framesheet":
+    "URI de données de la planche de sprites exportée",
+  "Browse backups": "Parcourir les sauvegardes",
+  "No session found ...": "Aucune session trouvée…",
+  "Could not load backup sessions, something went wrong.":
+    "Impossible de charger les sessions sauvegardées.",
+  "Session recorded {{date}}": "Session enregistrée {{date}}",
+  Delete: "Supprimer",
+  View: "Voir",
+  back: "retour",
+  "No snapshot found ...": "Aucun instantané trouvé…",
+  "Could not load snapshots, something went wrong.":
+    "Impossible de charger les instantanés.",
+  "Snapshot recorded {{date}}": "Instantané enregistré {{date}}",
+  Load: "Charger",
+  "Browse Local Piskels": "Parcourir les Piskels locaux",
+  Name: "Nom",
+  Date: "Date",
+  Actions: "Actions",
+  "Tool shortcuts": "Raccourcis des outils",
+  "Misc shortcuts": "Raccourcis divers",
+  "Selection shortcuts": "Raccourcis de sélection",
+  "Color shortcuts": "Raccourcis de couleur",
+  "Storage shortcuts": "Raccourcis de stockage",
+  "Customize shortcuts ?": "Personnaliser les raccourcis ?",
+  "Restore default shortcuts": "Rétablir les raccourcis par défaut",
+  "Import and Merge": "Importer et fusionner",
+  "Import as single image": "Importer comme image unique",
+  "Resize to": "Redimensionner à",
+  "Smooth resize": "Redimensionnement lissé",
+  "Import as spritesheet": "Importer comme planche de sprites",
+  "Frame size": "Taille de l’image",
+  Offset: "Décalage",
+  next: "suivant",
+  "How do you want to import the new content?":
+    "Comment souhaitez-vous importer le nouveau contenu ?",
+  "Combine with your sprite": "Combiner avec votre sprite",
+  Combine: "Combiner",
+  "Replace your sprite": "Remplacer votre sprite",
+  Replace: "Remplacer",
+  Dimensions: "Dimensions",
+  Frames: "Images",
+  "The imported image is bigger than the current sprite.":
+    "L’image importée est plus grande que le sprite actuel.",
+  "Expand canvas to {{newSize}}": "Agrandir le canevas à {{newSize}}",
+  "Keep canvas size at {{size}}": "Conserver la taille du canevas à {{size}}",
+  "The image being imported is smaller ({{newSize}}) than the canvas size ({{size}}).":
+    "L’image importée est plus petite ({{newSize}}) que le canevas ({{size}}).",
+  "Select the insertion frame:": "Sélectionnez l’image d’insertion :",
+  "Insert imported frames:": "Insérer les images importées :",
+  "as new frames": "comme nouvelles images",
+  "in existing frames": "dans les images existantes",
+  import: "importer",
+  "Create palette": "Créer une palette",
+  "palette name ...": "nom de la palette…",
+  "Import palette from an existing Image or from a palette file":
+    "Importer une palette depuis une image ou un fichier de palette",
+  "Import from file": "Importer depuis un fichier",
+  "Download the palette as a GPL file": "Télécharger la palette au format GPL",
+  "Download as file": "Télécharger dans un fichier",
+  Cancel: "Annuler",
+  Save: "Enregistrer",
+  "Browser not supported": "Navigateur non pris en charge",
+  "Your current browser (": "Votre navigateur actuel (",
+  " is not supported.": ") n’est pas pris en charge.",
+  "Piskel is currently tested for:": "Piskel est actuellement testé avec :",
+  "Performance issues": "Problèmes de performances",
+  Settings: "Paramètres",
+  Misc: "Divers",
+  Grid: "Grille",
+  "Tile mode": "Mode mosaïque",
+  Resize: "Redimensionner",
+  Width: "Largeur",
+  Height: "Hauteur",
+  "Maintain aspect ratio": "Conserver les proportions",
+  "Resize canvas content": "Redimensionner le contenu du canevas",
+  Anchor: "Ancrage",
+  "Default size": "Taille par défaut",
+  "Set default": "Définir par défaut",
+  "Sprite Information": "Informations sur le sprite",
+  "Title :": "Titre :",
+  "Description :": "Description :",
+  "Save offline in Browser": "Enregistrer hors ligne dans le navigateur",
+  "Save in Browser": "Enregistrer dans le navigateur",
+  "Save as File": "Enregistrer dans un fichier",
+  "Save as ...": "Enregistrer sous…",
+  "Save offline as File": "Enregistrer hors ligne dans un fichier",
+  "Save as .piskel": "Enregistrer en .piskel",
+  "Convert your sprite to an animated GIF.":
+    "Convertir votre sprite en GIF animé.",
+  "Too many colors: can not preserve original colors or transparency.":
+    "Trop de couleurs : les couleurs d’origine ou la transparence ne peuvent pas être préservées.",
+  "Loop repeatedly": "Lire en boucle",
+  Download: "Télécharger",
+  "Download as an animated GIF.": "Télécharger comme GIF animé.",
+  "Enable grid": "Activer la grille",
+  "Grid size": "Taille de la grille",
+  "Grid spacing": "Espacement de la grille",
+  "Grid color": "Couleur de la grille",
+  Background: "Arrière-plan",
+  "Layer opacity": "Opacité des calques",
+  "Maximum FPS": "IPS maximum",
+  "Color format": "Format de couleur",
+  "Enable tile mode": "Activer le mode mosaïque",
+  "Mask opacity": "Opacité du masque",
+  "Load from Browser": "Charger depuis le navigateur",
+  "Load .piskel file": "Charger un fichier .piskel",
+  "Import From Picture": "Importer depuis une image",
+  "Recover recent sessions": "Récupérer des sessions récentes",
+  Undo: "Annuler",
+  Redo: "Rétablir",
+  Menu: "Menu",
+  "Layers and palettes": "Calques et palettes",
+  Install: "Installer",
+  "Install Piskel as an app": "Installer Piskel comme une application",
+  "You are offline. Your work stays saved on this device.":
+    "Vous êtes hors ligne. Votre travail reste enregistré sur cet appareil.",
+  "Back online.": "De nouveau en ligne.",
+  "Piskel works offline now.": "Piskel fonctionne maintenant hors ligne.",
+  "A new version of Piskel is ready.":
+    "Une nouvelle version de Piskel est prête.",
+  Reload: "Recharger",
+  Guides: "Repères",
+  "Guides tool": "Outil repères",
+  "Drag across the sprite to add a guide":
+    "Glissez sur le dessin pour ajouter un repère",
+  "Drag a guide to move it": "Glissez un repère pour le déplacer",
+  "Drag a guide out of the sprite to remove it":
+    "Sortez un repère du dessin pour le supprimer",
+  "Show/Hide guides": "Afficher/masquer les repères",
+  "Show guides": "Afficher les repères",
+  "Use the guides tool (K) to add guides: drag across the sprite.":
+    "Utilisez l’outil repères (K) pour en ajouter : glissez sur le dessin.",
+  "Add center guides": "Ajouter les repères du centre",
+  "Remove all guides": "Supprimer tous les repères",
+  "Guide color": "Couleur des repères",
+  "Stylus detected: the stylus draws, one finger moves the drawing.":
+    "Stylet détecté : le stylet dessine, un doigt déplace le dessin.",
+  "Touch magnifier": "Loupe tactile",
+  "Show a magnifier above the finger while drawing":
+    "Afficher une loupe au-dessus du doigt pendant le dessin",
+  Tags: "Tags",
+  "+ Tag": "+ Tag",
+  Tag: "Tag",
+  Preview: "Aperçu",
+  "All frames": "Toutes les images",
+  "New tag on the selected frames (shift+click frames to select several)":
+    "Nouveau tag sur les images sélectionnées (Maj+clic pour en sélectionner plusieurs)",
+  "Name a range of frames (walk, jump…) to play it alone and export it.":
+    "Nommez une suite d’images (marche, saut…) pour la jouer seule et l’exporter.",
+  "Go to the first frame of this tag": "Aller à la première image de ce tag",
+  "Tag name": "Nom du tag",
+  "Play only this tag in the preview": "Jouer seulement ce tag dans l’aperçu",
+  "Delete this tag": "Supprimer ce tag",
+  From: "De",
+  To: "À",
+  Direction: "Sens",
+  "→ Forward": "→ Avant",
+  "← Reverse": "← Arrière",
+  "↔ Ping-pong": "↔ Aller-retour",
+  "Duplicate the selected frames": "Dupliquer les images sélectionnées",
+  "Delete the selected frames": "Supprimer les images sélectionnées",
+  "Create a tag from the selected frames":
+    "Créer un tag avec les images sélectionnées",
+  "Clear the frame selection": "Annuler la sélection d’images",
+  Share: "Partager",
+  "Share the GIF": "Partager le GIF",
+  "Share the spritesheet": "Partager la planche de sprites",
+  "Sharing failed.": "Le partage a échoué.",
+  "Resume your last drawing?": "Reprendre votre dernier dessin ?",
+  Resume: "Reprendre",
+  "Not now": "Plus tard",
+  "GIF ready: tap to share": "GIF prêt : touchez pour partager"
+};
+
+function getLocale(): Locale {
+  return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "fr";
+}
+
+function translateText(text: string): string {
+  if (getLocale() === "en") {
+    return text;
+  }
+  return french[text] ?? text;
+}
+
+function translateNode(root: ParentNode): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    nodes.push(node as Text);
+  }
+  nodes.forEach((textNode) => {
+    const original = textNode.nodeValue ?? "";
+    const trimmed = original.trim();
+    const translated = translateText(trimmed);
+    if (translated !== trimmed) {
+      textNode.nodeValue = original.replace(trimmed, translated);
+    }
+  });
+
+  if (root instanceof Element || root instanceof DocumentFragment) {
+    root
+      .querySelectorAll<HTMLElement>("[title], [placeholder], [alt], [value]")
+      .forEach((element) => {
+        ["title", "placeholder", "alt", "value"].forEach((attribute) => {
+          const value = element.getAttribute(attribute);
+          if (value !== null) {
+            element.setAttribute(attribute, translateText(value));
+          }
+        });
+      });
+  }
+}
+
+export const I18n: I18nApi = {
+  t: translateText,
+
+  translateHtml(html: string): string {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    translateNode(template.content);
+    return template.innerHTML;
+  },
+
+  translateDocument(): void {
+    document.documentElement.lang = getLocale();
+    translateNode(document.body);
+
+    const toggle =
+      document.querySelector<HTMLButtonElement>(".language-toggle");
+    if (toggle) {
+      const locale = getLocale();
+      const nextLocale: Locale = locale === "fr" ? "en" : "fr";
+      const label = toggle.querySelector<HTMLElement>(".language-toggle-label");
+
+      if (label) {
+        label.textContent = locale.toUpperCase();
+      }
+      toggle.setAttribute(
+        "aria-label",
+        `Switch language to ${nextLocale.toUpperCase()}`
+      );
+      toggle.title = `Switch language to ${nextLocale.toUpperCase()}`;
+      toggle.addEventListener("click", () => I18n.setLocale(nextLocale));
+    }
+  },
+
+  getLocale,
+
+  setLocale(locale: Locale): void {
+    localStorage.setItem(STORAGE_KEY, locale);
+    window.location.reload();
+  }
+};

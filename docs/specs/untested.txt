@@ -1,0 +1,27 @@
+# Spec claims without a test, checked by `npm run spec-check`.
+# This list may only shrink. When you add a test for a claim, remove its
+# id. A new claim without a test must be added here on purpose; run
+# `npm run spec-check -- --update-baseline` to rewrite the list.
+canvas.palm-rejection
+canvas.stylus
+canvas.touch-loupe
+canvas.touch-pinch
+canvas.touch-tap-undo
+export.gif-tag
+export.share
+frames.duplicate-duration
+frames.reorder-touch
+guides.color
+guides.hover
+guides.per-sprite
+guides.render
+guides.resize
+guides.touch-grab
+import.open-with
+save-and-storage.resume
+settings.guides
+settings.touch-loupe
+tags.defaults
+tags.goto
+tags.overlap
+undo-redo.durations

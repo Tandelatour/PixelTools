@@ -1,0 +1,352 @@
+/**
+ * Mobile layout, active when MobileLayoutController puts .mobile-layout on the
+ * body: a top bar, the canvas in the middle, the drawing tools in a bottom bar,
+ * and the frames, the side panels and the settings in drawers.
+ */
+
+:root {
+  --mobile-top-bar: 48px;
+  --mobile-bottom-bar: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-toolbar {
+  display: none;
+}
+
+.mobile-layout {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+.mobile-layout .drawing-canvas-container {
+  touch-action: none;
+}
+
+/* Top bar */
+
+.mobile-layout .mobile-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--mobile-top-bar);
+  padding: var(--safe-top) 4px 0;
+  box-sizing: content-box;
+  background: #2a2a2a;
+  border-bottom: 1px solid #111;
+  z-index: 1100;
+}
+
+.mobile-toolbar-spacer {
+  flex: 1;
+}
+
+.mobile-toolbar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 44px;
+  padding: 0 10px;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #ddd;
+  font:
+    bold 13px Arial,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-toolbar-button:active {
+  background: #444;
+}
+
+.mobile-toolbar-button.selected {
+  background: #444;
+  color: var(--highlight-color);
+}
+
+.mobile-toolbar-glyph {
+  font-size: 22px;
+  line-height: 1;
+}
+
+@media (max-width: 360px) {
+  .mobile-toolbar-label {
+    display: none;
+  }
+}
+
+/* Drawing area: everything between the two bars. */
+
+.mobile-layout .main-wrapper {
+  top: calc(var(--mobile-top-bar) + var(--safe-top) + 1px);
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
+}
+
+.mobile-layout .column-wrapper {
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+
+.mobile-layout .main-column {
+  padding-top: 0;
+}
+
+/* Bottom bar: colors, pen sizes and tools in one scrollable row. */
+
+.mobile-layout .left-sticky-section.sticky-section {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: none;
+  height: var(--mobile-bottom-bar);
+  padding-bottom: var(--safe-bottom);
+  background: #2a2a2a;
+  border-top: 1px solid #111;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mobile-layout .left-sticky-section::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-layout .left-sticky-section .sticky-section-wrap {
+  display: block;
+  height: 100%;
+}
+
+.mobile-layout .left-sticky-section .vertical-centerer {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: max-content;
+  padding: 0 6px;
+  gap: 6px;
+}
+
+.mobile-layout .tools-wrapper {
+  display: flex;
+  float: none;
+  flex-wrap: nowrap;
+  order: 3;
+}
+
+.mobile-layout .left-sticky-section .tool-icon {
+  float: none;
+  flex-shrink: 0;
+}
+
+.mobile-layout .pen-size-container {
+  order: 2;
+  float: none;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.mobile-layout .palette-wrapper {
+  order: 1;
+  float: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.mobile-layout .tool-color-picker:nth-child(2) {
+  margin: 1px;
+}
+
+.mobile-layout .tool-color-picker input,
+.mobile-layout .tool-color-picker .secondary-color-picker {
+  top: 0;
+}
+
+.mobile-layout .swap-colors-button {
+  top: 0;
+  left: 0;
+  margin: 0 4px;
+  opacity: 0.8;
+}
+
+/* No hover on touch screens: show what desktop reveals on hover. */
+
+.mobile-layout .tooltip {
+  display: none !important;
+}
+
+.mobile-layout .tool-icon:hover {
+  background-color: #3a3a3a;
+}
+
+.mobile-layout .tool-icon.selected:hover {
+  background-color: #444;
+}
+
+.mobile-layout .cheatsheet-link,
+.mobile-layout .cursor-coordinates {
+  display: none;
+}
+
+/* Drawers */
+
+.mobile-layout .left-column,
+.mobile-layout .right-column {
+  position: fixed;
+  top: calc(var(--mobile-top-bar) + var(--safe-top) + 1px);
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
+  z-index: 1050;
+  height: auto;
+  background: #1d1d1d;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+  transition: transform 200ms ease-out;
+  visibility: hidden;
+}
+
+.mobile-layout .left-column {
+  left: 0;
+  padding: 8px 7px 0 8px;
+  transform: translateX(-110%);
+}
+
+.mobile-layout .right-column {
+  right: 0;
+  max-width: 100vw;
+  padding: 8px 10px 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transform: translateX(110%);
+}
+
+.mobile-layout .right-column > * {
+  flex-shrink: 0;
+}
+
+.mobile-layout.mobile-frames-open .left-column,
+.mobile-layout.mobile-panels-open .right-column {
+  transform: none;
+  visibility: visible;
+}
+
+.mobile-layout .preview-tile .tile-overlay {
+  opacity: 1;
+}
+
+/* Settings: the icon column opens under the menu button. */
+
+.mobile-layout .right-sticky-section.sticky-section {
+  top: calc(var(--mobile-top-bar) + var(--safe-top) + 1px);
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
+  transform: translateX(110%);
+  visibility: hidden;
+  transition:
+    transform 200ms ease-out,
+    right 200ms ease-out;
+}
+
+.mobile-layout.mobile-settings-open .right-sticky-section.sticky-section {
+  transform: none;
+  visibility: visible;
+}
+
+.mobile-layout .right-sticky-section .sticky-section-wrap {
+  display: block;
+}
+
+.mobile-layout .right-sticky-section .vertical-centerer {
+  display: block;
+}
+
+.mobile-layout .right-sticky-section.expanded {
+  right: min(280px, calc(100vw - 47px));
+}
+
+.mobile-layout .right-sticky-section .drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 47px;
+}
+
+.mobile-layout .drawer-content {
+  width: min(280px, calc(100vw - 47px));
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Dialogs fill the small screen. */
+
+.mobile-layout #dialog-container-wrapper {
+  position: fixed;
+  padding: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom));
+}
+
+.mobile-layout #dialog-container {
+  overflow: auto;
+}
+
+/* The development header gives way to the top bar. */
+
+.mobile-layout .fake-piskelapp-header {
+  display: none;
+}
+
+.mobile-layout #main-wrapper {
+  margin-top: 0;
+}
+
+.mobile-layout .language-toggle {
+  right: 10px;
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 10px);
+  min-height: 32px;
+  padding: 0 10px;
+  z-index: 1040;
+}
+
+/* Installable app */
+
+.pwa-install-button {
+  display: none;
+  color: var(--highlight-color);
+}
+
+.mobile-layout.pwa-can-install .pwa-install-button {
+  display: flex;
+}
+
+@media (max-width: 480px) {
+  .pwa-install-button .mobile-toolbar-label {
+    display: none;
+  }
+}
+
+/* No pull-to-refresh: it would reload the editor mid-drawing. */
+@media (max-width: 820px), (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Offline: a quiet reminder under the top bar. */
+.mobile-layout.is-offline .mobile-toolbar {
+  border-bottom-color: #c77700;
+}
+
+.pwa-reload-link {
+  color: var(--highlight-color);
+  text-decoration: underline;
+}

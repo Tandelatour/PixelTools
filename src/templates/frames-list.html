@@ -1,0 +1,48 @@
+<div
+  id="preview-list-wrapper"
+  class="preview-list-wrapper"
+  data-test-id="frame-list"
+>
+  <div class="frame-range-bar" data-test-id="frame-range-bar" hidden>
+    <span class="frame-range-label" data-test-id="frame-range-label"></span>
+    <div class="frame-range-actions">
+      <button
+        type="button"
+        class="frame-range-action icon-frame-duplicate-white"
+        data-range-action="duplicate"
+        data-test-id="frame-range-duplicate"
+        title="Duplicate the selected frames"
+      ></button>
+      <button
+        type="button"
+        class="frame-range-action icon-frame-recyclebin-white"
+        data-range-action="delete"
+        data-test-id="frame-range-delete"
+        title="Delete the selected frames"
+      ></button>
+      <button
+        type="button"
+        class="frame-range-action frame-range-action-text"
+        data-range-action="tag"
+        data-test-id="frame-range-tag"
+        title="Create a tag from the selected frames"
+      >
+        Tag
+      </button>
+      <button
+        type="button"
+        class="frame-range-action frame-range-action-text"
+        data-range-action="clear"
+        data-test-id="frame-range-clear"
+        title="Clear the frame selection"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+  <div id="preview-list-scroller" class="preview-list-scroller">
+    <ul class="preview-list" id="preview-list"></ul>
+  </div>
+  <div class="top-overflow" data-test-id="frame-list-top-hint"></div>
+  <div class="bottom-overflow" data-test-id="frame-list-bottom-hint"></div>
+</div>

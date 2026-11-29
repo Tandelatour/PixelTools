@@ -1,0 +1,129 @@
+/**
+ * Layers container
+ */
+.layers-list-container {
+  min-height: 85px;
+  display: flex;
+  flex-direction: column;
+}
+
+/**
+ * Layers title and toggle preview
+ */
+
+.layers-title {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.layers-toggle-preview {
+  position: absolute;
+  top: 0.3em;
+  right: 0.5em;
+
+  color: #999;
+  font-size: 1.3em;
+  cursor: pointer;
+
+  transition: 0.2s linear;
+}
+
+.layers-toggle-preview:hover {
+  color: white;
+}
+
+.layers-toggle-preview-enabled,
+.layers-toggle-preview-enabled:hover {
+  color: var(--highlight-color);
+}
+
+/**
+ * Layers buttons
+ */
+
+.layers-button {
+  margin: 0;
+  width: 14.28571%;
+  float: left;
+}
+
+.layers-opacity-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 7px;
+  border-top: 1px solid #444;
+  border-bottom: 1px solid #444;
+  background: #292929;
+  font-size: 11px;
+}
+
+.layers-opacity-toolbar label {
+  color: #bbb;
+}
+
+.selected-layer-opacity-control {
+  min-width: 0;
+  flex: 1;
+}
+
+.selected-layer-opacity-value {
+  width: 32px;
+  color: var(--highlight-color);
+  text-align: right;
+}
+
+/**
+ * Layers list
+ */
+
+.layers-list {
+  font-size: 12px;
+  overflow: auto;
+}
+
+.layer-item {
+  position: relative;
+  display: flex;
+  height: 24px;
+  line-height: 24px;
+  border-top: 1px solid #444;
+  cursor: pointer;
+}
+
+.layer-item .layer-name,
+.layer-item .layer-name-input {
+  padding: 0 0 0 10px;
+  flex: 1 auto;
+  white-space: nowrap;
+}
+
+.layer-item .layer-name-input {
+  width: 80%;
+}
+
+.layer-item .layer-name.overflowing-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.layer-item:hover {
+  background: #222;
+}
+
+.layer-item-opacity {
+  padding: 0 8px 0 8px;
+  flex: 0 auto;
+}
+
+.layer-item-lock {
+  padding-right: 6px;
+  flex: 0 auto;
+}
+
+.current-layer-item,
+.current-layer-item:hover {
+  background: #333;
+  color: var(--highlight-color);
+}

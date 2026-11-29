@@ -1,0 +1,122 @@
+<style type="text/css">
+#main-wrapper {
+  margin-top: 40px;
+}
+
+.fake-piskelapp-header {
+  position: relative;
+  text-align: center;
+  height: 40px;
+  line-height: 40px;
+  font-size: 24px;
+  background: black;
+  color: gold;
+  z-index: 100;
+}
+
+.piskel-name.piskel-name-saving {
+  color: red;
+}
+
+.new-piskel-desktop {
+  position: absolute;
+
+  display: flex;
+  top: 7px;
+  right: 7px;
+
+  height: 26px;
+  width: 26px;
+
+  border-radius: 3px;
+  font-size: 22px;
+  color: black;
+  background: gold;
+  text-decoration: none;
+
+  align-items: center;
+  justify-content: center;
+}
+
+.new-character-button {
+  position: absolute;
+  top: 7px;
+  right: 42px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 26px;
+  color: black;
+  background: #5ed1b2;
+}
+
+.language-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 200;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  font:
+    600 12px Arial,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #363b45;
+  cursor: pointer;
+}
+
+.language-toggle:hover {
+  background: #4b5360;
+}
+
+.language-toggle:focus-visible {
+  outline: 3px solid #5ed1b2;
+  outline-offset: 3px;
+}
+
+.language-toggle-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+</style>
+<div data-test-id="app-header" class="fake-piskelapp-header">
+  <button
+    type="button"
+    class="new-character-button"
+    title="Create a character workspace"
+    rel="tooltip"
+    data-placement="left"
+  >
+    Character
+  </button>
+  <a
+    href="index.html"
+    target="_blank"
+    class="new-piskel-desktop button button-primary"
+    title="Create a new sprite"
+    rel="tooltip"
+    data-placement="left"
+    >+</a
+  >
+  <span class="piskel-name"></span>
+</div>
+<button
+  type="button"
+  class="language-toggle"
+  aria-label="Switch language"
+  title="Switch language"
+>
+  <span class="language-toggle-icon" aria-hidden="true">🌐</span>
+  <span class="language-toggle-label">FR</span>
+</button>

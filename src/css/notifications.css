@@ -1,0 +1,117 @@
+.user-message {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 10px 47px;
+  max-width: 300px;
+
+  border-top-left-radius: 7px;
+  border: #e1a325 2px solid;
+  border-right: 0;
+  border-bottom: 0;
+
+  color: #222;
+  background-color: var(--highlight-color);
+
+  font-weight: bold;
+  font-size: 13px;
+
+  z-index: 30000;
+}
+
+.user-message .close {
+  position: absolute;
+  top: 6px;
+  right: 17px;
+
+  font-size: 18px;
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+.user-message .close:hover {
+  color: black;
+}
+
+.progress-bar-container {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 10px;
+  width: 360px;
+  border-top-right-radius: 2px;
+  border: var(--highlight-color) 2px solid;
+  border-left: 0;
+  border-bottom: 0;
+  background-color: #444;
+  font-size: 14px;
+  z-index: 30000;
+  color: #eee;
+}
+
+.progress-bar-item {
+  float: left;
+  height: 20px;
+}
+
+.progress-bar-status {
+  line-height: 20px;
+  width: 40px;
+  overflow: hidden;
+  margin: 0 0 0 10px;
+}
+
+.progress-bar {
+  border: 1px solid grey;
+  margin-top: 8px;
+  height: 4px;
+  width: 300px;
+  background: linear-gradient(
+      to left,
+      var(--highlight-color),
+      var(--highlight-color)
+    )
+    no-repeat -300px 0;
+  background-color: black;
+}
+
+/* Startup offer to reopen the sprite of the previous session. */
+.resume-banner {
+  position: fixed;
+  z-index: 20000;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 12px;
+  color: white;
+  background: #2b2b2b;
+  border: 2px solid var(--highlight-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+
+.resume-banner-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+.resume-banner-details {
+  overflow: hidden;
+  color: #aaa;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mobile-layout .resume-banner {
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 10px);
+}

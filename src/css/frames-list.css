@@ -1,0 +1,374 @@
+.preview-list-wrapper {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-list-scroller {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.top-overflow,
+.bottom-overflow {
+  height: 20px;
+  position: absolute;
+  left: 0;
+  right: 12px;
+
+  -webkit-transition: all 500ms ease-out;
+  -moz-transition: all 500ms ease-out;
+  -ms-transition: all 500ms ease-out;
+  -o-transition: all 500ms ease-out;
+  transition: all 500ms ease-out;
+
+  background-image:
+    linear-gradient(
+      45deg,
+      #1d1d1d 20%,
+      transparent 25%,
+      transparent 75%,
+      #1d1d1d 80%,
+      #1d1d1d
+    ),
+    linear-gradient(
+      -45deg,
+      #1d1d1d 20%,
+      transparent 25%,
+      transparent 75%,
+      #1d1d1d 80%,
+      #1d1d1d
+    );
+  background-size: 30px 40px;
+  background-repeat: repeat-x;
+  background-position: 3px 0;
+  z-index: 10;
+}
+
+.top-overflow {
+  top: -20px;
+}
+
+.bottom-overflow {
+  bottom: -20px;
+  background-position: 3px -20px;
+}
+
+.top-overflow-visible .top-overflow {
+  top: 0;
+}
+
+.bottom-overflow-visible .bottom-overflow {
+  bottom: 0;
+}
+
+.preview-list {
+  list-style-type: none;
+  padding-right: 9px;
+}
+
+.add-frame-action {
+  display: flex;
+  align-items: center;
+
+  margin-top: 8px;
+  padding: 6px 0;
+  overflow: hidden;
+  width: 96px;
+
+  border: #888 solid 3px;
+  border-radius: 4px;
+
+  color: #888;
+  background-color: #222;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.add-frame-action-icon {
+  margin: 3px;
+  float: left;
+  flex-shrink: 0;
+}
+
+.add-frame-action .label {
+  overflow: hidden;
+  text-align: left;
+}
+
+.add-frame-action:hover {
+  border-color: var(--highlight-color);
+}
+
+.preview-tile {
+  position: relative;
+  border: #444 3px solid;
+  border-radius: 3px;
+  margin: 5px 0;
+  width: 96px;
+  height: 130px;
+}
+
+.preview-tile:first-child {
+  margin-top: 0;
+}
+
+.preview-tile:hover {
+  border: #999 3px solid;
+}
+
+.tile-view {
+  position: relative;
+}
+
+.preview-tile .tile-overlay {
+  z-index: 10;
+  position: absolute;
+  background-color: rgba(100, 100, 100, 0.6);
+  opacity: 0;
+  height: 30px;
+  width: 30px;
+  border: none;
+}
+
+.preview-tile:hover .tile-overlay {
+  opacity: 1;
+}
+
+.preview-tile .tile-overlay.tile-count {
+  display: block;
+  opacity: 1;
+  border-bottom-right-radius: 3px;
+  top: 0;
+  left: 0;
+  font-size: 14px;
+  line-height: 30px;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  cursor: default;
+}
+
+.preview-tile .tile-overlay.tile-count.toggled {
+  background-color: gold;
+  color: black;
+}
+
+.preview-tile .tile-overlay.delete-frame-action {
+  top: 0;
+  right: 0;
+  border-bottom-left-radius: 3px;
+  cursor: pointer;
+}
+
+.preview-tile .tile-overlay.duplicate-frame-action {
+  bottom: 26px;
+  right: 0;
+  border-bottom-left-radius: 3px;
+  cursor: pointer;
+}
+
+.preview-tile .tile-overlay.dnd-action {
+  bottom: 26px;
+  left: 0;
+  border-top-right-radius: 3px;
+  cursor: move;
+}
+
+.frame-duration-control {
+  position: absolute;
+  z-index: 11;
+  top: 102px;
+  right: 3px;
+  left: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0;
+  color: #999;
+  background: #222;
+  border: 0;
+  border-top: 1px solid #444;
+  border-radius: 0;
+  font-size: 10px;
+}
+
+.frame-duration-control:focus-within {
+  color: var(--highlight-color);
+}
+
+.frame-duration-input {
+  width: 48px;
+  min-width: 0;
+  padding: 2px 4px;
+  color: white;
+  background: #303030;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  outline: none;
+}
+
+.frame-duration-input:focus {
+  background: #181818;
+  border-color: var(--highlight-color);
+}
+
+.frame-duration-input::-webkit-inner-spin-button,
+.frame-duration-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.preview-tile.selected {
+  border-color: var(--highlight-color);
+}
+
+.preview-tile.selected:after {
+  content: "";
+  position: absolute;
+  top: 38px;
+  right: -9px;
+  border: transparent 4px solid;
+  border-left-color: var(--highlight-color);
+  border-width: 6px 0 6px 6px;
+  border-style: solid;
+}
+
+/**
+ *  Drag n drop styles.
+ */
+
+.preview-tile-drop-proxy {
+  border: 3px dashed var(--highlight-color);
+  background-color: rgba(255, 215, 0, 0.2);
+}
+
+/**
+ *  Frame range selection (shift+click) and its actions.
+ */
+
+.frame-range-bar {
+  flex: 0 0 auto;
+  margin: 0 12px 6px 0;
+  padding: 4px;
+  background: #2a2a2a;
+  border: 1px solid var(--highlight-color);
+  border-radius: 3px;
+  color: #ddd;
+  font-size: 11px;
+}
+
+.frame-range-bar[hidden] {
+  display: none;
+}
+
+.frame-range-label {
+  display: block;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.frame-range-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+}
+
+.frame-range-action {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: white;
+  background-color: rgba(100, 100, 100, 0.6);
+  background-position: center;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.frame-range-action:hover {
+  background-color: #666;
+}
+
+.frame-range-action-text {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.preview-tile.in-range {
+  border-color: #8a7a2a;
+  background-color: rgba(255, 215, 0, 0.12);
+}
+
+.preview-tile.in-range.selected {
+  border-color: var(--highlight-color);
+}
+
+/**
+ *  Tags: a colored strip on the left of the frames of each tag, and the tag
+ *  name on its first frame.
+ */
+
+.frame-tag-strips {
+  position: absolute;
+  z-index: 9;
+  top: -3px;
+  bottom: -3px;
+  left: -3px;
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.frame-tag-strip {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.frame-tag-label {
+  position: absolute;
+  z-index: 11;
+  top: 32px;
+  left: 0;
+  max-width: 90px;
+  padding: 1px 4px;
+  overflow: hidden;
+  color: #111;
+  border-radius: 0 3px 3px 0;
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/**
+ *  Drag and drop with pointer events (widgets/Sortable).
+ */
+
+.preview-tile .tile-overlay.dnd-action {
+  touch-action: none;
+}
+
+.sortable-dragging {
+  opacity: 0.85;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+body.sortable-active,
+body.sortable-active * {
+  cursor: move !important;
+  user-select: none;
+}

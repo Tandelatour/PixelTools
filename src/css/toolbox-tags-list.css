@@ -1,0 +1,170 @@
+.tags-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-top: 1px solid #666;
+  border-bottom: 1px solid #222;
+  background: #2a2a2a;
+  font-size: 12px;
+}
+
+.tags-add-button {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.tags-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #bbb;
+}
+
+.tags-preview-select {
+  min-width: 0;
+  max-width: 110px;
+  height: 26px;
+  color: white;
+  background: #3f3f3f;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.tags-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.tags-list-item {
+  padding: 5px;
+  border-bottom: 1px solid #333;
+  font-size: 12px;
+}
+
+.tags-list-item.previewing {
+  background: rgba(255, 215, 0, 0.12);
+}
+
+.tag-header,
+.tag-details {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag-details {
+  margin-top: 4px;
+  padding-left: 24px;
+  color: #bbb;
+}
+
+.tag-color {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #111;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tag-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  color: white;
+  background: #303030;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.tag-frame-input {
+  width: 44px;
+  height: 22px;
+  padding: 0 2px;
+  color: white;
+  background: #303030;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tag-direction-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  color: white;
+  background: #3f3f3f;
+  border: 1px solid #555;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.tag-name-input:focus,
+.tag-frame-input:focus,
+.tag-direction-select:focus {
+  border-color: var(--highlight-color);
+  outline: none;
+}
+
+.tag-play-button,
+.tag-delete-button {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: white;
+  background: #3f3f3f;
+  border: 1px solid #555;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.tag-play-button:hover,
+.tag-delete-button:hover {
+  background: #555;
+}
+
+.previewing .tag-play-button {
+  color: black;
+  background: var(--highlight-color);
+}
+
+.tags-empty {
+  margin: 0;
+  padding: 6px 8px;
+  color: #999;
+  font-size: 11px;
+}
+
+.tags-empty[hidden] {
+  display: none;
+}
+
+/* Fingers need bigger targets. */
+.mobile-layout .tag-play-button,
+.mobile-layout .tag-delete-button,
+.mobile-layout .tag-color {
+  width: 32px;
+  height: 32px;
+}
+
+.mobile-layout .tag-name-input,
+.mobile-layout .tag-frame-input,
+.mobile-layout .tag-direction-select {
+  height: 32px;
+  font-size: 14px;
+}
