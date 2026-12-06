@@ -22,6 +22,31 @@ progress bars.
   names it (Safari or Opera), or shows its full identity for any other
   browser. Browsers based on Chrome count as Chrome, except Opera.
 
+### Sprite presets
+
+Ready-made sizes for a game built on 32px tiles:
+
+| Preset | Size | Grid spacing | Layers, bottom first |
+|---|---|---|---|
+| Small item | 16×16 | 8 | Item, Outline |
+| Tile | 32×32 | 16 | Base, Details |
+| UI icon | 32×32 | 8 | Icon, Outline |
+| Character | 32×48 | 16 | Body, Clothes, Hair, Details, Outline |
+| Tree / big prop | 64×96 | 32 | Shadow, Trunk, Foliage, Outline |
+| Building | 96×96 | 32 | Walls, Roof, Details |
+
+- `editor.preset-new` The **New…** menu of the header lists the presets
+  with their size. Picking one asks for confirmation, then replaces the
+  sprite with a new one named after the preset, at its size, with its
+  layers and one empty frame. Cancelling keeps the current sprite. The menu
+  goes back to "New…" afterwards.
+- `editor.preset-grid` A sprite created or resized from a preset turns the
+  grid on with the preset's spacing. If the grid color is still the
+  transparent default, it becomes light gray; a color picked by the user is
+  kept.
+- `editor.preset-character` The Character preset also selects the
+  "Personnage 2D" palette.
+
 ### Dialogs
 
 - `editor.dialogs` Only one dialog is open at a time. A dialog closes with

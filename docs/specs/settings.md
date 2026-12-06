@@ -60,6 +60,11 @@ Three tabs: Misc, Grid and Tile mode.
 
 - `settings.resize` **Resize canvas** sets a new width and height for all
   frames and layers, in one undo step. No maximum is enforced.
+- `settings.resize-presets` **Presets** has a button per sprite preset
+  (see [editor.md](editor.md)). A button fills width and height with the
+  preset's size, even when the aspect ratio is maintained, and is shown as
+  selected. Typing a size afterwards unselects it. Resizing with a preset
+  selected applies its grid (`editor.preset-grid`).
 - `settings.resize-ratio` **Maintain aspect ratio** links width and
   height; unchecked, they can be set independently.
 - `settings.resize-content` **Resize canvas content** scales the pixels to

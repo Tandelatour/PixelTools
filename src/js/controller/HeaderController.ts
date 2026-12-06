@@ -1,5 +1,5 @@
 import { Events } from "@/Events";
-import { CharacterPiskelFactory } from "@/model/piskel/CharacterPiskelFactory";
+import { SpritePresets, SPRITE_PRESETS } from "@/model/piskel/SpritePresets";
 import type { SavedStatusService } from "@/service/SavedStatusService";
 import { I18n } from "@/i18n/I18n";
 import { UserSettings } from "@/utils/UserSettings";
@@ -24,9 +24,7 @@ export class HeaderController {
 
   init(): void {
     this.piskelName_ = document.querySelector<HTMLElement>(".piskel-name");
-    document
-      .querySelector<HTMLElement>(".new-character-button")
-      ?.addEventListener("click", this.onNewCharacterClick_.bind(this));
+    this.initPresetMenu_();
 
     $.subscribe(
       Events.BEFORE_SAVING_PISKEL,
@@ -50,9 +48,33 @@ export class HeaderController {
     this.updateHeader_();
   }
 
-  onNewCharacterClick_(event: Event): void {
-    event.preventDefault();
+  /** Fill the "New…" menu of the header with the sprite presets. */
+  initPresetMenu_(): void {
+    const menu =
+      document.querySelector<HTMLSelectElement>(".new-sprite-preset");
+    if (!menu) {
+      return;
+    }
+
+    SPRITE_PRESETS.forEach((preset) => {
+      const option = document.createElement("option");
+      option.value = preset.id;
+      option.textContent = SpritePresets.getDisplayLabel(preset);
+      menu.appendChild(option);
+    });
+
+    menu.addEventListener("change", () => {
+      const presetId = menu.value;
+      // Go back to "New…" so the same preset can be picked again.
+      menu.value = "";
+      this.createFromPreset_(presetId);
+    });
+  }
+
+  createFromPreset_(presetId: string): void {
+    const preset = SpritePresets.get(presetId);
     if (
+      !preset ||
       !window.confirm(
         I18n.t(
           "This will replace your current animation, are you sure you want to continue?"
@@ -62,11 +84,12 @@ export class HeaderController {
       return;
     }
 
-    this.piskelController.setPiskel(
-      CharacterPiskelFactory.create(I18n.t("Character 2D"))
-    );
-    UserSettings.set(UserSettings.SELECTED_PALETTE, "__character-2d");
-    $.publish(Events.SELECT_PRIMARY_COLOR, ["#2B1B22"]);
+    this.piskelController.setPiskel(SpritePresets.createPiskel(preset));
+    SpritePresets.applyGrid(preset);
+    if (preset.palette) {
+      UserSettings.set(UserSettings.SELECTED_PALETTE, preset.palette);
+      $.publish(Events.SELECT_PRIMARY_COLOR, ["#2B1B22"]);
+    }
   }
 
   updateHeader_(): void {

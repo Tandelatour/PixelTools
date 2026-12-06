@@ -3486,7 +3486,7 @@ export const cropSprite = async (page: Page): Promise<void> => {
 export const enableVisibleGrid = async (page: Page): Promise<void> => {
   await page.locator('[data-setting="user"]').click();
   await page.locator('[data-tab-id="grid"]').click();
-  await page.locator('.grid-colors-item[data-color="#FF004D"]').click();
+  await page.locator('.grid-colors-list .grid-colors-item[data-color="#FF004D"]').click();
   await page.locator(".enable-grid-checkbox").check();
 };
 
@@ -3951,4 +3951,49 @@ export const downloadSpritesheetJson = async (
     })),
     animations: json.animations
   };
+};
+
+/**
+ * Pick a preset in the "New…" menu of the header, and accept or dismiss the
+ * confirmation to replace the current sprite.
+ */
+export const createSpriteFromPreset = async (
+  page: Page,
+  presetLabel: string,
+  { confirm = true }: { confirm?: boolean } = {}
+): Promise<void> => {
+  page.once("dialog", (dialog) =>
+    confirm ? dialog.accept() : dialog.dismiss()
+  );
+  await testId(page, "new-sprite-preset").selectOption({ label: presetLabel });
+};
+
+/** Click a preset button of the resize panel */
+export const clickResizePreset = async (
+  page: Page,
+  presetLabel: string
+): Promise<void> => {
+  await testId(page, "resize-preset").getByText(presetLabel).click();
+};
+
+/** Check the grid tab of the preferences: enabled, selected spacing and color */
+export const assertGridPreferences = async (
+  page: Page,
+  expected: { enabled: boolean; spacing: number; color: string }
+): Promise<void> => {
+  await page.locator('[data-setting="user"]').click();
+  await page.locator('[data-tab-id="grid"]').click();
+  const enabledCheckbox = page.locator(".enable-grid-checkbox");
+  if (expected.enabled) {
+    await expect(enabledCheckbox).toBeChecked();
+  } else {
+    await expect(enabledCheckbox).not.toBeChecked();
+  }
+  await expect(
+    page.locator(".grid-spacing-container .size-picker-option.selected")
+  ).toHaveAttribute("data-size", String(expected.spacing));
+  await expect(page.locator(".grid-colors-list .selected")).toHaveAttribute(
+    "data-color",
+    expected.color
+  );
 };

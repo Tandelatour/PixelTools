@@ -19,6 +19,19 @@ export default defineConfig({
     {
       name: 'integration',
       testDir: 'tests/e2e/playwright/integration',
+      use: {
+        // The app starts in French unless English was picked; the
+        // integration tests read the English texts.
+        storageState: {
+          cookies: [],
+          origins: [
+            {
+              origin: baseUrl,
+              localStorage: [{ name: 'piskel.locale', value: 'en' }],
+            },
+          ],
+        },
+      },
     },
     {
       // Committed baselines come only from the pinned Linux container on CI.

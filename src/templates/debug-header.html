@@ -38,18 +38,18 @@
   justify-content: center;
 }
 
-.new-character-button {
+.new-sprite-preset {
   position: absolute;
   top: 7px;
   right: 42px;
   height: 26px;
-  padding: 0 8px;
+  padding: 0 4px;
   border: 0;
   border-radius: 3px;
   font-size: 12px;
-  line-height: 26px;
   color: black;
   background: #5ed1b2;
+  cursor: pointer;
 }
 
 .language-toggle {
@@ -91,15 +91,14 @@
 }
 </style>
 <div data-test-id="app-header" class="fake-piskelapp-header">
-  <button
-    type="button"
-    class="new-character-button"
-    title="Create a character workspace"
-    rel="tooltip"
-    data-placement="left"
+  <select
+    class="new-sprite-preset"
+    data-test-id="new-sprite-preset"
+    title="Create a sprite from a preset size"
+    aria-label="Create a sprite from a preset size"
   >
-    Character
-  </button>
+    <option value="">New…</option>
+  </select>
   <a
     href="index.html"
     target="_blank"

@@ -1,5 +1,10 @@
 import { Events } from "@/Events";
 import { app } from "@/app";
+import {
+  SPRITE_PRESETS,
+  type SpritePreset,
+  SpritePresets
+} from "@/model/piskel/SpritePresets";
 import { Dom } from "@/utils/Dom";
 import { ResizeUtils } from "@/utils/ResizeUtils";
 import { UserSettings } from "@/utils/UserSettings";
@@ -21,6 +26,8 @@ export class ResizeController extends AbstractSettingController {
   resizeContentCheckbox: HTMLInputElement | undefined;
   maintainRatioCheckbox: HTMLInputElement | undefined;
   sizeInputWidget: SizeInput | undefined;
+  presetsContainer: HTMLElement | undefined;
+  selectedPreset: SpritePreset | null = null;
 
   constructor(piskelController: PublicPiskelController) {
     super();
@@ -91,7 +98,74 @@ export class ResizeController extends AbstractSettingController {
       this.onMaintainRatioChange_
     );
 
+    this.initPresets_();
+
     this.defaultSizeController.init();
+  }
+
+  /**
+   * One button per sprite preset: it fills width and height, and the grid
+   * spacing of the preset is applied when the canvas is resized.
+   */
+  initPresets_(): void {
+    this.presetsContainer = Dom.getElement<HTMLElement>(
+      ".resize-presets",
+      this.container
+    );
+    SPRITE_PRESETS.forEach((preset) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button resize-preset-button";
+      button.dataset.presetId = preset.id;
+      button.dataset.testId = "resize-preset";
+      button.textContent = SpritePresets.getDisplayLabel(preset);
+      assertInitialized(this.presetsContainer, "presetsContainer").appendChild(
+        button
+      );
+    });
+
+    this.addEventListener(this.presetsContainer, "click", this.onPresetClick_);
+    // Typing a size by hand means the preset no longer applies.
+    this.addEventListener(
+      assertInitialized(this.widthInput, "widthInput"),
+      "input",
+      this.clearSelectedPreset_
+    );
+    this.addEventListener(
+      assertInitialized(this.heightInput, "heightInput"),
+      "input",
+      this.clearSelectedPreset_
+    );
+  }
+
+  onPresetClick_(evt: Event): void {
+    const button = (evt.target as HTMLElement).closest<HTMLElement>(
+      "[data-preset-id]"
+    );
+    const preset = button && SpritePresets.get(button.dataset.presetId ?? "");
+    if (!button || !preset) {
+      return;
+    }
+
+    // Set the values directly: maintaining the aspect ratio would otherwise
+    // change the other dimension.
+    assertInitialized(this.widthInput, "widthInput").value = String(
+      preset.width
+    );
+    assertInitialized(this.heightInput, "heightInput").value = String(
+      preset.height
+    );
+
+    this.clearSelectedPreset_();
+    this.selectedPreset = preset;
+    button.classList.add("selected");
+  }
+
+  clearSelectedPreset_(): void {
+    this.selectedPreset = null;
+    this.presetsContainer
+      ?.querySelector(".selected")
+      ?.classList.remove("selected");
   }
 
   destroy(): void {
@@ -128,6 +202,10 @@ export class ResizeController extends AbstractSettingController {
         preserveState: true
       }
     );
+
+    if (this.selectedPreset) {
+      SpritePresets.applyGrid(this.selectedPreset);
+    }
 
     $.publish(Events.CLOSE_SETTINGS_DRAWER);
   }
