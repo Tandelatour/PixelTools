@@ -286,3 +286,41 @@
 .insert-frame-preview .frame-picker-wrapper {
   height: 120px;
 }
+
+/* Clean up AI pixel art: its options replace the others while it is selected. */
+.import-cleanup-option {
+  display: none;
+}
+
+.import-cleanup-mode .import-cleanup-option {
+  display: block;
+}
+
+.import-cleanup-mode .import-classic-option {
+  display: none;
+}
+
+.import-cleanup-summary {
+  margin-top: 8px;
+  color: #aaa;
+  font-size: 0.85em;
+}
+
+.import-cleanup-mode .import-section-preview img,
+.import-cleanup-mode .import-section-preview canvas.import-grid-canvas {
+  display: none;
+}
+
+.import-section-preview canvas.import-cleanup-preview {
+  display: none;
+  position: static;
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+  background:
+    repeating-conic-gradient(#ddd 0% 25%, #bbb 0% 50%) 0 0 / 16px 16px;
+}
+
+.import-cleanup-mode .import-section-preview canvas.import-cleanup-preview {
+  display: block;
+}

@@ -2026,7 +2026,7 @@ export const closeNotification = async (page: Page): Promise<void> => {
 /** A file that a test can drop on the editor or pick in a file chooser */
 type TestFile = { name: string; mimeType: string; base64: string };
 
-/** Create a PNG file from an ASCII art grid: X and R are red, G green, B blue, K black, . transparent */
+/** Create a PNG file from an ASCII art grid: X and R are red, G green, B blue, K black, W white, . transparent */
 export const createPngFile = async (
   page: Page,
   name: string,
@@ -2042,7 +2042,8 @@ export const createPngFile = async (
       R: "#FF0000",
       G: "#00FF00",
       B: "#0000FF",
-      K: "#000000"
+      K: "#000000",
+      W: "#FFFFFF"
     };
     rows.forEach((row, y) => {
       [...row].forEach((pixel, x) => {
@@ -4032,4 +4033,39 @@ export const assertGridPreferences = async (
     "data-color",
     expected.color
   );
+};
+
+/**
+ * An image like those of an image generator: each letter of the rows (see
+ * createPngFile) drawn as a block of blockSize x blockSize image pixels, on a
+ * white background one block wide around the drawing.
+ */
+export const createBlockyPngFile = async (
+  page: Page,
+  name: string,
+  rows: string[],
+  blockSize: number
+): Promise<TestFile> => {
+  const border = ".".repeat(rows[0].length + 2);
+  const framed = [border, ...rows.map((row) => `.${row}.`), border].map(
+    (row) => row.replace(/\./g, "W")
+  );
+  const imageRows = framed.flatMap((row) => {
+    const wide = [...row].map((letter) => letter.repeat(blockSize)).join("");
+    return Array.from({ length: blockSize }, () => wide);
+  });
+  return await createPngFile(page, name, imageRows);
+};
+
+/** Pick "Clean up AI pixel art" in the image step of the import wizard */
+export const selectCleanupImport = async (page: Page): Promise<void> => {
+  await page.locator('input[name="import-type"][value="cleanup"]').check();
+};
+
+/** Check the result size and palette shown under the cleanup options */
+export const assertCleanupSummary = async (
+  page: Page,
+  text: string
+): Promise<void> => {
+  await expect(testId(page, "cleanup-summary")).toHaveText(text);
 };

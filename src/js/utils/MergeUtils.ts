@@ -15,18 +15,25 @@ export const MergeUtils = {
    * Adds the first frame of an imported image as a layer on the selected frame.
    * The drawing area and the imported pixels are never scaled or resized.
    */
+  /**
+   * Adds the first frame of the imported sprite as a new top layer, in the
+   * given frame. A reference layer is locked and half transparent, to trace
+   * over; otherwise the layer is a normal one, named after the import.
+   */
   addImageAsLayer(
     piskel: Piskel,
     importedPiskel: Piskel,
-    frameIndex: number
+    frameIndex: number,
+    asReference = true
   ): void {
     const sourceLayer = importedPiskel.getLayerAt(0);
     const sourceFrame = sourceLayer.getFrameAt(0);
-    const importedLayer = new Layer(
-      importedPiskel.getDescriptor().name + " (imported)"
-    );
-    importedLayer.setLocked(true);
-    importedLayer.setOpacity(0.5);
+    const name = importedPiskel.getDescriptor().name;
+    const importedLayer = new Layer(asReference ? name + " (imported)" : name);
+    if (asReference) {
+      importedLayer.setLocked(true);
+      importedLayer.setOpacity(0.5);
+    }
 
     for (let index = 0; index < piskel.getFrameCount(); index++) {
       const frame = MergeUtils.createEmptyFrame_(piskel);

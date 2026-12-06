@@ -1,9 +1,19 @@
 import { app } from "@/app";
+import { Constants } from "@/Constants";
 import { I18n } from "@/i18n/I18n";
-import type { Piskel } from "@/model/Piskel";
+import { Frame } from "@/model/Frame";
+import { Layer } from "@/model/Layer";
+import { Piskel } from "@/model/Piskel";
+import { Descriptor } from "@/model/piskel/Descriptor";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
 import { FileUtils } from "@/utils/FileUtils";
+import {
+  type CleanupResult,
+  PixelArtCleanup,
+  type RgbaImage
+} from "@/utils/PixelArtCleanup";
+import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import type { ImportWizard } from "@/controller/dialogs/importwizard/ImportWizard";
@@ -23,6 +33,16 @@ export class ImageImport extends AbstractImportStep {
   frameSizeY: HTMLInputElement | undefined;
   frameOffsetX: HTMLInputElement | undefined;
   frameOffsetY: HTMLInputElement | undefined;
+  cleanupImportType: HTMLInputElement | undefined;
+  cleanupPixelSize: HTMLInputElement | undefined;
+  cleanupRemoveBackground: HTMLInputElement | undefined;
+  cleanupFit: HTMLInputElement | undefined;
+  cleanupSummary: HTMLElement | undefined;
+  cleanupPreview: HTMLCanvasElement | undefined;
+  /** The image's pixels, read once for the cleanup. */
+  imageData_: RgbaImage | null = null;
+  /** The cleaned up drawing and where it goes in the sprite. */
+  cleanup_: { result: CleanupResult; x: number; y: number } | null = null;
 
   constructor(
     piskelController: PublicPiskelController,
@@ -87,10 +107,60 @@ export class ImageImport extends AbstractImportStep {
       this.container
     );
 
+    this.cleanupImportType = Dom.getElement<HTMLInputElement>(
+      "[name=import-type][value=cleanup]",
+      this.container
+    );
+    this.cleanupPixelSize = Dom.getElement<HTMLInputElement>(
+      "[name=cleanup-pixel-size]",
+      this.container
+    );
+    this.cleanupRemoveBackground = Dom.getElement<HTMLInputElement>(
+      "[name=cleanup-remove-background]",
+      this.container
+    );
+    this.cleanupFit = Dom.getElement<HTMLInputElement>(
+      "[name=cleanup-fit]",
+      this.container
+    );
+    this.cleanupSummary = Dom.getElement<HTMLElement>(
+      ".import-cleanup-summary",
+      this.container
+    );
+    this.cleanupPreview = CanvasUtils.createCanvas(1, 1);
+    this.cleanupPreview.classList.add("import-cleanup-preview");
+    this.cleanupPreview.setAttribute("data-test-id", "cleanup-preview");
+
+    // The cleanup is selected again if it was used for the last import.
+    if (UserSettings.get(UserSettings.IMPORT_CLEANUP)) {
+      this.cleanupImportType.checked = true;
+      this.container.classList.add("import-cleanup-mode");
+    }
+
     this.addEventListener(
       assertInitialized(this.singleImportType, "singleImportType"),
       "change",
       this.onImportTypeChange_
+    );
+    this.addEventListener(
+      this.cleanupImportType,
+      "change",
+      this.onImportTypeChange_
+    );
+    this.addEventListener(
+      this.cleanupPixelSize,
+      "keyup",
+      this.onCleanupPixelSizeKeyUp_
+    );
+    this.addEventListener(
+      this.cleanupRemoveBackground,
+      "change",
+      this.onCleanupOptionChange_
+    );
+    this.addEventListener(
+      this.cleanupFit,
+      "change",
+      this.onCleanupOptionChange_
     );
     this.addEventListener(
       assertInitialized(this.sheetImportType, "sheetImportType"),
@@ -115,6 +185,9 @@ export class ImageImport extends AbstractImportStep {
   }
 
   onNextClick(): void {
+    const cleanup = this.getImportType_() === "cleanup";
+    UserSettings.set(UserSettings.IMPORT_CLEANUP, cleanup);
+    this.mergeData.cleanupImport = cleanup;
     this.container.classList.add("import-image-loading");
     this.createPiskelFromImage()
       .then((piskel: Piskel) => {
@@ -137,6 +210,10 @@ export class ImageImport extends AbstractImportStep {
     );
     // Remove extension from filename.
     name = name.replace(/\.[a-zA-Z]+$/, "");
+
+    if (this.getImportType_() === "cleanup") {
+      return Promise.resolve(this.createPiskelFromCleanup_(name));
+    }
 
     return new Promise<Piskel>((resolve) => {
       assertInitialized(app.importService, "importService").newPiskelFromImage(
@@ -165,7 +242,12 @@ export class ImageImport extends AbstractImportStep {
   }
 
   onImportTypeChange_(): void {
-    if (this.getImportType_() === "single") {
+    const cleanup = this.getImportType_() === "cleanup";
+    this.container.classList.toggle("import-cleanup-mode", cleanup);
+    if (cleanup) {
+      this.hideFrameGrid_();
+      this.runCleanup_();
+    } else if (this.getImportType_() === "single") {
       // Using single image, so remove the frame grid
       this.hideFrameGrid_();
     } else {
@@ -261,6 +343,10 @@ export class ImageImport extends AbstractImportStep {
       assertInitialized(this.sheetImportType, "sheetImportType").checked
     ) {
       return assertInitialized(this.sheetImportType, "sheetImportType").value;
+    } else if (
+      assertInitialized(this.cleanupImportType, "cleanupImportType").checked
+    ) {
+      return "cleanup";
     } else {
       throw "Could not find the currently selected import type";
     }
@@ -298,6 +384,148 @@ export class ImageImport extends AbstractImportStep {
     assertInitialized(this.importPreview, "importPreview").appendChild(
       this.createImagePreview_()
     );
+    assertInitialized(this.importPreview, "importPreview").appendChild(
+      assertInitialized(this.cleanupPreview, "cleanupPreview")
+    );
+
+    this.imageData_ = this.readImageData_(this.importedImage_);
+    assertInitialized(this.cleanupPixelSize, "cleanupPixelSize").value = "";
+    if (this.getImportType_() === "cleanup") {
+      this.runCleanup_();
+    }
+  }
+
+  readImageData_(image: HTMLImageElement | HTMLCanvasElement): RgbaImage {
+    const canvas = CanvasUtils.createCanvas(image.width, image.height);
+    const context = Dom.getContext2d(canvas);
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height);
+  }
+
+  /** Typing a pixel size selects the cleanup; an empty field detects it again. */
+  onCleanupPixelSizeKeyUp_(): void {
+    assertInitialized(this.cleanupImportType, "cleanupImportType").checked =
+      true;
+    this.onImportTypeChange_();
+  }
+
+  onCleanupOptionChange_(): void {
+    // Without the background, the blocks may be found at another size.
+    assertInitialized(this.cleanupPixelSize, "cleanupPixelSize").value = "";
+    this.runCleanup_();
+  }
+
+  /** The colors of the selected palette, or none to keep the image colors. */
+  getCleanupPalette_(): { name: string; colors: string[] } {
+    const paletteId = UserSettings.get(UserSettings.SELECTED_PALETTE);
+    const palette = app.paletteService
+      ? app.paletteService.getPaletteById(paletteId)
+      : null;
+    const colors = palette ? palette.getColors() : [];
+    return palette && colors.length
+      ? { name: palette.name, colors }
+      : { name: I18n.t("image colors"), colors: [] };
+  }
+
+  runCleanup_(): void {
+    if (!this.imageData_) {
+      return;
+    }
+    const sizeField = assertInitialized(
+      this.cleanupPixelSize,
+      "cleanupPixelSize"
+    );
+    const typedSize = parseFloat(sizeField.value.replace(",", "."));
+    const width = this.piskelController.getWidth();
+    const height = this.piskelController.getHeight();
+    const box = PixelArtCleanup.getGuidesBox(
+      width,
+      height,
+      this.piskelController.getPiskel().guides
+    );
+    const area = box || { x: 0, y: 0, width, height };
+    const fit = assertInitialized(this.cleanupFit, "cleanupFit").checked;
+    const palette = this.getCleanupPalette_();
+
+    const result = PixelArtCleanup.cleanup(this.imageData_, {
+      pixelSize: typedSize >= 1 ? typedSize : undefined,
+      removeBackground: assertInitialized(
+        this.cleanupRemoveBackground,
+        "cleanupRemoveBackground"
+      ).checked,
+      palette: palette.colors,
+      maxWidth: fit ? area.width : undefined,
+      maxHeight: fit ? area.height : undefined
+    });
+    if (!(typedSize >= 1)) {
+      sizeField.value = String(result.pixelSize);
+    }
+    const position = PixelArtCleanup.placeInSprite(result, width, height, box);
+    this.cleanup_ = { result, x: position.x, y: position.y };
+
+    const summary = assertInitialized(this.cleanupSummary, "cleanupSummary");
+    summary.textContent =
+      result.width === 0
+        ? I18n.t("No drawing found in the image.")
+        : `${I18n.t("Result:")} ${result.width}×${result.height} px, ${I18n.t("palette:")} ${palette.name}`;
+    this.drawCleanupPreview_(this.createCleanupFrame_(width, height));
+  }
+
+  /** A frame of the sprite's size with the cleaned up drawing in place. */
+  createCleanupFrame_(width: number, height: number): Frame {
+    const frame = new Frame(width, height);
+    if (!this.cleanup_) {
+      return frame;
+    }
+    const { result, x, y } = this.cleanup_;
+    for (let row = 0; row < result.height; row++) {
+      for (let col = 0; col < result.width; col++) {
+        const color = result.pixels[row * result.width + col];
+        if (color !== null) {
+          frame.setPixel(x + col, y + row, color);
+        }
+      }
+    }
+    return frame;
+  }
+
+  drawCleanupPreview_(frame: Frame): void {
+    const canvas = assertInitialized(this.cleanupPreview, "cleanupPreview");
+    const width = frame.getWidth();
+    const height = frame.getHeight();
+    canvas.width = width;
+    canvas.height = height;
+    // Shown at a whole zoom level, as big as the preview allows.
+    const zoom = Math.max(1, Math.floor(220 / Math.max(width, height)));
+    canvas.style.width = `${width * zoom}px`;
+    canvas.style.height = `${height * zoom}px`;
+    const context = Dom.getContext2d(canvas);
+    context.clearRect(0, 0, width, height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const color = frame.getPixel(x, y);
+        // Pixels are stored as ABGR integers.
+        if (color !== null && color >>> 24 !== 0) {
+          context.fillStyle = `rgb(${color & 255}, ${(color >> 8) & 255}, ${(color >> 16) & 255})`;
+          context.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+  }
+
+  createPiskelFromCleanup_(name: string): Piskel {
+    const width = this.piskelController.getWidth();
+    const height = this.piskelController.getHeight();
+    const piskel = new Piskel(
+      width,
+      height,
+      Constants.DEFAULT.FPS,
+      new Descriptor(name, "")
+    );
+    const layer = new Layer(name);
+    layer.addFrame(this.createCleanupFrame_(width, height));
+    piskel.addLayer(layer);
+    return piskel;
   }
 
   createImagePreview_(): HTMLImageElement {
@@ -344,10 +572,11 @@ export class ImageImport extends AbstractImportStep {
     let canvas = assertInitialized(
       this.importPreview,
       "importPreview"
-    ).querySelector("canvas");
+    ).querySelector<HTMLCanvasElement>("canvas.import-grid-canvas");
     if (!canvas) {
       // Create a new canvas for the grid
       canvas = CanvasUtils.createCanvas(previewWidth + 1, previewHeight + 1);
+      canvas.classList.add("import-grid-canvas");
       assertInitialized(this.importPreview, "importPreview").appendChild(
         canvas
       );
@@ -402,7 +631,7 @@ export class ImageImport extends AbstractImportStep {
     const canvas = assertInitialized(
       this.importPreview,
       "importPreview"
-    ).querySelector("canvas");
+    ).querySelector<HTMLCanvasElement>("canvas.import-grid-canvas");
     if (canvas) {
       canvas.style.display = "none";
     }

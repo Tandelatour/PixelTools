@@ -55,6 +55,8 @@ export type MergeData = {
   insertIndex: number | null | undefined;
   insertMode: string | null;
   importMode?: string;
+  /** The image step cleaned up AI pixel art. */
+  cleanupImport?: boolean;
 };
 
 export class ImportWizard extends AbstractDialogController {
@@ -234,10 +236,12 @@ export class ImportWizard extends AbstractDialogController {
     const piskel = this.piskelController.getPiskel();
     const layerIndex = piskel.getLayers().length;
 
+    // A cleaned up image is ready to use, not a reference to trace over.
     MergeUtils.addImageAsLayer(
       piskel,
       importedPiskel,
-      this.piskelController.getCurrentFrameIndex()
+      this.piskelController.getCurrentFrameIndex(),
+      !this.mergeData.cleanupImport
     );
     this.piskelController.setPiskel(piskel);
     this.piskelController.setCurrentLayerIndex(layerIndex);

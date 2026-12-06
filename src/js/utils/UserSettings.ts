@@ -37,6 +37,7 @@ export type UserSettingsValues = {
   COLOR_FORMAT: string;
   TRANSFORM_SHOW_MORE: boolean;
   PREFERENCES_TAB: string;
+  IMPORT_CLEANUP: boolean;
 };
 
 export type UserSettingKey = keyof UserSettingsValues;
@@ -83,6 +84,7 @@ export const UserSettings: UserSettingsApi = {
   COLOR_FORMAT: "COLOR_FORMAT",
   TRANSFORM_SHOW_MORE: "TRANSFORM_SHOW_MORE",
   PREFERENCES_TAB: "PREFERENCES_TAB",
+  IMPORT_CLEANUP: "IMPORT_CLEANUP",
   KEY_TO_DEFAULT_VALUE_MAP_: {
     GRID_COLOR: Constants.TRANSPARENT_COLOR,
     GRID_ENABLED: false,
@@ -115,7 +117,8 @@ export const UserSettings: UserSettingsApi = {
     },
     COLOR_FORMAT: "hex",
     TRANSFORM_SHOW_MORE: false,
-    PREFERENCES_TAB: "misc"
+    PREFERENCES_TAB: "misc",
+    IMPORT_CLEANUP: false
   },
 
   /**

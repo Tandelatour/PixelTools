@@ -1,0 +1,68 @@
+GIMP Palette
+Name: CosyRPG
+Columns: 4
+#
+  3   4   8	Encre et ombre 1
+ 34  39  46	Encre et ombre 2
+ 68  74  84	Encre et ombre 3
+108 117 126	Encre et ombre 4
+149 156 165	Pierre et lumiere 1
+190 195 201	Pierre et lumiere 2
+227 230 233	Pierre et lumiere 3
+255 255 255	Pierre et lumiere 4
+ 26  29  70	Nuit et donjon 1
+ 52  59 116	Nuit et donjon 2
+109 141 212	Nuit et donjon 3
+180 195 232	Nuit et donjon 4
+  1  34  91	Bleu heros 1
+ 15 107 182	Bleu heros 2
+  0 158 221	Bleu heros 3
+121 187 229	Bleu heros 4
+ 92 161 195	Ciel 1
+ 97 217 254	Ciel 2
+156 234 254	Ciel 3
+214 246 254	Ciel 4
+ 17  90  92	Lagon et potions 1
+  2 163 140	Lagon et potions 2
+ 26 188 187	Lagon et potions 3
+156 240 230	Lagon et potions 4
+ 17  40  34	Foret 1
+  4  94  50	Foret 2
+ 57 158  52	Foret 3
+101 237  99	Foret 4
+ 68 134  63	Prairie 1
+110 201  64	Prairie 2
+128 221  71	Prairie 3
+155 229  70	Prairie 4
+ 73  68  28	Mousse et olive 1
+ 92 136  39	Mousse et olive 2
+168 213 158	Mousse et olive 3
+198 220 180	Mousse et olive 4
+133 108   1	Or et lumiere 1
+197 149  11	Or et lumiere 2
+241 206   2	Or et lumiere 3
+254 242  21	Or et lumiere 4
+146  77   4	Orange dore 1
+246 142  44	Orange dore 2
+251 183  36	Orange dore 3
+255 217 138	Orange dore 4
+ 51   0   0	Rouge aventure 1
+130  21  25	Rouge aventure 2
+226  37  38	Rouge aventure 3
+255 140 106	Rouge aventure 4
+156 110 107	Carnations 1
+209 138 134	Carnations 2
+248 174 173	Carnations 3
+251 221 213	Carnations 4
+ 53  33  26	Bois et terre 1
+101  60  36	Bois et terre 2
+180  83  64	Bois et terre 3
+212 157  99	Bois et terre 4
+125 107  83	Parchemin et sable 1
+172 146  74	Parchemin et sable 2
+203 182 122	Parchemin et sable 3
+229 218 172	Parchemin et sable 4
+ 70  21 107	Magie et gemmes 1
+121  40 143	Magie et gemmes 2
+178   0 109	Magie et gemmes 3
+224 123 200	Magie et gemmes 4

@@ -23,12 +23,12 @@
         Import as single image
       </label>
     </div>
-    <div class="import-section import-subsection">
+    <div class="import-section import-subsection import-classic-option">
       <span class="dialog-section-title">Resize to</span>
       <input type="text" class="textfield import-size-field" autocomplete="off" name="resize-width"/>x
       <input type="text" class="textfield import-size-field" autocomplete="off" name="resize-height"/>
     </div>
-    <div class="import-section import-subsection">
+    <div class="import-section import-subsection import-classic-option">
       <span class="import-section-title">Smooth resize</span>
       <input type="checkbox" class="checkbox-fix" checked="checked" name="smooth-resize-checkbox" value="1"/>
     </div>
@@ -38,16 +38,39 @@
         Import as spritesheet
       </label>
     </div>
-    <div class="import-section import-subsection">
+    <div class="import-section import-subsection import-classic-option">
       <span class="dialog-section-title">Frame size</span>
       <input type="text" class="textfield import-size-field" autocomplete="off" name="frame-size-x"/>x
       <input type="text" class="textfield import-size-field" autocomplete="off" name="frame-size-y"/>
     </div>
-    <div class="import-section import-subsection">
+    <div class="import-section import-subsection import-classic-option">
       <span class="dialog-section-title">Offset</span>
       <input type="text" class="textfield import-size-field" autocomplete="off" name="frame-offset-x"/>x
       <input type="text" class="textfield import-size-field" autocomplete="off" name="frame-offset-y"/>
     </div>
+    <div class="import-section">
+      <label class="dialog-section-radio-label">
+        <input class="dialog-section-radio" name="import-type" value="cleanup" type="radio">
+        Clean up AI pixel art
+      </label>
+    </div>
+    <div class="import-section import-subsection import-cleanup-option">
+      <span class="dialog-section-title">Pixel size</span>
+      <input type="text" class="textfield import-size-field" autocomplete="off" name="cleanup-pixel-size" data-test-id="cleanup-pixel-size"/>
+    </div>
+    <div class="import-section import-subsection import-cleanup-option">
+      <label>
+        <input type="checkbox" class="checkbox-fix" checked="checked" name="cleanup-remove-background" data-test-id="cleanup-remove-background"/>
+        Remove background
+      </label>
+    </div>
+    <div class="import-section import-subsection import-cleanup-option">
+      <label>
+        <input type="checkbox" class="checkbox-fix" name="cleanup-fit" data-test-id="cleanup-fit"/>
+        Fit inside the guides
+      </label>
+    </div>
+    <div class="import-section import-subsection import-cleanup-option import-cleanup-summary" data-test-id="cleanup-summary"></div>
   </form>
   <div class="import-step-buttons">
     <button class="import-back-button button">back</button>

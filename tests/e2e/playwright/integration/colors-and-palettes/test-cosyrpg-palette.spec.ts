@@ -10,8 +10,8 @@ import {
   selectPalette,
 } from "../../testutils";
 
-// The first ramp of CosyRPG, from the outline ink to white.
-const INK_AND_LIGHT = ['#030408', '#6C757E', '#DCDDDD', '#FFFFFF'];
+// The first ramp of CosyRPG: the dark half of its gray scale, from the outline ink.
+const INK_AND_SHADOW = ['#030408', '#22272E', '#444A54', '#6C757E'];
 
 test.describe('CosyRPG palette', () => {
   test('is the default palette, first of the built-in palettes', { tag: ['@colors-and-palettes.cosyrpg', '@colors-and-palettes.built-in'] }, async ({ page }) => {
@@ -25,11 +25,11 @@ test.describe('CosyRPG palette', () => {
     await assertPaletteSwatchCount(page, 64);
     await expect(page.locator('.palettes-list-ramp')).toHaveCount(16);
 
-    // The first ramp goes from the outline ink to white.
+    // The first ramp goes from the outline ink to a mid gray.
     const firstRamp = page.locator('.palettes-list-ramp').first().locator('.palettes-list-color');
     await expect(firstRamp).toHaveCount(4);
-    for (let index = 0; index < INK_AND_LIGHT.length; index++) {
-      await expect(firstRamp.nth(index)).toHaveAttribute('data-color', INK_AND_LIGHT[index]);
+    for (let index = 0; index < INK_AND_SHADOW.length; index++) {
+      await expect(firstRamp.nth(index)).toHaveAttribute('data-color', INK_AND_SHADOW[index]);
     }
   });
 

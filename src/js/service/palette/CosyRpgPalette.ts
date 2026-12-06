@@ -2,22 +2,24 @@ import { Palette } from "@/model/Palette";
 
 /**
  * The palette of the CosyRPG game: 64 colors in 16 ramps of four, from dark to
- * light, so Palette shade moves along a ramp. Same colors as
- * Clairiere-Aventure-64.gpl. It is the default palette.
+ * light, so Palette shade moves along a ramp. The first two ramps are one
+ * gray scale of 8 even steps, slightly cool like the outline ink. It is the
+ * default palette. The game's .gpl file comes from
+ * `node scripts/cosy-sprite.js gpl`.
  */
 export const COSYRPG_PALETTE_ID = "__cosyrpg";
 
 export const COSYRPG_COLORS: string[] = [
-  // Encre et lumiere
+  // Encre et ombre
   "#030408",
+  "#22272E",
+  "#444A54",
   "#6C757E",
-  "#DCDDDD",
+  // Pierre et lumiere
+  "#959CA5",
+  "#BEC3C9",
+  "#E3E6E9",
   "#FFFFFF",
-  // Pierre et montagne
-  "#263330",
-  "#4C7E75",
-  "#7AA9A1",
-  "#BEE4ED",
   // Nuit et donjon
   "#1A1D46",
   "#343B74",

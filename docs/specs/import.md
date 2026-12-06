@@ -90,6 +90,41 @@ top-left corner.
 - `import.sheet-invalid` When importing or drawing the grid, a frame size below 1
   becomes 1, an offset below 0 becomes 0, and text counts as those minimums.
 
+**Clean up AI pixel art:**
+
+For images that only look like pixel art, such as those of an image
+generator: drawn with big blocks of roughly the same size, soft edges, noise
+and colors outside the palette.
+
+- `import.cleanup` **Clean up AI pixel art** turns each block of the image into
+  one pixel, and adds the result to the current frame as a new top layer, named
+  after the file, fully opaque and unlocked, which becomes the current layer.
+  While it is selected, its options replace those of the other import types and
+  the preview shows the result in the sprite.
+- `import.cleanup-pixel-size` **Pixel size** is the size of a block in image
+  pixels, detected when the image loads, and can be a decimal number. Typing a
+  size selects the cleanup and updates the result; clearing the field detects
+  it again. An image with no visible blocks gets a size of 1.
+- `import.cleanup-background` **Remove background** (on by default) makes
+  transparent the color of the image border wherever it touches the border, so
+  the same color inside the drawing stays. An image with transparent pixels on its border
+  keeps its transparency. A block becomes transparent when less than half of
+  its middle belongs to the drawing.
+- `import.cleanup-palette` Each pixel takes the color of the selected palette
+  nearest to the most frequent color of its block. With an empty palette the
+  image colors are kept. The step shows the size of the result and the palette.
+- `import.cleanup-fit` **Fit inside the guides** (off by default) shrinks a
+  result bigger than the area framed by the guides (see
+  [guides.md](guides.md)), or than the sprite without such a frame, keeping its
+  proportions. A shrunk pixel takes the most frequent color of the pixels it
+  covers, the darker one on a tie, and is transparent only when most of them
+  are. A result is never enlarged.
+- `import.cleanup-placement` The result is centered horizontally in the area
+  framed by the guides and stands on its bottom guide; without such a frame, it
+  is centered in the sprite. What goes past the sprite is cropped.
+- `import.cleanup-remember` The cleanup is selected by default again after an
+  import that used it, until an import uses another type.
+
 **Animated GIFs:**
 
 - `import.animated-gif` An animated GIF imports each GIF frame as a frame.
