@@ -49,8 +49,6 @@
 
   /* Keep in sync with Constants.RIGHT_COLUMN_PADDING_LEFT */
   padding-left: 10px;
-  /* Add some padding for the absolutely positioned .cursor-coordinates */
-  padding-bottom: 20px;
 }
 
 .drawing-canvas-container {
@@ -83,7 +81,18 @@
   float: left;
 }
 
+/*
+ * Below the panels of the right column, which shrink to make room for it, so
+ * it never covers the palette swatches. The zoom comes first.
+ */
 .cursor-coordinates {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 4px 0 2px 1px;
+
   color: var(--highlight-color);
   font-size: 12px;
   font-weight: bold;
@@ -91,14 +100,11 @@
 }
 
 .cursor-coordinates .drawing-zoom {
-  position: absolute;
-  top: -20px;
-  left: 1px;
+  order: -1;
 }
 
 .cursor-coordinates .frame-info {
   line-height: 1.5;
-  text-align: left;
 }
 
 /**

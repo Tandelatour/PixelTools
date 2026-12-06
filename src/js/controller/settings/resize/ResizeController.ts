@@ -205,6 +205,11 @@ export class ResizeController extends AbstractSettingController {
 
     if (this.selectedPreset) {
       SpritePresets.applyGrid(this.selectedPreset);
+      if (this.selectedPreset.visible) {
+        this.piskelController.setGuides(
+          SpritePresets.getGuides(this.selectedPreset)
+        );
+      }
     }
 
     $.publish(Events.CLOSE_SETTINGS_DRAWER);

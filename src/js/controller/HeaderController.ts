@@ -1,4 +1,5 @@
 import { Events } from "@/Events";
+import { app } from "@/app";
 import { SpritePresets, SPRITE_PRESETS } from "@/model/piskel/SpritePresets";
 import type { SavedStatusService } from "@/service/SavedStatusService";
 import { I18n } from "@/i18n/I18n";
@@ -88,7 +89,11 @@ export class HeaderController {
     SpritePresets.applyGrid(preset);
     if (preset.palette) {
       UserSettings.set(UserSettings.SELECTED_PALETTE, preset.palette);
-      $.publish(Events.SELECT_PRIMARY_COLOR, ["#2B1B22"]);
+      const palette = app.paletteService?.getPaletteById(preset.palette);
+      const firstColor = palette?.getColors()[0];
+      if (firstColor) {
+        $.publish(Events.SELECT_PRIMARY_COLOR, [firstColor]);
+      }
     }
   }
 

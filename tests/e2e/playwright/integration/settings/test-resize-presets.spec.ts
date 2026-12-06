@@ -1,7 +1,9 @@
 import test, { expect } from "@playwright/test";
 import {
   assertGridPreferences,
+  assertGuides,
   clickResizePreset,
+  undo,
   expectResizeValues,
   getCurrentPiskelHeight,
   getCurrentPiskelWidth,
@@ -33,6 +35,24 @@ test.describe('Resize presets', () => {
     expect(await getCurrentPiskelWidth(page)).toBe(32);
     expect(await getCurrentPiskelHeight(page)).toBe(48);
     await assertGridPreferences(page, { enabled: true, spacing: 16, color: LIGHT_GRAY });
+  });
+
+  test('resizing with a creature preset frames its visible size, as an undo step', { tag: ['@settings.resize-presets', '@editor.preset-creature'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // Resize to a cat: 32×32, visible size 24×20 (the default sprite is
+    // already 32×32, so only the guides and the grid change).
+    await openResizeSettingsPanel(page);
+    await clickResizePreset(page, 'Cat (32×32)');
+    await page.click('.resize-button');
+    await waitFor(async () => !(await isSettingsDrawerExpanded(page)));
+
+    // Margins of 4 pixels on the sides and at the bottom: columns 4 to 27, rows 8 to 27.
+    await assertGuides(page, ['x 4', 'x 28', 'y 8', 'y 28']);
+
+    // Undo removes the guides.
+    await undo(page);
+    await assertGuides(page, []);
   });
 
   test('typing a size after a preset unselects it, and resizing leaves the grid alone', { tag: ['@settings.resize-presets'] }, async ({ page }) => {

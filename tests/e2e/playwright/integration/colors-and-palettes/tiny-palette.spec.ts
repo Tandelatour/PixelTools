@@ -1,5 +1,5 @@
 import test, { Page, expect } from "@playwright/test";
-import { openEditor, setPiskelFromImageSrc } from "../../testutils";
+import { openEditor, selectPalette, setPiskelFromImageSrc } from "../../testutils";
 
 const src_4_colors =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAH0lEQVQYV2P8z8DwnwEJMLL8' +
@@ -17,6 +17,8 @@ const getPaletteColorCount = async(page: Page): Promise<number> => {
 
 test('Test palette keeps four colors per row when it contains many colors', { tag: ['@colors-and-palettes.palette-grid'] }, async ({ page }) => {
   await openEditor(page);
+  // Show the colors used in the sprite.
+  await selectPalette(page, 'Current colors');
 
   await setPiskelFromImageSrc(page, src_4_colors);
   await expect.poll(() => getPaletteColorCount(page)).toBe(4);

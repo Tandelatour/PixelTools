@@ -3,6 +3,8 @@ import { I18n } from "@/i18n/I18n";
 import { Frame } from "@/model/Frame";
 import { Layer } from "@/model/Layer";
 import { Piskel } from "@/model/Piskel";
+import { COSYRPG_PALETTE_ID } from "@/service/palette/CosyRpgPalette";
+import type { Guide } from "@/utils/GuideUtils";
 import { UserSettings } from "@/utils/UserSettings";
 import { Descriptor } from "./Descriptor";
 
@@ -20,8 +22,38 @@ export type SpritePreset = {
   gridSpacing: number;
   /** English layer names, translated with I18n, bottom layer first. */
   layers: string[];
-  /** Palette selected when a new sprite is created from this preset. */
+  /**
+   * Palette selected when a new sprite is created from this preset. Its first
+   * color becomes the primary color.
+   */
   palette?: string;
+  /**
+   * Size of the creature inside the canvas, framed by guides: centered
+   * horizontally, standing near the bottom. See SpritePresets.getGuides.
+   */
+  visible?: { width: number; height: number };
+};
+
+const HUMANOID_LAYERS = ["Body", "Clothes", "Hair", "Details", "Outline"];
+const ANIMAL_LAYERS = ["Body", "Details", "Outline"];
+
+const creature = function (
+  id: string,
+  label: string,
+  size: [number, number],
+  visible: [number, number],
+  humanoid: boolean
+): SpritePreset {
+  return {
+    id,
+    label,
+    width: size[0],
+    height: size[1],
+    gridSpacing: size[0] / 2,
+    layers: humanoid ? HUMANOID_LAYERS : ANIMAL_LAYERS,
+    palette: humanoid ? COSYRPG_PALETTE_ID : undefined,
+    visible: { width: visible[0], height: visible[1] }
+  };
 };
 
 export const SPRITE_PRESETS: SpritePreset[] = [
@@ -56,7 +88,7 @@ export const SPRITE_PRESETS: SpritePreset[] = [
     height: 48,
     gridSpacing: 16,
     layers: ["Body", "Clothes", "Hair", "Details", "Outline"],
-    palette: "__character-2d"
+    palette: COSYRPG_PALETTE_ID
   },
   {
     id: "tree",
@@ -73,7 +105,15 @@ export const SPRITE_PRESETS: SpritePreset[] = [
     height: 96,
     gridSpacing: 32,
     layers: ["Walls", "Roof", "Details"]
-  }
+  },
+  creature("cat", "Cat", [32, 32], [24, 20], false),
+  creature("dog", "Dog", [32, 32], [30, 26], false),
+  creature("horse", "Horse", [64, 64], [60, 56], false),
+  creature("goblin", "Goblin", [32, 32], [24, 30], true),
+  creature("dwarf", "Dwarf", [32, 48], [30, 36], true),
+  creature("human", "Human", [32, 48], [28, 44], true),
+  creature("elf", "Elf", [32, 48], [26, 48], true),
+  creature("ogre", "Ogre", [64, 64], [56, 60], true)
 ];
 
 export const SpritePresets = {
@@ -103,8 +143,38 @@ export const SpritePresets = {
       layer.addFrame(new Frame(preset.width, preset.height));
       piskel.addLayer(layer);
     });
+    piskel.guides = SpritePresets.getGuides(preset);
 
     return piskel;
+  },
+
+  /**
+   * Guides around the visible area of a creature preset. The area is centered
+   * horizontally and stands on the bottom of the canvas, with the same margin
+   * as on the sides when the height allows it. Guides that would sit on an
+   * edge of the canvas are left out.
+   */
+  getGuides(preset: SpritePreset): Guide[] {
+    const visible = preset.visible;
+    if (!visible) {
+      return [];
+    }
+    const side = (preset.width - visible.width) / 2;
+    const bottom = Math.min(side, preset.height - visible.height);
+    const guides: Guide[] = [
+      { orientation: "vertical", position: side },
+      { orientation: "vertical", position: side + visible.width },
+      {
+        orientation: "horizontal",
+        position: preset.height - bottom - visible.height
+      },
+      { orientation: "horizontal", position: preset.height - bottom }
+    ];
+    return guides.filter((guide) => {
+      const max =
+        guide.orientation === "vertical" ? preset.width : preset.height;
+      return guide.position > 0 && guide.position < max;
+    });
   },
 
   /**
@@ -119,5 +189,8 @@ export const SpritePresets = {
     }
     UserSettings.set(UserSettings.GRID_SPACING, preset.gridSpacing);
     UserSettings.set(UserSettings.GRID_ENABLED, true);
+    if (preset.visible) {
+      UserSettings.set(UserSettings.GUIDES_ENABLED, true);
+    }
   }
 };

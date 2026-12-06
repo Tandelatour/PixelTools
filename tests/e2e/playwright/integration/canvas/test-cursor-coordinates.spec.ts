@@ -1,5 +1,6 @@
 import test, { expect, Page } from "@playwright/test";
 import {
+  assertAbove,
   assertFrameCount,
   clickTool,
   getAddFrameButton,
@@ -123,5 +124,12 @@ test.describe('Cursor coordinates', () => {
     // The zoom shows as a value like "x1.00".
     await openEditor(page);
     await expect(page.locator('.cursor-coordinates .drawing-zoom')).toHaveText(/^x\d+\.\d+$/);
+  });
+
+  test('should sit below the palettes panel, without covering it', { tag: ['@canvas.coords-below-panels'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // The zoom, the first line of the bar, starts below the palettes panel.
+    await assertAbove(page.locator('.palettes-list-container'), page.locator('.cursor-coordinates .drawing-zoom'));
   });
 });

@@ -143,6 +143,33 @@ export const setPiskelFromGrid = async (
   }, grid);
 };
 
+/**
+ * Replace the sprite with one frame per list of colors, such as "#ff0000",
+ * each color on its own pixel of a single row.
+ */
+export const setPiskelFromColorFrames = async (
+  page: Page,
+  frames: string[][]
+): Promise<void> => {
+  return page.evaluate((frames) => {
+    const width = Math.max(...frames.map((colors) => colors.length));
+    const layerFrames = frames.map((colors) => {
+      const row = Array.from(
+        { length: width },
+        (_, x) => colors[x] ?? "rgba(0, 0, 0, 0)"
+      );
+      const pixelGrid = window.pskl.utils.FrameUtils.toFrameGrid([row]);
+      return window.pskl.model.Frame.fromPixelGrid(pixelGrid);
+    });
+    const layer = window.pskl.model.Layer.fromFrames("Base layer", layerFrames);
+    const piskel = window.pskl.model.Piskel.fromLayers([layer], 12, {
+      name: "test",
+      description: ""
+    });
+    window.pskl.app.piskelController.setPiskel(piskel);
+  }, frames);
+};
+
 export const expectGrid = async (
   page: Page,
   grid: TestGrid,
@@ -2602,19 +2629,15 @@ export const dragPaletteDialogColor = async (
   const start = (await colors.nth(from).boundingBox())!;
   const end = (await colors.nth(to).boundingBox())!;
   const startX = start.x + start.width / 2;
-  const endX = end.x + end.width / 2;
+  // A color takes the place of the one it's dropped on once the pointer passes
+  // that color's middle, as a user does: drop on its far side.
+  const endX = end.x + end.width * (to > from ? 0.75 : 0.25);
   const y = start.y + start.height / 2;
   await page.mouse.move(startX, y);
   await page.mouse.down();
   const steps = 20;
   for (let step = 1; step <= steps; step++) {
-    // The list only reorders on vertical movement, and a hand is never perfectly
-    // straight, so move up and down a little along the way.
-    const wobble = step % 2 === 0 ? 2 : -2;
-    await page.mouse.move(
-      startX + ((endX - startX) * step) / steps,
-      y + wobble
-    );
+    await page.mouse.move(startX + ((endX - startX) * step) / steps, y);
     await wait(20);
   }
   await page.mouse.up();
@@ -2637,6 +2660,19 @@ export const assertSelectedPalette = async (
     testId(page, "palette-select").locator("option:checked")
   ).toHaveText(name);
 };
+
+/** Check that the first element ends above the top of the second one */
+export const assertAbove = async (
+  upper: Locator,
+  lower: Locator
+): Promise<void> => {
+  const upperBox = (await upper.boundingBox())!;
+  const lowerBox = (await lower.boundingBox())!;
+  expect(upperBox.y + upperBox.height).toBeLessThanOrEqual(lowerBox.y);
+};
+
+/** The palettes built into the editor, first in the dropdown, in this order */
+export const BUILT_IN_PALETTES = ["CosyRPG", "Current colors", "Personnage 2D"];
 
 /** Check the palettes offered in the dropdown of the palettes panel */
 export const assertPaletteOptions = async (

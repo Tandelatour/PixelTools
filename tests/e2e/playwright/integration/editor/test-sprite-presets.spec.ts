@@ -2,7 +2,9 @@ import test, { expect } from "@playwright/test";
 import {
   assertFrameCount,
   assertGridPreferences,
+  assertGuides,
   assertLayerNames,
+  assertPrimaryColor,
   assertSelectedPalette,
   createSpriteFromPreset,
   enableVisibleGrid,
@@ -16,6 +18,7 @@ import {
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const LIGHT_GRAY = '#C2C3C7';
 const RED = '#FF004D';
+const OUTLINE_INK = '#030408';
 
 test.describe('Sprite presets', () => {
   test('the New… menu lists the presets with their size', { tag: ['@editor.preset-new'] }, async ({ page }) => {
@@ -29,6 +32,14 @@ test.describe('Sprite presets', () => {
       'Character (32×48)',
       'Tree / big prop (64×96)',
       'Building (96×96)',
+      'Cat (32×32)',
+      'Dog (32×32)',
+      'Horse (64×64)',
+      'Goblin (32×32)',
+      'Dwarf (32×48)',
+      'Human (32×48)',
+      'Elf (32×48)',
+      'Ogre (64×64)',
     ]);
   });
 
@@ -47,11 +58,52 @@ test.describe('Sprite presets', () => {
     await assertLayerNames(page, ['Outline', 'Details', 'Hair', 'Clothes', 'Body']);
     await assertFrameCount(page, 1);
 
-    // The character palette is selected.
-    await assertSelectedPalette(page, 'Personnage 2D');
+    // The CosyRPG palette is selected, with its outline ink as primary color.
+    await assertSelectedPalette(page, 'CosyRPG');
+    await assertPrimaryColor(page, OUTLINE_INK);
 
     // The menu goes back to "New…".
     await expect(testId(page, 'new-sprite-preset')).toHaveValue('');
+  });
+
+  test('a creature preset frames its visible size with guides, even when guides were hidden', { tag: ['@editor.preset-creature', '@editor.preset-character'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // Hide the guides.
+    await page.keyboard.press('Shift+G');
+
+    // Create a human: 32×48, visible size 28×44.
+    await createSpriteFromPreset(page, 'Human (32×48)');
+    expect(await getCurrentPiskelWidth(page)).toBe(32);
+    expect(await getCurrentPiskelHeight(page)).toBe(48);
+    await assertLayerNames(page, ['Outline', 'Details', 'Hair', 'Clothes', 'Body']);
+    await assertSelectedPalette(page, 'CosyRPG');
+
+    // The guides are shown again. Margins of 2 pixels on the left and right,
+    // and the same 2 pixels at the bottom: columns 2 to 29, rows 2 to 45.
+    await assertGuides(page, ['x 2', 'x 30', 'y 2', 'y 46']);
+  });
+
+  test('a creature as tall as its canvas has no guide on the edges', { tag: ['@editor.preset-creature'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // Create an elf: 32×48, visible size 26×48, so no room above or below.
+    await createSpriteFromPreset(page, 'Elf (32×48)');
+    expect(await getCurrentPiskelHeight(page)).toBe(48);
+
+    // Only the side guides, 3 pixels from each edge.
+    await assertGuides(page, ['x 3', 'x 29']);
+  });
+
+  test('a preset without a creature has no guides', { tag: ['@editor.preset-creature'] }, async ({ page }) => {
+    await openEditor(page);
+
+    // Create a human, then a tile: the human's guides are gone.
+    await createSpriteFromPreset(page, 'Human (32×48)');
+    await assertGuides(page, ['x 2', 'x 30', 'y 2', 'y 46']);
+    await createSpriteFromPreset(page, 'Tile (32×32)');
+    expect(await getCurrentPiskelHeight(page)).toBe(32);
+    await assertGuides(page, []);
   });
 
   test('cancelling the confirmation keeps the current sprite and grid', { tag: ['@editor.preset-new', '@editor.preset-grid'] }, async ({ page }) => {

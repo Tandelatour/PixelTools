@@ -18,6 +18,8 @@ import {
   savePaletteDialog,
   selectPaletteDialogColor,
   typePaletteDialogColor,
+  BUILT_IN_PALETTES,
+  selectPalette,
 } from "../../testutils";
 
 const RED = '#ff0000';
@@ -131,8 +133,8 @@ test.describe('Cancelling the palette dialog', () => {
     await cancelPaletteDialog(page);
 
     // There's no new palette.
-    await assertPaletteOptions(page, ['Current colors']);
-    await assertSelectedPalette(page, 'Current colors');
+    await assertPaletteOptions(page, BUILT_IN_PALETTES);
+    await assertSelectedPalette(page, 'CosyRPG');
   });
 
   test('should discard the changes to an existing palette', { tag: ['@colors-and-palettes.palette-dialog-cancel'] }, async ({ page }) => {
@@ -147,7 +149,7 @@ test.describe('Cancelling the palette dialog', () => {
     await cancelPaletteDialog(page);
 
     // The palette is as it was.
-    await assertPaletteOptions(page, ['Current colors', THREE_COLORS]);
+    await assertPaletteOptions(page, [...BUILT_IN_PALETTES, THREE_COLORS]);
     await assertPaletteSwatches(page, [RED, GREEN, BLUE]);
 
     // So is what the dialog shows.
@@ -167,7 +169,7 @@ test.describe('Saving an edited palette', () => {
     await savePaletteDialog(page);
 
     // There's no other palette, and this one is updated and selected.
-    await assertPaletteOptions(page, ['Current colors', 'Renamed']);
+    await assertPaletteOptions(page, [...BUILT_IN_PALETTES, 'Renamed']);
     await assertSelectedPalette(page, 'Renamed');
     await assertPaletteSwatches(page, [GREEN, BLUE]);
 
@@ -181,10 +183,11 @@ test.describe('Saving an edited palette', () => {
 test.describe('Cloning the current colors', () => {
   test('should start with one black color when the sprite has no colors', { tag: ['@colors-and-palettes.clone-empty'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
     await assertPaletteSwatches(page, []);
 
     // Edit the Current colors palette.
-    await assertSelectedPalette(page, 'Current colors');
     await openEditPaletteDialog(page);
 
     await expect(getPaletteNameInput(page)).toHaveValue('Current colors clone');

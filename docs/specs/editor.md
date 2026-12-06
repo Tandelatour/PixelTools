@@ -35,6 +35,19 @@ Ready-made sizes for a game built on 32px tiles:
 | Tree / big prop | 64×96 | 32 | Shadow, Trunk, Foliage, Outline |
 | Building | 96×96 | 32 | Walls, Roof, Details |
 
+Creature presets also frame the visible size of the creature with guides:
+
+| Preset | Size | Visible size | Grid spacing | Layers, bottom first |
+|---|---|---|---|---|
+| Cat | 32×32 | 24×20 | 16 | Body, Details, Outline |
+| Dog | 32×32 | 30×26 | 16 | Body, Details, Outline |
+| Horse | 64×64 | 60×56 | 32 | Body, Details, Outline |
+| Goblin | 32×32 | 24×30 | 16 | Body, Clothes, Hair, Details, Outline |
+| Dwarf | 32×48 | 30×36 | 16 | Body, Clothes, Hair, Details, Outline |
+| Human | 32×48 | 28×44 | 16 | Body, Clothes, Hair, Details, Outline |
+| Elf | 32×48 | 26×48 | 16 | Body, Clothes, Hair, Details, Outline |
+| Ogre | 64×64 | 56×60 | 32 | Body, Clothes, Hair, Details, Outline |
+
 - `editor.preset-new` The **New…** menu of the header lists the presets
   with their size. Picking one asks for confirmation, then replaces the
   sprite with a new one named after the preset, at its size, with its
@@ -44,8 +57,14 @@ Ready-made sizes for a game built on 32px tiles:
   grid on with the preset's spacing. If the grid color is still the
   transparent default, it becomes light gray; a color picked by the user is
   kept.
-- `editor.preset-character` The Character preset also selects the
-  "Personnage 2D" palette.
+- `editor.preset-character` The Character preset and the humanoid
+  creature presets (Goblin, Dwarf, Human, Elf, Ogre) also select the
+  CosyRPG palette, and its first color, the outline ink, as primary color.
+- `editor.preset-creature` A sprite created or resized from a creature
+  preset gets guides around the visible size, replacing its guides: centered
+  horizontally, standing on the bottom of the canvas with the same margin as
+  on the sides, or less when the height is short. Guides that would fall on
+  an edge of the canvas are left out. Guides are shown if they were hidden.
 
 ### Dialogs
 

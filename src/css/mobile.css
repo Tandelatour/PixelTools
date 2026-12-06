@@ -308,10 +308,15 @@
   margin-top: 0;
 }
 
+/* The header is hidden: the toggle floats above the bottom bar. */
 .mobile-layout .language-toggle {
+  top: auto;
+  left: auto;
   right: 10px;
   bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 10px);
+  height: auto;
   min-height: 32px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
   padding: 0 10px;
   z-index: 1040;
 }

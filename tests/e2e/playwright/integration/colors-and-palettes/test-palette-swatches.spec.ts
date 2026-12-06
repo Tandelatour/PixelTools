@@ -9,11 +9,8 @@ import {
   assertSecondaryColor,
   assertSelectedPalette,
   assertSwatchHighlights,
-  browseImageFile,
   clickTool,
   clickTransparentSwatchOfPrimaryColor,
-  clickWizardNext,
-  confirmReplacement,
   createDistinctColors,
   createPaletteWithColors,
   createPngFileFromColors,
@@ -27,14 +24,12 @@ import {
   openEditorInNewPage,
   removePaletteDialogColor,
   savePaletteDialog,
-  selectImportType,
   selectPalette,
+  setPiskelFromColorFrames,
   setPiskelFromGrid,
   setPiskelFromImageSrc,
   setPrimaryColor,
-  typeInWizardField,
   wait,
-  waitForGrid,
   assertColorRows,
 } from "../../testutils";
 
@@ -222,6 +217,8 @@ test.describe('Color pickers', () => {
 test.describe('Current colors palette', () => {
   test('should sort the colors by group, not in order of use', { tag: ['@colors-and-palettes.current-colors-order'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
     // A sprite that uses these colors in a scrambled order.
     const image = await createPngFileFromColors(page, 'colors.png', [
@@ -243,6 +240,8 @@ test.describe('Current colors palette', () => {
 
   test('should gather the colors of every layer and frame, without transparent', { tag: ['@colors-and-palettes.current-colors-order'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
     await clickTool(page, 'tool-pen');
 
@@ -279,6 +278,8 @@ test.describe('Palettes with many colors', () => {
 
   test('should show at most 256 current colors from one frame', { tag: ['@colors-and-palettes.max-colors'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
     // A frame with 300 colors.
     const image = await createPngFileFromColors(page, 'colors.png', createDistinctColors(300));
@@ -289,15 +290,12 @@ test.describe('Palettes with many colors', () => {
 
   test('should show at most 256 current colors from several frames', { tag: ['@colors-and-palettes.max-colors'] }, async ({ page }) => {
     await openEditor(page);
-    await setPiskelFromGrid(page, gridFromRows(EMPTY));
-    await waitForGrid(page, 10, 10, EMPTY);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
-    // Import a spritesheet as two frames of 200 colors each, 400 colors in all.
-    const image = await createPngFileFromColors(page, 'colors.png', createDistinctColors(400));
-    await browseImageFile(page, image);
-    await selectImportType(page, 'sheet');
-    await typeInWizardField(page, 'frame-size-x', '200');
-    await confirmReplacement(page, () => clickWizardNext(page));
+    // Two frames of 200 colors each, 400 colors in all.
+    const colors = createDistinctColors(400);
+    await setPiskelFromColorFrames(page, [colors.slice(0, 200), colors.slice(200)]);
     await assertFrameCount(page, 2);
 
     await assertPaletteSwatchCount(page, 256);

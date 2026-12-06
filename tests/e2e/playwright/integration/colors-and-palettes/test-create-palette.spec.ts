@@ -1,5 +1,5 @@
 import test, { expect } from "@playwright/test";
-import { openEditor, testId, clickTool, setPrimaryColor, getPrimaryColor, drawAtPixel, waitFor, getPaletteColors } from "../../testutils";
+import { openEditor, testId, clickTool, setPrimaryColor, getPrimaryColor, drawAtPixel, waitFor, getPaletteColors, selectPalette } from "../../testutils";
 
 test.describe('Create palette', () => {
 
@@ -102,8 +102,10 @@ test.describe('Create palette', () => {
 
   test('should update current colors palette when drawing new colors', { tag: ['@colors-and-palettes.current-colors'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
-    // Default palette is "Current colors" — starts empty on a blank canvas
+    // It starts empty on a blank canvas.
     const colorSwatches = page.locator('.palettes-list-color');
     const initialCount = await colorSwatches.count();
 
@@ -139,6 +141,8 @@ test.describe('Create palette', () => {
 
   test('should set primary color when clicking a palette swatch', { tag: ['@colors-and-palettes.swatches'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
     // Draw red and green to populate the current colors palette
     await clickTool(page, 'tool-pen');
@@ -170,6 +174,8 @@ test.describe('Create palette', () => {
 
   test('should clone current colors, add/remove colors, save and verify', { tag: ['@colors-and-palettes.clone-current'] }, async ({ page }) => {
     await openEditor(page);
+    // Show the colors used in the sprite.
+    await selectPalette(page, 'Current colors');
 
     // Draw red and green to populate current colors
     await clickTool(page, 'tool-pen');

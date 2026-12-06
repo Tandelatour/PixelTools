@@ -38,9 +38,15 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
   "No color in this palette" message.
 - `colors-and-palettes.swatch-same-color` When both colors are the same, its
   swatch shows the primary highlight.
+- `colors-and-palettes.cosyrpg` **CosyRPG** is a built-in palette, first
+  in the dropdown: the 64 colors of the game in 16 ramps of four, from dark
+  to light. It is the default palette.
+- `colors-and-palettes.built-in` The dropdown lists the built-in palettes
+  first, in this order: CosyRPG, Current colors, Personnage 2D. Saved
+  palettes follow.
 - `colors-and-palettes.current-colors` **Current colors** is a built-in,
   always-present palette listing the colors used in the sprite, updated as
-  you draw. It is the default palette.
+  you draw.
 - `colors-and-palettes.current-colors-order` Current colors gathers the
   colors of every layer and frame, without transparent, and not in order of
   use: very dark colors by lightness, then very bright colors by lightness,

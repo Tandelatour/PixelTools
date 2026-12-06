@@ -47,6 +47,7 @@ import { MirrorModeService } from "./service/MirrorModeService";
 import { SavedStatusService } from "./service/SavedStatusService";
 import { SelectedColorsService } from "./service/SelectedColorsService";
 import { ShortcutService } from "./service/keyboard/ShortcutService";
+import { createCosyRpgPalette } from "./service/palette/CosyRpgPalette";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
 import { Palette } from "./model/Palette";
 import { PaletteImportService } from "./service/palette/PaletteImportService";
@@ -108,6 +109,7 @@ function init(): void {
 
   const paletteService = new PaletteService();
   app.paletteService = paletteService;
+  paletteService.addDynamicPalette(createCosyRpgPalette());
   paletteService.addDynamicPalette(new CurrentColorsPalette());
   paletteService.addDynamicPalette(
     new Palette("__character-2d", "Personnage 2D", [

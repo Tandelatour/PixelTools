@@ -63,6 +63,10 @@ The bottom bar shows:
 - `canvas.coords-zoom` the zoom level;
 - `canvas.coords-frame` the current frame as `index/count`.
 
+- `canvas.coords-below-panels` The bar sits at the bottom of the right
+  column, below its panels, which shrink to make room for it: it never covers
+  the palette swatches.
+
 ### Rendering aids
 
 - `canvas.background` A checkerboard is drawn behind transparent pixels.

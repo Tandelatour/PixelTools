@@ -28,6 +28,7 @@ import {
   savePaletteDialog,
   setPiskelFromGrid,
   waitForGrid,
+  BUILT_IN_PALETTES,
 } from "../../testutils";
 
 /** 10x10 frames */
@@ -132,13 +133,13 @@ test.describe('Importing in the palette dialog', () => {
     // Import a file: nothing is saved yet.
     await importFileInPaletteDialog(page, createGplFile('colors.gpl', [RED, GREEN, BLUE]));
     await assertPaletteDialogColors(page, [RED, GREEN, BLUE]);
-    await assertPaletteOptions(page, ['Current colors']);
+    await assertPaletteOptions(page, BUILT_IN_PALETTES);
 
     // It can still be changed before saving.
     await removePaletteDialogColor(page, 1);
     await savePaletteDialog(page);
 
-    await assertPaletteOptions(page, ['Current colors', 'colors.gpl']);
+    await assertPaletteOptions(page, [...BUILT_IN_PALETTES, 'colors.gpl']);
     await assertPaletteSwatches(page, [RED, BLUE]);
   });
 
@@ -149,7 +150,7 @@ test.describe('Importing in the palette dialog', () => {
     await assertPaletteDialogColors(page, [RED, GREEN, BLUE]);
     await cancelPaletteDialog(page);
 
-    await assertPaletteOptions(page, ['Current colors']);
+    await assertPaletteOptions(page, BUILT_IN_PALETTES);
   });
 });
 
@@ -173,7 +174,7 @@ test.describe('Dropping a palette file', () => {
 
       // It's saved: a new session offers it too.
       const newSession = await openEditorInNewPage(page);
-      await assertPaletteOptions(newSession, ['Current colors', file.name]);
+      await assertPaletteOptions(newSession, [...BUILT_IN_PALETTES, file.name]);
     });
   }
 });
@@ -216,7 +217,7 @@ test.describe('Palette storage', () => {
 
     // Another session of this browser has the palette.
     const newSession = await openEditorInNewPage(page);
-    await assertPaletteOptions(newSession, ['Current colors', 'My colors']);
+    await assertPaletteOptions(newSession, [...BUILT_IN_PALETTES, 'My colors']);
 
     // Another browser that opens the file gets the sprite, but not the palette.
     const otherBrowser = await browser.newContext();
@@ -224,7 +225,7 @@ test.describe('Palette storage', () => {
     await openEditor(otherPage);
     await importPiskelFile(otherPage, piskelPath);
     await waitForGrid(otherPage, 10, 10, PIXEL_AT_0_0);
-    await assertPaletteOptions(otherPage, ['Current colors']);
+    await assertPaletteOptions(otherPage, BUILT_IN_PALETTES);
     await otherBrowser.close();
   });
 });
