@@ -4,6 +4,11 @@ import { app } from "@/app";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import type { CurrentColorsService } from "@/service/CurrentColorsService";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
+import {
+  PALETTE_RAMP_SIZE_CHOICES,
+  getPaletteRampSize,
+  setPaletteRampSize
+} from "@/service/palette/PaletteRampSize";
 import type {
   PaletteLike,
   PaletteService
@@ -25,6 +30,7 @@ export class PalettesListController {
   paletteColorTemplate_: string | undefined;
   colorListContainer_: HTMLElement | undefined;
   colorPaletteSelect_: HTMLInputElement | undefined;
+  rampSizeSelect_: HTMLSelectElement | undefined;
   paletteShadeNotice_: HTMLElement | undefined;
   isPaletteShadeSelected_: boolean;
 
@@ -42,6 +48,16 @@ export class PalettesListController {
     );
     this.colorPaletteSelect_ = Dom.getElement<HTMLInputElement>(
       ".palettes-list-select"
+    );
+    this.rampSizeSelect_ = Dom.getElement<HTMLSelectElement>(
+      ".palettes-list-ramp-size"
+    );
+    this.rampSizeSelect_.innerHTML = PALETTE_RAMP_SIZE_CHOICES.map(
+      (size) => '<option value="' + size + '">' + size + "</option>"
+    ).join("");
+    this.rampSizeSelect_.addEventListener(
+      "change",
+      this.onRampSizeSelected_.bind(this)
     );
     this.paletteShadeNotice_ = Dom.getElement<HTMLElement>(
       ".palettes-list-palette-shade-notice"
@@ -140,17 +156,19 @@ export class PalettesListController {
   fillColorListContainer(): void {
     const colors = this.getSelectedPaletteColors_();
 
+    const paletteId = UserSettings.get(UserSettings.SELECTED_PALETTE);
+    const rampSize = getPaletteRampSize(paletteId);
+    const container = assertInitialized(
+      this.colorListContainer_,
+      "colorListContainer_"
+    );
+    container.style.setProperty("--palette-ramp-size", String(rampSize));
+    container.classList.toggle("palettes-list-wide-ramps", rampSize > 4);
+
     if (colors.length > 0) {
       const ramps = [];
-      for (
-        let index = 0;
-        index < colors.length;
-        index += Constants.PALETTE_RAMP_SIZE
-      ) {
-        const rampColors = colors.slice(
-          index,
-          index + Constants.PALETTE_RAMP_SIZE
-        );
+      for (let index = 0; index < colors.length; index += rampSize) {
+        const rampColors = colors.slice(index, index + rampSize);
         const rampHtml = rampColors
           .map((color: string, offset: number) => {
             if (!color) {
@@ -248,9 +266,18 @@ export class PalettesListController {
   }
 
   onUserSettingsChange_(_evt: JQueryEvent, name: string): void {
-    if (name == UserSettings.SELECTED_PALETTE) {
+    if (
+      name == UserSettings.SELECTED_PALETTE ||
+      name == UserSettings.PALETTE_RAMP_SIZES
+    ) {
       this.updateFromUserSettings();
     }
+  }
+
+  onRampSizeSelected_(): void {
+    const select = assertInitialized(this.rampSizeSelect_, "rampSizeSelect_");
+    const paletteId = UserSettings.get(UserSettings.SELECTED_PALETTE);
+    setPaletteRampSize(paletteId, parseInt(select.value, 10));
   }
 
   updateFromUserSettings(): void {
@@ -258,6 +285,9 @@ export class PalettesListController {
     this.fillColorListContainer();
     assertInitialized(this.colorPaletteSelect_, "colorPaletteSelect_").value =
       paletteId;
+    assertInitialized(this.rampSizeSelect_, "rampSizeSelect_").value = String(
+      getPaletteRampSize(paletteId)
+    );
   }
 
   onToolSelected_(_evt: JQueryEvent, tool: { toolId?: string }): void {

@@ -59,7 +59,7 @@ Creature presets also frame the visible size of the creature with guides:
   kept.
 - `editor.preset-character` The Character preset and the humanoid
   creature presets (Goblin, Dwarf, Human, Elf, Ogre) also select the
-  CosyRPG palette, and its first color, the outline ink, as primary color.
+  CosyRPG V2 palette, and its first color, the outline ink, as primary color.
 - `editor.preset-creature` A sprite created or resized from a creature
   preset gets guides around the visible size, replacing its guides: centered
   horizontally, standing on the bottom of the canvas with the same margin as

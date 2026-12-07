@@ -2,6 +2,7 @@ import { Constants } from "@/Constants";
 import { app } from "@/app";
 import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
+import { getPaletteRampSize } from "@/service/palette/PaletteRampSize";
 import { PixelUtils } from "@/utils/PixelUtils";
 import type { TooltipDescriptor } from "@/utils/TooltipFormatter";
 import { UserAgent } from "@/utils/UserAgent";
@@ -103,10 +104,12 @@ export class PaletteShade extends SimplePen {
       (UserAgent.isMac ? event.metaKey : event.ctrlKey);
     const offset = isDarken ? -1 : 1;
     const nextIndex = colorIndex + offset;
+    const rampSize = getPaletteRampSize(
+      UserSettings.get(UserSettings.SELECTED_PALETTE)
+    );
     const crossesRampBoundary =
       nextIndex < 0 ||
-      Math.floor(nextIndex / Constants.PALETTE_RAMP_SIZE) !==
-        Math.floor(colorIndex / Constants.PALETTE_RAMP_SIZE);
+      Math.floor(nextIndex / rampSize) !== Math.floor(colorIndex / rampSize);
 
     if (crossesRampBoundary || !paletteColors[nextIndex]) {
       return null;

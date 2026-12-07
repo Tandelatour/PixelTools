@@ -71,7 +71,7 @@ const BAR = [
 test.describe('Clean up AI pixel art', () => {
 
   test('turns each block into a pixel of the palette, on a new layer', { tag: ['@import.cleanup', '@import.cleanup-pixel-size', '@import.cleanup-palette', '@import.cleanup-placement'] }, async ({ page }) => {
-    // An empty 10x10 sprite, with the CosyRPG palette selected by default.
+    // An empty 10x10 sprite, with the CosyRPG V2 palette selected by default.
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromColorRows(EMPTY_10X10));
     await assertLayerNames(page, ['Base layer']);
@@ -80,7 +80,7 @@ test.describe('Clean up AI pixel art', () => {
     await browseImageFile(page, await createBlockyPngFile(page, 'pot.png', POT, 6));
     await selectCleanupImport(page);
     await expect(testId(page, 'cleanup-pixel-size')).toHaveValue('6');
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
     await clickWizardNext(page);
 
     // The drawing is centered in the sprite, on a new top layer named after the file.
@@ -90,8 +90,8 @@ test.describe('Clean up AI pixel art', () => {
     expect(await readPixelRows(page, 10, 10, 1)).toEqual(POT_IN_10X10);
     expect(await readPixelRows(page, 10, 10, 0)).toEqual(EMPTY_10X10);
 
-    // Red and black became the nearest CosyRPG colors.
-    expect(await getPixelColor(page, 3, 4, 1)).toBe(colorToInt('#E22526'));
+    // Red and black became the nearest CosyRPG V2 colors.
+    expect(await getPixelColor(page, 3, 4, 1)).toBe(colorToInt('#D83C2B'));
     expect(await getPixelColor(page, 2, 4, 1)).toBe(colorToInt('#030408'));
 
     // The layer is not locked: drawing on it works.
@@ -131,16 +131,16 @@ test.describe('Clean up AI pixel art', () => {
     await setPiskelFromGrid(page, gridFromColorRows(EMPTY_10X10));
     await browseImageFile(page, await createBlockyPngFile(page, 'pot.png', POT, 6));
     await selectCleanupImport(page);
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
 
     // Typed: blocks of 3 image pixels give twice as many pixels.
     await typeInWizardField(page, 'cleanup-pixel-size', '3');
-    await assertCleanupSummary(page, 'Result: 10×8 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 10×8 px, palette: CosyRPG V2');
 
     // Cleared: the size is detected again.
     await testId(page, 'cleanup-pixel-size').press('Backspace');
     await expect(testId(page, 'cleanup-pixel-size')).toHaveValue('6');
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
   });
 
   test('finds no blocks in real pixel art', { tag: ['@import.cleanup-pixel-size'] }, async ({ page }) => {
@@ -150,7 +150,7 @@ test.describe('Clean up AI pixel art', () => {
     await selectCleanupImport(page);
 
     await expect(testId(page, 'cleanup-pixel-size')).toHaveValue('1');
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
   });
 
   test('removes the background only when asked', { tag: ['@import.cleanup-background'] }, async ({ page }) => {
@@ -158,11 +158,11 @@ test.describe('Clean up AI pixel art', () => {
     await setPiskelFromGrid(page, gridFromColorRows(EMPTY_10X10));
     await browseImageFile(page, await createBlockyPngFile(page, 'pot.png', POT, 6));
     await selectCleanupImport(page);
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
 
     // The white border, one block wide, stays: 2 more pixels each way.
     await testId(page, 'cleanup-remove-background').uncheck();
-    await assertCleanupSummary(page, 'Result: 7×6 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 7×6 px, palette: CosyRPG V2');
     await clickWizardNext(page);
     expect(await readPixelRows(page, 10, 10, 1)).toEqual([
       '..........',
@@ -188,11 +188,11 @@ test.describe('Clean up AI pixel art', () => {
 
     // Off by default: the 30x2 bar is centered on the guides and stands on the bottom one.
     await expect(testId(page, 'cleanup-fit')).not.toBeChecked();
-    await assertCleanupSummary(page, 'Result: 30×2 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 30×2 px, palette: CosyRPG V2');
 
     // On: shrunk to the 24 columns of the guides, keeping its proportions.
     await testId(page, 'cleanup-fit').check();
-    await assertCleanupSummary(page, 'Result: 24×2 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 24×2 px, palette: CosyRPG V2');
     await clickWizardNext(page);
     expect(await readPixelRows(page, 32, 32, CAT_PRESET_LAYER_COUNT)).toEqual([
       '................................',
@@ -288,7 +288,7 @@ test.describe('Clean up AI pixel art', () => {
     // Second import: the cleanup is selected, with its result. Import as a single image.
     await browseImageFile(page, await createBlockyPngFile(page, 'pot.png', POT, 6));
     await expect(page.locator('input[name="import-type"][value="cleanup"]')).toBeChecked();
-    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG');
+    await assertCleanupSummary(page, 'Result: 5×4 px, palette: CosyRPG V2');
     await page.locator('input[name="import-type"][value="single"]').check();
     await clickWizardNext(page);
     await assertNoDialogOpen(page);

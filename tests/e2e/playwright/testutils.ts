@@ -2673,7 +2673,7 @@ export const assertAbove = async (
 };
 
 /** The palettes built into the editor, first in the dropdown, in this order */
-export const BUILT_IN_PALETTES = ["CosyRPG", "Current colors", "Personnage 2D"];
+export const BUILT_IN_PALETTES = ["CosyRPG V2", "CosyRPG", "Current colors", "Personnage 2D"];
 
 /** Check the palettes offered in the dropdown of the palettes panel */
 export const assertPaletteOptions = async (

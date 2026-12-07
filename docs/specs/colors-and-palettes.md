@@ -38,12 +38,15 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
   "No color in this palette" message.
 - `colors-and-palettes.swatch-same-color` When both colors are the same, its
   swatch shows the primary highlight.
-- `colors-and-palettes.cosyrpg` **CosyRPG** is a built-in palette, first
-  in the dropdown: the 64 colors of the game in 16 ramps of four, from dark
-  to light. It is the default palette.
+- `colors-and-palettes.cosyrpg-v2` **CosyRPG V2** is a built-in palette,
+  first in the dropdown: the 96 colors of the game in 16 ramps of six, from
+  dark to light. It is the default palette.
+- `colors-and-palettes.cosyrpg` **CosyRPG** is a built-in palette: the 64
+  colors of the first version of the game palette in 16 ramps of four, from
+  dark to light.
 - `colors-and-palettes.built-in` The dropdown lists the built-in palettes
-  first, in this order: CosyRPG, Current colors, Personnage 2D. Saved
-  palettes follow.
+  first, in this order: CosyRPG V2, CosyRPG, Current colors, Personnage 2D.
+  Saved palettes follow.
 - `colors-and-palettes.current-colors` **Current colors** is a built-in,
   always-present palette listing the colors used in the sprite, updated as
   you draw.
@@ -62,7 +65,12 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
 - `colors-and-palettes.prev-next-ends` `<` and `>` stop at the first and last
   colors, without wrapping around.
 - `colors-and-palettes.palette-grid` The palette panel keeps colors in rows of
-  four, including when it scrolls.
+  one ramp, including when it scrolls: six for CosyRPG V2, four for the other
+  palettes.
+- `colors-and-palettes.ramp-size` The "Shades per ramp" dropdown, next to the
+  palette dropdown, sets the number of colors per ramp of the selected palette,
+  from 2 to 8. Each palette keeps its own choice between sessions. Rows and
+  Palette shade follow it.
 - `colors-and-palettes.palette-shade-ramp` With Palette shade selected, the
   row containing the primary color is framed. Palette shade requires a saved
   palette; Current colors cannot define intentional ramps.

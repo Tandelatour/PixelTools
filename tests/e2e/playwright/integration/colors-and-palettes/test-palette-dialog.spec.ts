@@ -134,7 +134,7 @@ test.describe('Cancelling the palette dialog', () => {
 
     // There's no new palette.
     await assertPaletteOptions(page, BUILT_IN_PALETTES);
-    await assertSelectedPalette(page, 'CosyRPG');
+    await assertSelectedPalette(page, 'CosyRPG V2');
   });
 
   test('should discard the changes to an existing palette', { tag: ['@colors-and-palettes.palette-dialog-cancel'] }, async ({ page }) => {

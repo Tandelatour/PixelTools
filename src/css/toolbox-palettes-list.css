@@ -22,7 +22,8 @@
 }
 
 .palettes-list-button,
-.palettes-list-select {
+.palettes-list-select,
+.palettes-list-ramp-size {
   margin: 0;
   float: left;
 }
@@ -32,9 +33,20 @@
 }
 
 .palettes-list-select {
-  width: 66.66667%;
+  width: 52%;
+  padding: 0 5px;
+}
+
+.palettes-list-ramp-size {
+  width: 14.66667%;
+  padding: 0 2px;
+  appearance: none;
+  text-align-last: center;
+}
+
+.palettes-list-select,
+.palettes-list-ramp-size {
   height: 100%;
-  padding: 0 5px 0 5px;
 
   color: #9aa1b3;
   font-size: 0.75em;
@@ -49,12 +61,15 @@
 }
 
 .palettes-list-select:hover,
-.palettes-list-select:focus {
+.palettes-list-select:focus,
+.palettes-list-ramp-size:hover,
+.palettes-list-ramp-size:focus {
   background-color: #262a37;
   color: white;
 }
 
-.palettes-list-select:focus {
+.palettes-list-select:focus,
+.palettes-list-ramp-size:focus {
   outline: none;
 }
 
@@ -71,7 +86,7 @@
 
 .palettes-list-ramp {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--palette-ramp-size, 4), 1fr);
   gap: 5px;
   margin: 0 5px 5px;
   padding: 2px;
@@ -88,6 +103,14 @@
   width: auto;
   height: 32px;
   position: relative;
+}
+
+.palettes-list-wide-ramps .palettes-list-ramp {
+  gap: 3px;
+}
+
+.palettes-list-wide-ramps .palettes-list-color {
+  height: 24px;
 }
 
 .palettes-list-color div {
@@ -143,7 +166,16 @@
  * Color index for the 9 first colors
  */
 
-.palettes-list-color[data-color-index]:nth-child(-n + 10):after {
+.palettes-list-color[data-color-index="1"]:after,
+.palettes-list-color[data-color-index="2"]:after,
+.palettes-list-color[data-color-index="3"]:after,
+.palettes-list-color[data-color-index="4"]:after,
+.palettes-list-color[data-color-index="5"]:after,
+.palettes-list-color[data-color-index="6"]:after,
+.palettes-list-color[data-color-index="7"]:after,
+.palettes-list-color[data-color-index="8"]:after,
+.palettes-list-color[data-color-index="9"]:after,
+.palettes-list-color[data-color-index="10"]:after {
   content: attr(data-color-index);
   position: absolute;
   top: 0;

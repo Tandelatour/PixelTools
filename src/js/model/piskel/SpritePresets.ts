@@ -3,7 +3,7 @@ import { I18n } from "@/i18n/I18n";
 import { Frame } from "@/model/Frame";
 import { Layer } from "@/model/Layer";
 import { Piskel } from "@/model/Piskel";
-import { COSYRPG_PALETTE_ID } from "@/service/palette/CosyRpgPalette";
+import { COSYRPG_V2_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV2";
 import type { Guide } from "@/utils/GuideUtils";
 import { UserSettings } from "@/utils/UserSettings";
 import { Descriptor } from "./Descriptor";
@@ -51,7 +51,7 @@ const creature = function (
     height: size[1],
     gridSpacing: size[0] / 2,
     layers: humanoid ? HUMANOID_LAYERS : ANIMAL_LAYERS,
-    palette: humanoid ? COSYRPG_PALETTE_ID : undefined,
+    palette: humanoid ? COSYRPG_V2_PALETTE_ID : undefined,
     visible: { width: visible[0], height: visible[1] }
   };
 };
@@ -88,7 +88,7 @@ export const SPRITE_PRESETS: SpritePreset[] = [
     height: 48,
     gridSpacing: 16,
     layers: ["Body", "Clothes", "Hair", "Details", "Outline"],
-    palette: COSYRPG_PALETTE_ID
+    palette: COSYRPG_V2_PALETTE_ID
   },
   {
     id: "tree",

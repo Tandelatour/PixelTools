@@ -1,0 +1,100 @@
+GIMP Palette
+Name: CosyRPG V2
+Columns: 6
+#
+  3   4   8	Gris froid 1
+ 48  52  60	Gris froid 2
+ 98 104 115	Gris froid 3
+150 156 166	Gris froid 4
+201 205 212	Gris froid 5
+255 255 255	Gris froid 6
+ 63  18  13	Rouge 1
+120  35  35	Rouge 2
+162  35  35	Rouge 3
+216  60  43	Rouge 4
+247 106  72	Rouge 5
+255 162 138	Rouge 6
+ 78  40  27	Orange 1
+139  67  43	Orange 2
+204  97  37	Orange 3
+246 142  44	Orange 4
+254 181  42	Orange 5
+255 212 183	Orange 6
+ 88  65  24	Jaune or 1
+161 123  58	Jaune or 2
+218 169  38	Jaune or 3
+247 183  34	Jaune or 4
+255 229 106	Jaune or 5
+252 241 151	Jaune or 6
+ 72  68  39	Olive et jaune vert 1
+123 135  23	Olive et jaune vert 2
+178 189  35	Olive et jaune vert 3
+201 211  50	Olive et jaune vert 4
+242 250  76	Olive et jaune vert 5
+248 249 161	Olive et jaune vert 6
+ 40  77  34	Vert prairie 1
+ 60 135  52	Vert prairie 2
+ 80 183  68	Vert prairie 3
+128 221  71	Vert prairie 4
+172 243 137	Vert prairie 5
+205 246 170	Vert prairie 6
+ 14  52  37	Vert forêt 1
+ 13  82  51	Vert forêt 2
+ 17 111  58	Vert forêt 3
+ 78 138 110	Vert forêt 4
+119 173 131	Vert forêt 5
+162 192 142	Vert forêt 6
+ 33  60  53	Vert sauge 1
+ 59 106  88	Vert sauge 2
+ 86 130 115	Vert sauge 3
+119 169 158	Vert sauge 4
+168 211 157	Vert sauge 5
+212 232 200	Vert sauge 6
+ 19  62  61	Turquoise 1
+ 55  97  87	Turquoise 2
+ 75 126 121	Turquoise 3
+ 29 165 161	Turquoise 4
+121 234 193	Turquoise 5
+186 247 239	Turquoise 6
+ 24  80 107	Cyan 1
+  0 151 201	Cyan 2
+ 98 216 254	Cyan 3
+155 226 230	Cyan 4
+186 241 244	Cyan 5
+229 254 250	Cyan 6
+ 20  39  68	Bleu 1
+ 52  72 125	Bleu 2
+ 18 108 186	Bleu 3
+ 11 154 212	Bleu 4
+113 171 193	Bleu 5
+174 235 236	Bleu 6
+ 37  39  70	Violet lavande 1
+ 85  90 140	Violet lavande 2
+129 132 185	Violet lavande 3
+175 180 202	Violet lavande 4
+202 177 245	Violet lavande 5
+233 216 250	Violet lavande 6
+ 80  38  59	Rose 1
+147  70 110	Rose 2
+214  92 154	Rose 3
+246 154 195	Rose 4
+251 208 234	Rose 5
+255 232 244	Rose 6
+ 51  34  24	Bois 1
+ 87  53  41	Bois 2
+116  78  41	Bois 3
+161 110  63	Bois 4
+190 150  81	Bois 5
+238 188 137	Bois 6
+ 76  62  49	Pierre chaude 1
+113  99  70	Pierre chaude 2
+159 146 112	Pierre chaude 3
+184 186 146	Pierre chaude 4
+226 215 187	Pierre chaude 5
+245 238 220	Pierre chaude 6
+ 86  53  44	Peau et crème 1
+133  99  87	Peau et crème 2
+175 118  89	Peau et crème 3
+214 161 126	Peau et crème 4
+255 204 183	Peau et crème 5
+250 232 218	Peau et crème 6

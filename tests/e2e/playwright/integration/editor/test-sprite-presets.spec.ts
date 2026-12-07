@@ -58,8 +58,8 @@ test.describe('Sprite presets', () => {
     await assertLayerNames(page, ['Outline', 'Details', 'Hair', 'Clothes', 'Body']);
     await assertFrameCount(page, 1);
 
-    // The CosyRPG palette is selected, with its outline ink as primary color.
-    await assertSelectedPalette(page, 'CosyRPG');
+    // The CosyRPG V2 palette is selected, with its outline ink as primary color.
+    await assertSelectedPalette(page, 'CosyRPG V2');
     await assertPrimaryColor(page, OUTLINE_INK);
 
     // The menu goes back to "New…".
@@ -77,7 +77,7 @@ test.describe('Sprite presets', () => {
     expect(await getCurrentPiskelWidth(page)).toBe(32);
     expect(await getCurrentPiskelHeight(page)).toBe(48);
     await assertLayerNames(page, ['Outline', 'Details', 'Hair', 'Clothes', 'Body']);
-    await assertSelectedPalette(page, 'CosyRPG');
+    await assertSelectedPalette(page, 'CosyRPG V2');
 
     // The guides are shown again. Margins of 2 pixels on the left and right,
     // and the same 2 pixels at the bottom: columns 2 to 29, rows 2 to 45.

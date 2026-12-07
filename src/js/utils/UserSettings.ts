@@ -1,6 +1,6 @@
 import { Constants } from "@/Constants";
 import { Events } from "@/Events";
-import { COSYRPG_PALETTE_ID } from "@/service/palette/CosyRpgPalette";
+import { COSYRPG_V2_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV2";
 
 /** Prefix of the keys under which the customized shortcuts are saved. */
 export const SHORTCUT_SETTINGS_PREFIX = "shortcut.";
@@ -23,6 +23,7 @@ export type UserSettingsValues = {
   DEFAULT_SIZE: { width: number; height: number };
   CANVAS_BACKGROUND: string;
   SELECTED_PALETTE: string;
+  PALETTE_RAMP_SIZES: Record<string, number>;
   SEAMLESS_OPACITY: number;
   SEAMLESS_MODE: boolean;
   PREVIEW_SIZE: string;
@@ -70,6 +71,7 @@ export const UserSettings: UserSettingsApi = {
   DEFAULT_SIZE: "DEFAULT_SIZE",
   CANVAS_BACKGROUND: "CANVAS_BACKGROUND",
   SELECTED_PALETTE: "SELECTED_PALETTE",
+  PALETTE_RAMP_SIZES: "PALETTE_RAMP_SIZES",
   SEAMLESS_OPACITY: "SEAMLESS_OPACITY",
   SEAMLESS_MODE: "SEAMLESS_MODE",
   PREVIEW_SIZE: "PREVIEW_SIZE",
@@ -99,7 +101,8 @@ export const UserSettings: UserSettingsApi = {
       height: Constants.DEFAULT.HEIGHT
     },
     CANVAS_BACKGROUND: "lowcont-dark-canvas-background",
-    SELECTED_PALETTE: COSYRPG_PALETTE_ID,
+    SELECTED_PALETTE: COSYRPG_V2_PALETTE_ID,
+    PALETTE_RAMP_SIZES: {},
     SEAMLESS_OPACITY: 0.3,
     SEAMLESS_MODE: false,
     PREVIEW_SIZE: "original",

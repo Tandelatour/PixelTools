@@ -93,6 +93,7 @@ const french: Record<string, string> = {
   "Layer opacity ({{opacity}})": "Opacité du calque ({{opacity}})",
   "Create a new palette": "Créer une palette",
   "Manage this palette": "Gérer cette palette",
+  "Shades per ramp": "Nuances par rampe",
   "No color in this palette…": "Cette palette ne contient aucune couleur…",
   Full: "Plein écran",
   "Toggle grid": "Afficher/masquer la grille",
