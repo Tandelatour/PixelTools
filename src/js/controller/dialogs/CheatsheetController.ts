@@ -58,9 +58,7 @@ export class CheatsheetController extends AbstractDialogController {
 
   onRestoreDefaultsClick_(): void {
     if (
-      window.confirm(
-        "Replace all custom shortcuts by the default Piskel shortcuts ?"
-      )
+      window.confirm("Replace all custom shortcuts by the default shortcuts ?")
     ) {
       assertInitialized(
         app.shortcutService,

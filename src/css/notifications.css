@@ -6,11 +6,11 @@
   max-width: 300px;
 
   border-top-left-radius: 7px;
-  border: #e1a325 2px solid;
+  border: #7c5ce8 2px solid;
   border-right: 0;
   border-bottom: 0;
 
-  color: #222;
+  color: #12141a;
   background-color: var(--highlight-color);
 
   font-weight: bold;
@@ -44,10 +44,10 @@
   border: var(--highlight-color) 2px solid;
   border-left: 0;
   border-bottom: 0;
-  background-color: #444;
+  background-color: #232734;
   font-size: 14px;
   z-index: 30000;
-  color: #eee;
+  color: #e3e6ed;
 }
 
 .progress-bar-item {
@@ -89,7 +89,7 @@
   max-width: calc(100vw - 32px);
   padding: 10px 12px;
   color: white;
-  background: #2b2b2b;
+  background: #14161d;
   border: 2px solid var(--highlight-color);
   border-radius: 6px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
@@ -106,7 +106,7 @@
 
 .resume-banner-details {
   overflow: hidden;
-  color: #aaa;
+  color: #9aa1b3;
   font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;

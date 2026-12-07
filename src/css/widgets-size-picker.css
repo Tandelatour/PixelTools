@@ -15,7 +15,7 @@
   margin-right: 2px;
   border-style: solid;
   border-width: 2px;
-  border-color: #444;
+  border-color: #232734;
   cursor: pointer;
 }
 
@@ -44,7 +44,7 @@
 }
 
 .size-picker-option:hover {
-  border-color: #888;
+  border-color: #2e3342;
 }
 
 .size-picker-option.selected:before {

@@ -31,7 +31,7 @@
   height: 460px;
 
   border: 1px solid black;
-  background: #333;
+  background: #191c24;
 }
 
 .color-picker-container {
@@ -40,7 +40,7 @@
   top: 0;
   bottom: 0;
   right: 0;
-  background: #222;
+  background: #12141a;
 }
 
 .create-palette-actions {
@@ -104,7 +104,7 @@
 }
 
 .create-palette-color {
-  border: 1px solid #2c2c2c;
+  border: 1px solid #14161d;
   transition: border-color 0.2s;
 }
 .create-palette-color:hover {
@@ -112,7 +112,7 @@
 }
 
 .colors-list-drop-proxy {
-  border: 2px dotted #eee;
+  border: 2px dotted #e3e6ed;
 }
 
 .create-palette-new-color {

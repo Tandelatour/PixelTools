@@ -52,7 +52,7 @@ test.describe('Backup and recovery', () => {
 
     // Session should show the sprite name and snapshot count
     const sessionTitle = sessions.locator('.session-details-title');
-    await expect(sessionTitle).toContainText('New Piskel');
+    await expect(sessionTitle).toContainText('New sprite');
     const sessionInfo = sessions.locator('.session-details-info');
     await expect(sessionInfo.first()).toContainText('Session recorded the');
     await expect(sessionInfo.last()).toContainText('saved');

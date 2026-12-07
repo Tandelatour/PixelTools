@@ -16,7 +16,7 @@
  */
 
 .palettes-list-container .toolbox-buttons {
-  background-color: #3f3f3f;
+  background-color: #1f2330;
   height: 24px;
   padding: 0;
 }
@@ -36,7 +36,7 @@
   height: 100%;
   padding: 0 5px 0 5px;
 
-  color: #aaa;
+  color: #9aa1b3;
   font-size: 0.75em;
 
   text-align: left;
@@ -50,7 +50,7 @@
 
 .palettes-list-select:hover,
 .palettes-list-select:focus {
-  background-color: #484848;
+  background-color: #262a37;
   color: white;
 }
 
@@ -110,7 +110,7 @@
 
 .palettes-list-palette-shade-notice {
   padding: 0 5px 5px;
-  color: #aaa;
+  color: #9aa1b3;
   font-size: 0.75em;
   text-align: center;
 }
@@ -125,7 +125,7 @@
   position: absolute;
   bottom: 1px;
   display: inline-block;
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20height%3D%2215%22%20width%3D%2215%22%3E%3Cpath%20stroke%3D%22gold%22%20stroke-width%3D%222%22%20d%3D%22M1%203v10h10z%22/%3E%3C/svg%3E");
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20height%3D%2215%22%20width%3D%2215%22%3E%3Cpath%20stroke%3D%22%23a78bfa%22%20stroke-width%3D%222%22%20d%3D%22M1%203v10h10z%22/%3E%3C/svg%3E");
   width: 14px;
   height: 14px;
 }
@@ -136,7 +136,7 @@
 
 .palettes-list-secondary-color:before {
   right: 1px;
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20height%3D%2215%22%20width%3D%2215%22%3E%3Cpath%20stroke%3D%22gold%22%20stroke-width%3D%222%22%20d%3D%22M3%2013h10V3z%22/%3E%3C/svg%3E");
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20height%3D%2215%22%20width%3D%2215%22%3E%3Cpath%20stroke%3D%22%23a78bfa%22%20stroke-width%3D%222%22%20d%3D%22M3%2013h10V3z%22/%3E%3C/svg%3E");
 }
 
 /*

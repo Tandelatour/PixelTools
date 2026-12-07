@@ -93,7 +93,7 @@ export class PwaService {
         // A new build took over. The open page keeps working; the new one
         // loads on the next start, or now if the user wants.
         this.notify_(
-          `${I18n.t("A new version of Piskel is ready.")} ` +
+          `${I18n.t("A new version of PixelTools is ready.")} ` +
             `<a href="#" class="pwa-reload-link">${I18n.t("Reload")}</a>`,
           undefined,
           true
@@ -105,7 +105,7 @@ export class PwaService {
             window.location.reload();
           });
       } else {
-        this.notify_(I18n.t("Piskel works offline now."), 4000);
+        this.notify_(I18n.t("PixelTools works offline now."), 4000);
       }
     });
   }

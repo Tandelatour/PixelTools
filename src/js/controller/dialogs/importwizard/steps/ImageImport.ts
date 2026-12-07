@@ -547,7 +547,7 @@ export class ImageImport extends AbstractImportStep {
       );
     }
     context.lineWidth = 1;
-    context.strokeStyle = "gold";
+    context.strokeStyle = "#a78bfa";
     context.stroke();
     canvas.style.display = "block";
   }
@@ -764,7 +764,7 @@ export class ImageImport extends AbstractImportStep {
       }
 
       context.lineWidth = 1;
-      context.strokeStyle = "gold";
+      context.strokeStyle = "#a78bfa";
       context.stroke();
 
       // Show the canvas

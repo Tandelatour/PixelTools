@@ -37,7 +37,7 @@ export class BrowseLocalController extends AbstractDialogController {
     if (action === "load") {
       if (
         window.confirm(
-          I18n.t("This will erase your current piskel. Continue ?")
+          I18n.t("This will erase your current sprite. Continue ?")
         )
       ) {
         assertInitialized(this.service_, "service_").load(String(name));
@@ -47,7 +47,7 @@ export class BrowseLocalController extends AbstractDialogController {
       if (
         window.confirm(
           I18n.t(
-            "This will permanently DELETE this piskel from your computer. Continue ?"
+            "This will permanently DELETE this sprite from your computer. Continue ?"
           )
         )
       ) {

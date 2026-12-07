@@ -114,7 +114,7 @@ test.describe('Sprite presets', () => {
 
     // The new sprite is still there at its default size, and the grid is untouched.
     await expect(testId(page, 'new-sprite-preset')).toHaveValue('');
-    await expect(page.locator('.piskel-name')).toHaveText('New Piskel');
+    await expect(page.locator('.piskel-name')).toHaveText('New sprite');
     await assertLayerNames(page, ['Layer 1']);
     expect(await getCurrentPiskelWidth(page)).toBe(32);
     expect(await getCurrentPiskelHeight(page)).toBe(32);

@@ -78,7 +78,7 @@ const openEditorWithDrawing = async (page: Page) => {
   await openEditor(page);
   await clickTool(page, 'tool-pen');
   await drawAtPixel(page, 0, 0);
-  await assertSpriteTitle(page, 'New Piskel *');
+  await assertSpriteTitle(page, 'New sprite *');
 };
 
 test.describe('Saving again', () => {
@@ -175,7 +175,7 @@ test.describe('Save feedback', () => {
 
     await assertNotification(page, SAVED_MESSAGE);
     await assertSettingsDrawerOpen(page, false);
-    await assertSpriteTitle(page, 'New Piskel');
+    await assertSpriteTitle(page, 'New sprite');
   });
 
   test('should confirm a save with the keyboard', { tag: ['@save-and-storage.save-feedback'] }, async ({ page }) => {
@@ -184,7 +184,7 @@ test.describe('Save feedback', () => {
     await page.keyboard.press(`${CMD_OR_CTRL}+s`);
 
     await assertNotification(page, SAVED_MESSAGE);
-    await assertSpriteTitle(page, 'New Piskel');
+    await assertSpriteTitle(page, 'New sprite');
   });
 
   test('should show an error when a save in the browser fails', { tag: ['@save-and-storage.save-feedback'] }, async ({ page }) => {
@@ -200,7 +200,7 @@ test.describe('Save feedback', () => {
     // The drawer stays open, with its buttons usable, and the sprite stays unsaved.
     await assertSettingsDrawerOpen(page, true);
     await expect(getSaveInBrowserButton(page)).toBeEnabled();
-    await assertSpriteTitle(page, 'New Piskel *');
+    await assertSpriteTitle(page, 'New sprite *');
   });
 
   test('should show an error when downloading a file fails', { tag: ['@save-and-storage.save-feedback'] }, async ({ page }) => {
@@ -213,7 +213,7 @@ test.describe('Save feedback', () => {
     await assertNotification(page, 'Saving failed : download refused');
     await assertSettingsDrawerOpen(page, true);
     await expect(testId(page, 'save-file-download-button')).toBeEnabled();
-    await assertSpriteTitle(page, 'New Piskel *');
+    await assertSpriteTitle(page, 'New sprite *');
   });
 
   test('should disable the save buttons while saving', { tag: ['@save-and-storage.save-feedback'] }, async ({ page }) => {
@@ -245,8 +245,8 @@ test.describe('Unsaved changes and undo', () => {
   test('should count a new sprite as saved', { tag: ['@save-and-storage.dirty-undo'] }, async ({ page }) => {
     await openEditorWithDrawing(page);
 
-    await undoAndAssertTitle(page, 'New Piskel');
-    await redoAndAssertTitle(page, 'New Piskel *');
+    await undoAndAssertTitle(page, 'New sprite');
+    await redoAndAssertTitle(page, 'New sprite *');
   });
 
   test('should follow the saved state when undoing and redoing', { tag: ['@save-and-storage.dirty-undo'] }, async ({ page }) => {

@@ -25,7 +25,7 @@
 }
 
 #animated-preview-container {
-  background: #333;
+  background: #191c24;
   border-radius: 0 0 2px 2px;
   overflow: hidden;
 }
@@ -45,7 +45,7 @@
 
 .display-fps {
   float: left;
-  color: #aaa;
+  color: #9aa1b3;
   font-size: 12px;
   min-width: 55px;
   vertical-align: bottom;
@@ -62,13 +62,13 @@
 
 .preview-toggle-onion-skin {
   font-size: 2rem;
-  color: #aaa;
+  color: #9aa1b3;
   float: left;
   line-height: 26px;
   height: 100%;
   padding-left: 5px;
   padding-right: 5px;
-  border-right: 1px solid #222;
+  border-right: 1px solid #12141a;
   transition: 0.2s linear;
   cursor: pointer;
 }
@@ -127,7 +127,7 @@
 }
 
 /**
- * If the icon represents an enabled state, the border should always be gold.
+ * If the icon represents an enabled state, the border should always be #a78bfa.
  */
 .preview-contextual-action-enabled {
   color: var(--highlight-color);
@@ -180,8 +180,8 @@
 
 .preview-drop-down .size-button-selected {
   opacity: 1;
-  color: gold;
-  border-color: gold;
+  color: #a78bfa;
+  border-color: #a78bfa;
   z-index: 5;
 }
 

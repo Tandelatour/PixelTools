@@ -209,8 +209,8 @@ test.describe('Title and description', () => {
 
     await closeSaveDrawer(page);
 
-    await assertSpriteTitle(page, 'New Piskel');
-    await assertSavePanelFields(page, 'New Piskel', '');
+    await assertSpriteTitle(page, 'New sprite');
+    await assertSavePanelFields(page, 'New sprite', '');
   });
 });
 

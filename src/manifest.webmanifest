@@ -1,14 +1,14 @@
 {
-  "name": "Piskel - Pixel art editor",
-  "short_name": "Piskel",
+  "name": "PixelTools - Pixel art editor",
+  "short_name": "PixelTools",
   "description": "Draw pixel art and animated sprites, online or offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1d1d1d",
-  "theme_color": "#1d1d1d",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
   "file_handlers": [
     {
       "action": "./",

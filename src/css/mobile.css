@@ -37,8 +37,8 @@
   height: var(--mobile-top-bar);
   padding: var(--safe-top) 4px 0;
   box-sizing: content-box;
-  background: #2a2a2a;
-  border-bottom: 1px solid #111;
+  background: #14161d;
+  border-bottom: 1px solid #07080b;
   z-index: 1100;
 }
 
@@ -57,7 +57,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #ddd;
+  color: #d3d7e0;
   font:
     bold 13px Arial,
     sans-serif;
@@ -65,11 +65,11 @@
 }
 
 .mobile-toolbar-button:active {
-  background: #444;
+  background: #232734;
 }
 
 .mobile-toolbar-button.selected {
-  background: #444;
+  background: #232734;
   color: var(--highlight-color);
 }
 
@@ -111,8 +111,8 @@
   max-width: none;
   height: var(--mobile-bottom-bar);
   padding-bottom: var(--safe-bottom);
-  background: #2a2a2a;
-  border-top: 1px solid #111;
+  background: #14161d;
+  border-top: 1px solid #07080b;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -188,11 +188,11 @@
 }
 
 .mobile-layout .tool-icon:hover {
-  background-color: #3a3a3a;
+  background-color: #1d2029;
 }
 
 .mobile-layout .tool-icon.selected:hover {
-  background-color: #444;
+  background-color: #232734;
 }
 
 .mobile-layout .cheatsheet-link,
@@ -209,7 +209,7 @@
   bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
   z-index: 1050;
   height: auto;
-  background: #1d1d1d;
+  background: #0b0c10;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
   transition: transform 200ms ease-out;
   visibility: hidden;
@@ -348,7 +348,7 @@
 
 /* Offline: a quiet reminder under the top bar. */
 .mobile-layout.is-offline .mobile-toolbar {
-  border-bottom-color: #c77700;
+  border-bottom-color: #c2410c;
 }
 
 .pwa-reload-link {

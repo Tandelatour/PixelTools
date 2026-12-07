@@ -72,7 +72,7 @@ test.describe('Backup timing', () => {
     // After a minute, there is one.
     await letTimePass(page, ONE_MINUTE / 2);
     const tab = await openBackupsInNewTab(page);
-    await assertBackupSessions(tab, ['New Piskel']);
+    await assertBackupSessions(tab, ['New sprite']);
     await viewBackupSession(tab, 0, 1);
   });
 
@@ -131,7 +131,7 @@ test.describe('Backup timing', () => {
 
     // Another session can restore the drawing.
     const tab = await openBackupsInNewTab(page);
-    await assertBackupSessions(tab, ['New Piskel']);
+    await assertBackupSessions(tab, ['New sprite']);
     await viewBackupSession(tab, 0, 1);
     await restoreSnapshot(tab, 0);
     await waitForGrid(tab, 3, 1, ['X..']);

@@ -86,7 +86,7 @@ function init(): void {
 
   const size = DefaultSizeController.getDefaultSize();
   const fps = Constants.DEFAULT.FPS;
-  const descriptor = new Descriptor(I18n.t("New Piskel"), "");
+  const descriptor = new Descriptor(I18n.t("New sprite"), "");
   const piskel = new Piskel(size.width, size.height, fps, descriptor);
 
   const layer = new Layer(I18n.t("Layer 1"));
@@ -333,7 +333,7 @@ function init(): void {
   if (Environment.detectNodeWebkit() && UserAgent.isMac) {
     const gui = window.require("nw.gui");
     const mb = new gui.Menu({ type: "menubar" });
-    mb.createMacBuiltin("Piskel");
+    mb.createMacBuiltin("PixelTools");
     gui.Window.get().menu = mb;
   }
 

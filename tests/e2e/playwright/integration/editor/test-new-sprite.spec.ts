@@ -24,7 +24,7 @@ test.describe('New sprite', () => {
     await openEditor(page);
 
     // The sprite has the default name, one layer, one frame and 12 FPS.
-    await expect(page.locator('.piskel-name')).toHaveText('New Piskel');
+    await expect(page.locator('.piskel-name')).toHaveText('New sprite');
     await assertLayerNames(page, ['Layer 1']);
     await assertFrameCount(page, 1);
     await assertFps(page, 12);
@@ -59,7 +59,7 @@ test.describe('New sprite', () => {
     await expectResizeValues(secondSession, '64', '48');
 
     // The rest of the new sprite is as usual.
-    await expect(secondSession.locator('.piskel-name')).toHaveText('New Piskel');
+    await expect(secondSession.locator('.piskel-name')).toHaveText('New sprite');
     await assertLayerNames(secondSession, ['Layer 1']);
     await assertFrameCount(secondSession, 1);
     await assertFps(secondSession, 12);

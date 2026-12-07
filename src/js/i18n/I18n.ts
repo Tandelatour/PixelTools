@@ -13,8 +13,8 @@ const STORAGE_KEY = "piskel.locale";
 // English is the source language. Keeping strings as keys lets legacy HTML
 // templates participate in localisation without changing their structure.
 const french: Record<string, string> = {
-  "Loading Piskel ...": "Chargement de Piskel…",
-  "New Piskel": "Nouveau Piskel",
+  "Loading PixelTools ...": "Chargement de PixelTools…",
+  "New sprite": "Nouveau sprite",
   "Layer 1": "Calque 1",
   "This will replace your current animation, are you sure you want to continue?":
     "Cette action remplacera votre animation actuelle. Voulez-vous continuer ?",
@@ -24,10 +24,10 @@ const french: Record<string, string> = {
     "Voulez-vous vraiment supprimer cette session ?",
   "Your current sprite has unsaved changes. Are you sure you want to quit?":
     "Votre sprite actuel comporte des modifications non enregistrées. Voulez-vous vraiment quitter ?",
-  "This will erase your current piskel. Continue ?":
-    "Cette action effacera votre Piskel actuel. Continuer ?",
-  "This will permanently DELETE this piskel from your computer. Continue ?":
-    "Cette action supprimera définitivement ce Piskel de votre ordinateur. Continuer ?",
+  "This will erase your current sprite. Continue ?":
+    "Cette action effacera votre sprite actuel. Continuer ?",
+  "This will permanently DELETE this sprite from your computer. Continue ?":
+    "Cette action supprimera définitivement ce sprite de votre ordinateur. Continuer ?",
   "Keyboard shortcuts": "Raccourcis clavier",
   "Performance problem detected, learn more.":
     "Problème de performances détecté : en savoir plus.",
@@ -127,7 +127,7 @@ const french: Record<string, string> = {
     "Impossible de charger les instantanés.",
   "Snapshot recorded {{date}}": "Instantané enregistré {{date}}",
   Load: "Charger",
-  "Browse Local Piskels": "Parcourir les Piskels locaux",
+  "Browse Local Sprites": "Parcourir les sprites locaux",
   Name: "Nom",
   Date: "Date",
   Actions: "Actions",
@@ -177,7 +177,8 @@ const french: Record<string, string> = {
   "Browser not supported": "Navigateur non pris en charge",
   "Your current browser (": "Votre navigateur actuel (",
   " is not supported.": ") n’est pas pris en charge.",
-  "Piskel is currently tested for:": "Piskel est actuellement testé avec :",
+  "PixelTools is currently tested for:":
+    "PixelTools est actuellement testé avec :",
   "Performance issues": "Problèmes de performances",
   Settings: "Paramètres",
   Misc: "Divers",
@@ -226,13 +227,14 @@ const french: Record<string, string> = {
   Menu: "Menu",
   "Layers and palettes": "Calques et palettes",
   Install: "Installer",
-  "Install Piskel as an app": "Installer Piskel comme une application",
+  "Install PixelTools as an app": "Installer PixelTools comme une application",
   "You are offline. Your work stays saved on this device.":
     "Vous êtes hors ligne. Votre travail reste enregistré sur cet appareil.",
   "Back online.": "De nouveau en ligne.",
-  "Piskel works offline now.": "Piskel fonctionne maintenant hors ligne.",
-  "A new version of Piskel is ready.":
-    "Une nouvelle version de Piskel est prête.",
+  "PixelTools works offline now.":
+    "PixelTools fonctionne maintenant hors ligne.",
+  "A new version of PixelTools is ready.":
+    "Une nouvelle version de PixelTools est prête.",
   Reload: "Recharger",
   Guides: "Repères",
   "Guides tool": "Outil repères",

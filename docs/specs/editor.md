@@ -10,7 +10,7 @@ progress bars.
 
 ### Startup
 
-- `editor.loading` A "Loading Piskel ..." screen is shown until the editor
+- `editor.loading` A "Loading PixelTools ..." screen is shown until the editor
   is ready.
 - `editor.new-sprite` The editor starts on a new sprite named "New
   Piskel", at the default size (32×32 out of the box, see
