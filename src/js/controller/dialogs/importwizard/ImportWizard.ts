@@ -57,6 +57,8 @@ export type MergeData = {
   importMode?: string;
   /** The image step cleaned up AI pixel art. */
   cleanupImport?: boolean;
+  /** The image step split the image into elements, as frames or layers. */
+  splitImport?: "frames" | "layers";
 };
 
 export class ImportWizard extends AbstractDialogController {
@@ -236,6 +238,11 @@ export class ImportWizard extends AbstractDialogController {
     const piskel = this.piskelController.getPiskel();
     const layerIndex = piskel.getLayers().length;
 
+    if (this.mergeData.splitImport) {
+      this.finalizeSplit_(importedPiskel, this.mergeData.splitImport);
+      return;
+    }
+
     // A cleaned up image is ready to use, not a reference to trace over.
     MergeUtils.addImageAsLayer(
       piskel,
@@ -243,6 +250,32 @@ export class ImportWizard extends AbstractDialogController {
       this.piskelController.getCurrentFrameIndex(),
       !this.mergeData.cleanupImport
     );
+    this.piskelController.setPiskel(piskel);
+    this.piskelController.setCurrentLayerIndex(layerIndex);
+    this.closeDialog();
+  }
+
+  /** Adds the elements of a split image to the current sprite, ready to use. */
+  finalizeSplit_(importedPiskel: Piskel, target: "frames" | "layers"): void {
+    const piskel = this.piskelController.getPiskel();
+    const layerIndex = piskel.getLayers().length;
+    const frameIndex = this.piskelController.getCurrentFrameIndex();
+    const name = importedPiskel.getDescriptor().name;
+    if (target === "frames") {
+      MergeUtils.addFramesAsLayer(
+        piskel,
+        importedPiskel.getLayerAt(0).getFrames(),
+        frameIndex,
+        name
+      );
+    } else {
+      MergeUtils.addFramesAsLayers(
+        piskel,
+        importedPiskel.getLayers().map((layer) => layer.getFrameAt(0)),
+        frameIndex,
+        name
+      );
+    }
     this.piskelController.setPiskel(piskel);
     this.piskelController.setCurrentLayerIndex(layerIndex);
     this.closeDialog();

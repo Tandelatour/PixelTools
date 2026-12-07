@@ -50,6 +50,25 @@
     </div>
     <div class="import-section">
       <label class="dialog-section-radio-label">
+        <input class="dialog-section-radio" name="import-type" value="split" type="radio" data-test-id="split-import-type">
+        Split into elements
+      </label>
+    </div>
+    <div class="import-section import-subsection import-split-option">
+      <label>
+        <input type="radio" class="checkbox-fix" name="split-target" value="frames" checked="checked" data-test-id="split-target-frames"/>
+        One frame per element
+      </label>
+    </div>
+    <div class="import-section import-subsection import-split-option">
+      <label>
+        <input type="radio" class="checkbox-fix" name="split-target" value="layers" data-test-id="split-target-layers"/>
+        One layer per element
+      </label>
+    </div>
+    <div class="import-section import-subsection import-split-option import-split-summary" data-test-id="split-summary"></div>
+    <div class="import-section">
+      <label class="dialog-section-radio-label">
         <input class="dialog-section-radio" name="import-type" value="cleanup" type="radio">
         Clean up AI pixel art
       </label>

@@ -125,6 +125,32 @@ and colors outside the palette.
 - `import.cleanup-remember` The cleanup is selected by default again after an
   import that used it, until an import uses another type.
 
+**Split into elements:**
+
+For sheets holding several drawings, such as the sprites of an animation or
+variants of an item.
+
+- `import.split` **Split into elements** finds each separate drawing of the
+  image: a group of touching visible pixels, corners included. A group inside
+  the box of another one, or crossing it, belongs to it. Elements are taken in
+  reading order. The step shows how many elements were found and their size,
+  and outlines them on the preview. While it is selected, its options replace
+  those of single image and spritesheet.
+- `import.split-grid` When the elements sit on a regular grid that divides the
+  image, each one is cut with its whole cell, so it keeps its place in the
+  cell. Otherwise all are cut at the size of the biggest one, centered and
+  standing on their bottom.
+- `import.split-placement` Each element is placed like a cleaned up drawing:
+  centered in the area framed by the guides and standing on its bottom guide,
+  or centered in the sprite. What goes past the sprite is cropped.
+- `import.split-frames` **One frame per element** (the default) adds one new
+  top layer named after the file, holding the elements one per frame from the
+  current frame on. Frames are added at the end when there are not enough; they
+  are empty on the other layers. The new layer becomes the current layer.
+- `import.split-layers` **One layer per element** adds one new top layer per
+  element, named after the file and numbered from 1, each holding its element in
+  the current frame. The first one becomes the current layer.
+
 **Animated GIFs:**
 
 - `import.animated-gif` An animated GIF imports each GIF frame as a frame.

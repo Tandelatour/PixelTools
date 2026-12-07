@@ -324,3 +324,22 @@
 .import-cleanup-mode .import-section-preview canvas.import-cleanup-preview {
   display: block;
 }
+
+/* Split into elements: its options replace the others while it is selected. */
+.import-split-option {
+  display: none;
+}
+
+.import-split-mode .import-split-option {
+  display: block;
+}
+
+.import-split-mode .import-classic-option {
+  display: none;
+}
+
+.import-split-summary {
+  margin-top: 8px;
+  color: #aaa;
+  font-size: 0.85em;
+}

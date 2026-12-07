@@ -45,6 +45,49 @@ export const MergeUtils = {
     piskel.addLayer(importedLayer);
   },
 
+  /**
+   * Adds one new top layer holding the given frames (of the sprite's size)
+   * one after the other, from the given frame on. Frames are added at the end
+   * of the sprite when there are not enough.
+   */
+  addFramesAsLayer(
+    piskel: Piskel,
+    frames: Frame[],
+    startIndex: number,
+    name: string
+  ): void {
+    while (piskel.getFrameCount() < startIndex + frames.length) {
+      MergeUtils.addFrameToLayers_(piskel, piskel.getFrameCount());
+    }
+    const layer = new Layer(name);
+    for (let index = 0; index < piskel.getFrameCount(); index++) {
+      const frame = frames[index - startIndex];
+      layer.addFrame(frame ? frame : MergeUtils.createEmptyFrame_(piskel));
+    }
+    piskel.addLayer(layer);
+  },
+
+  /**
+   * Adds one new top layer per given frame (of the sprite's size), each
+   * holding it in the given frame, named "<name> 1", "<name> 2"...
+   */
+  addFramesAsLayers(
+    piskel: Piskel,
+    frames: Frame[],
+    frameIndex: number,
+    name: string
+  ): void {
+    frames.forEach((frame, i) => {
+      const layer = new Layer(`${name} ${i + 1}`);
+      for (let index = 0; index < piskel.getFrameCount(); index++) {
+        layer.addFrame(
+          index === frameIndex ? frame : MergeUtils.createEmptyFrame_(piskel)
+        );
+      }
+      piskel.addLayer(layer);
+    });
+  },
+
   copyPixelsWithoutResize_(source: Frame, target: Frame): void {
     const width = Math.min(source.getWidth(), target.getWidth());
     const height = Math.min(source.getHeight(), target.getHeight());

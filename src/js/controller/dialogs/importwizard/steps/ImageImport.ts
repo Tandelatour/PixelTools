@@ -7,6 +7,7 @@ import { Piskel } from "@/model/Piskel";
 import { Descriptor } from "@/model/piskel/Descriptor";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
+import { ElementSplitter, type SplitResult } from "@/utils/ElementSplitter";
 import { FileUtils } from "@/utils/FileUtils";
 import {
   type CleanupResult,
@@ -39,6 +40,11 @@ export class ImageImport extends AbstractImportStep {
   cleanupFit: HTMLInputElement | undefined;
   cleanupSummary: HTMLElement | undefined;
   cleanupPreview: HTMLCanvasElement | undefined;
+  splitImportType: HTMLInputElement | undefined;
+  splitTargetLayers: HTMLInputElement | undefined;
+  splitSummary: HTMLElement | undefined;
+  /** The elements found in the image, once split. */
+  split_: SplitResult | null = null;
   /** The image's pixels, read once for the cleanup. */
   imageData_: RgbaImage | null = null;
   /** The cleaned up drawing and where it goes in the sprite. */
@@ -131,6 +137,19 @@ export class ImageImport extends AbstractImportStep {
     this.cleanupPreview.classList.add("import-cleanup-preview");
     this.cleanupPreview.setAttribute("data-test-id", "cleanup-preview");
 
+    this.splitImportType = Dom.getElement<HTMLInputElement>(
+      "[name=import-type][value=split]",
+      this.container
+    );
+    this.splitTargetLayers = Dom.getElement<HTMLInputElement>(
+      "[name=split-target][value=layers]",
+      this.container
+    );
+    this.splitSummary = Dom.getElement<HTMLElement>(
+      ".import-split-summary",
+      this.container
+    );
+
     // The cleanup is selected again if it was used for the last import.
     if (UserSettings.get(UserSettings.IMPORT_CLEANUP)) {
       this.cleanupImportType.checked = true;
@@ -144,6 +163,11 @@ export class ImageImport extends AbstractImportStep {
     );
     this.addEventListener(
       this.cleanupImportType,
+      "change",
+      this.onImportTypeChange_
+    );
+    this.addEventListener(
+      this.splitImportType,
       "change",
       this.onImportTypeChange_
     );
@@ -188,6 +212,8 @@ export class ImageImport extends AbstractImportStep {
     const cleanup = this.getImportType_() === "cleanup";
     UserSettings.set(UserSettings.IMPORT_CLEANUP, cleanup);
     this.mergeData.cleanupImport = cleanup;
+    this.mergeData.splitImport =
+      this.getImportType_() === "split" ? this.getSplitTarget_() : undefined;
     this.container.classList.add("import-image-loading");
     this.createPiskelFromImage()
       .then((piskel: Piskel) => {
@@ -213,6 +239,9 @@ export class ImageImport extends AbstractImportStep {
 
     if (this.getImportType_() === "cleanup") {
       return Promise.resolve(this.createPiskelFromCleanup_(name));
+    }
+    if (this.getImportType_() === "split") {
+      return Promise.resolve(this.createPiskelFromSplit_(name));
     }
 
     return new Promise<Piskel>((resolve) => {
@@ -243,10 +272,14 @@ export class ImageImport extends AbstractImportStep {
 
   onImportTypeChange_(): void {
     const cleanup = this.getImportType_() === "cleanup";
+    const split = this.getImportType_() === "split";
     this.container.classList.toggle("import-cleanup-mode", cleanup);
+    this.container.classList.toggle("import-split-mode", split);
     if (cleanup) {
       this.hideFrameGrid_();
       this.runCleanup_();
+    } else if (split) {
+      this.runSplit_();
     } else if (this.getImportType_() === "single") {
       // Using single image, so remove the frame grid
       this.hideFrameGrid_();
@@ -347,6 +380,10 @@ export class ImageImport extends AbstractImportStep {
       assertInitialized(this.cleanupImportType, "cleanupImportType").checked
     ) {
       return "cleanup";
+    } else if (
+      assertInitialized(this.splitImportType, "splitImportType").checked
+    ) {
+      return "split";
     } else {
       throw "Could not find the currently selected import type";
     }
@@ -390,9 +427,129 @@ export class ImageImport extends AbstractImportStep {
 
     this.imageData_ = this.readImageData_(this.importedImage_);
     assertInitialized(this.cleanupPixelSize, "cleanupPixelSize").value = "";
+    this.split_ = null;
     if (this.getImportType_() === "cleanup") {
       this.runCleanup_();
     }
+  }
+
+  getSplitTarget_(): "frames" | "layers" {
+    return assertInitialized(this.splitTargetLayers, "splitTargetLayers")
+      .checked
+      ? "layers"
+      : "frames";
+  }
+
+  /** Finds the elements of the image and outlines them on the preview. */
+  runSplit_(): void {
+    if (!this.imageData_) {
+      return;
+    }
+    if (!this.split_) {
+      this.split_ = ElementSplitter.split(this.imageData_);
+    }
+    const { cells, width, height, grid } = this.split_;
+    const summary = assertInitialized(this.splitSummary, "splitSummary");
+    if (cells.length === 0) {
+      summary.textContent = I18n.t("No drawing found in the image.");
+    } else {
+      const found = I18n.t(
+        cells.length > 1 ? "elements found" : "element found"
+      );
+      summary.textContent =
+        `${cells.length} ${found}, ${width}×${height} px` +
+        (grid ? ` (${I18n.t("on a grid")})` : "");
+    }
+    this.drawCells_(cells);
+  }
+
+  /**
+   * One frame of the sprite's size per element, each centered like a cleaned
+   * up drawing: in the guides frame and standing on its bottom, or in the
+   * middle of the sprite.
+   */
+  createSplitFrames_(width: number, height: number): Frame[] {
+    if (!this.imageData_) {
+      return [];
+    }
+    const image = this.imageData_;
+    const split = this.split_ || ElementSplitter.split(image);
+    const box = PixelArtCleanup.getGuidesBox(
+      width,
+      height,
+      this.piskelController.getPiskel().guides
+    );
+    const position = PixelArtCleanup.placeInSprite(
+      { width: split.width, height: split.height, pixels: [] },
+      width,
+      height,
+      box
+    );
+    return split.cells.map((cell) => {
+      const pixels = ElementSplitter.readCell(image, cell);
+      const frame = new Frame(width, height);
+      for (let row = 0; row < cell.height; row++) {
+        for (let col = 0; col < cell.width; col++) {
+          const color = pixels[row * cell.width + col];
+          if (color !== 0) {
+            frame.setPixel(position.x + col, position.y + row, color);
+          }
+        }
+      }
+      return frame;
+    });
+  }
+
+  /**
+   * A sprite of the current size holding the elements: one layer of frames,
+   * or one layer per element. Empty when nothing is found.
+   */
+  createPiskelFromSplit_(name: string): Piskel {
+    const width = this.piskelController.getWidth();
+    const height = this.piskelController.getHeight();
+    const frames = this.createSplitFrames_(width, height);
+    if (frames.length === 0) {
+      frames.push(new Frame(width, height));
+    }
+    const descriptor = new Descriptor(name, "");
+    if (this.getSplitTarget_() === "layers") {
+      const layers = frames.map((frame, i) =>
+        Layer.fromFrames(`${name} ${i + 1}`, [frame])
+      );
+      return Piskel.fromLayers(layers, Constants.DEFAULT.FPS, descriptor);
+    }
+    return Piskel.fromLayers(
+      [Layer.fromFrames(name, frames)],
+      Constants.DEFAULT.FPS,
+      descriptor
+    );
+  }
+
+  /** Outlines the given areas of the image on the preview. */
+  drawCells_(
+    cells: { x: number; y: number; width: number; height: number }[]
+  ): void {
+    const canvas = this.getGridCanvas_();
+    if (!canvas || !this.importedImage_) {
+      return;
+    }
+    const scaleX = (canvas.width - 1) / this.importedImage_.width;
+    const scaleY = (canvas.height - 1) / this.importedImage_.height;
+    const context = Dom.getContext2d(canvas);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.beginPath();
+    for (const cell of cells) {
+      context.rect(
+        Math.round(cell.x * scaleX) + 0.5,
+        Math.round(cell.y * scaleY) + 0.5,
+        Math.round(cell.width * scaleX),
+        Math.round(cell.height * scaleY)
+      );
+    }
+    context.lineWidth = 1;
+    context.strokeStyle = "gold";
+    context.stroke();
+    canvas.style.display = "block";
   }
 
   readImageData_(image: HTMLImageElement | HTMLCanvasElement): RgbaImage {
@@ -565,22 +722,12 @@ export class ImageImport extends AbstractImportStep {
     const width = this.importedImage_.width;
     const height = this.importedImage_.height;
 
-    const image = Dom.getElement<HTMLElement>("img", this.importPreview);
-    const previewWidth = image.offsetWidth;
-    const previewHeight = image.offsetHeight;
-
-    let canvas = assertInitialized(
-      this.importPreview,
-      "importPreview"
-    ).querySelector<HTMLCanvasElement>("canvas.import-grid-canvas");
+    const canvas = this.getGridCanvas_();
     if (!canvas) {
-      // Create a new canvas for the grid
-      canvas = CanvasUtils.createCanvas(previewWidth + 1, previewHeight + 1);
-      canvas.classList.add("import-grid-canvas");
-      assertInitialized(this.importPreview, "importPreview").appendChild(
-        canvas
-      );
+      return;
     }
+    const previewWidth = canvas.width - 1;
+    const previewHeight = canvas.height - 1;
 
     const context = Dom.getContext2d(canvas);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -625,6 +772,32 @@ export class ImageImport extends AbstractImportStep {
     } else {
       this.hideFrameGrid_();
     }
+  }
+
+  /** The canvas drawn over the preview image, created on first use. */
+  getGridCanvas_(): HTMLCanvasElement | null {
+    const preview = assertInitialized(this.importPreview, "importPreview");
+    const image = preview.querySelector<HTMLElement>("img");
+    if (!image) {
+      return null;
+    }
+    const previewWidth = image.offsetWidth;
+    const previewHeight = image.offsetHeight;
+    let canvas = preview.querySelector<HTMLCanvasElement>(
+      "canvas.import-grid-canvas"
+    );
+    if (!canvas) {
+      canvas = CanvasUtils.createCanvas(previewWidth + 1, previewHeight + 1);
+      canvas.classList.add("import-grid-canvas");
+      preview.appendChild(canvas);
+    } else if (
+      canvas.width !== previewWidth + 1 ||
+      canvas.height !== previewHeight + 1
+    ) {
+      canvas.width = previewWidth + 1;
+      canvas.height = previewHeight + 1;
+    }
+    return canvas;
   }
 
   hideFrameGrid_(): void {

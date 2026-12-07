@@ -161,3 +161,47 @@ describe("MergeUtils suite", function () {
     expect(mergedPiskel.getHeight()).toBe(3);
   });
 });
+
+describe("MergeUtils split elements", function () {
+  const R = "#ff0000";
+  const createPiskel = function (frameCount: number) {
+    const frames = [];
+    for (let i = 0; i < frameCount; i++) {
+      frames.push(new Frame(2, 2));
+    }
+    return Piskel.fromLayers([Layer.fromFrames("l1", frames)], 12, {
+      name: "piskel",
+      description: ""
+    });
+  };
+  const element = function () {
+    const frame = new Frame(2, 2);
+    frame.setPixel(0, 0, R);
+    return frame;
+  };
+
+  it("adds elements as frames of one new layer, adding frames when needed", function () {
+    const piskel = createPiskel(2);
+    MergeUtils.addFramesAsLayer(piskel, [element(), element()], 1, "potion");
+    expect(piskel.getFrameCount()).toBe(3);
+    const layer = piskel.getLayerAt(1);
+    expect(layer.getName()).toBe("potion");
+    expect(layer.getFrameAt(0).getPixel(0, 0)).toBe(0);
+    expect(layer.getFrameAt(1).getPixel(0, 0)).not.toBe(0);
+    expect(layer.getFrameAt(2).getPixel(0, 0)).not.toBe(0);
+    expect(piskel.getLayerAt(0).size()).toBe(3);
+  });
+
+  it("adds elements as layers in the current frame", function () {
+    const piskel = createPiskel(2);
+    MergeUtils.addFramesAsLayers(piskel, [element(), element()], 1, "potion");
+    expect(piskel.getFrameCount()).toBe(2);
+    expect(piskel.getLayers().map((l) => l.getName())).toEqual([
+      "l1",
+      "potion 1",
+      "potion 2"
+    ]);
+    expect(piskel.getLayerAt(2).getFrameAt(1).getPixel(0, 0)).not.toBe(0);
+    expect(piskel.getLayerAt(2).getFrameAt(0).getPixel(0, 0)).toBe(0);
+  });
+});

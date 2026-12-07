@@ -4069,3 +4069,20 @@ export const assertCleanupSummary = async (
 ): Promise<void> => {
   await expect(testId(page, "cleanup-summary")).toHaveText(text);
 };
+
+/** Pick "Split into elements" in the image step of the import wizard */
+export const selectSplitImport = async (
+  page: Page,
+  target: "frames" | "layers"
+): Promise<void> => {
+  await testId(page, "split-import-type").check();
+  await testId(page, `split-target-${target}`).check();
+};
+
+/** Check the elements found, shown under the split options */
+export const assertSplitSummary = async (
+  page: Page,
+  text: string
+): Promise<void> => {
+  await expect(testId(page, "split-summary")).toHaveText(text);
+};
