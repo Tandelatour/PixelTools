@@ -22,6 +22,7 @@ import type { SettingsController } from "./controller/settings/SettingsControlle
 import type { DrawingLoop } from "./rendering/DrawingLoop";
 import type { SelectionManager } from "./selection/SelectionManager";
 import type { BackupService } from "./service/BackupService";
+import type { CharacterLibraryPanelController } from "./controller/CharacterLibraryPanelController";
 import type { CharacterLibraryService } from "./service/CharacterLibraryService";
 import type { BeforeUnloadService } from "./service/BeforeUnloadService";
 import type { ClipboardService } from "./service/ClipboardService";
@@ -75,6 +76,7 @@ export type App = {
   canvasBackgroundController: CanvasBackgroundController | undefined;
   indexedDbStorageService: IndexedDbStorageService | undefined;
   characterLibraryService: CharacterLibraryService | undefined;
+  characterLibraryPanelController: CharacterLibraryPanelController | undefined;
   localStorageService: LocalStorageService | undefined;
   fileDownloadStorageService: FileDownloadStorageService | undefined;
   desktopStorageService: DesktopStorageService | undefined;
@@ -131,6 +133,7 @@ export const app: App = {
   canvasBackgroundController: undefined,
   indexedDbStorageService: undefined,
   characterLibraryService: undefined,
+  characterLibraryPanelController: undefined,
   localStorageService: undefined,
   fileDownloadStorageService: undefined,
   desktopStorageService: undefined,

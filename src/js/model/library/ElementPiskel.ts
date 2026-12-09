@@ -56,3 +56,55 @@ export const createElementPiskel = function (
   piskel.addLayer(own);
   return piskel;
 };
+
+/** Name of the layer an element is added on: "Cheveux – Courts". */
+export const elementLayerName = function (element: LibraryElement): string {
+  return element.category + " – " + element.name;
+};
+
+/**
+ * The body a sprite is built on: its topmost layer named after a body of the
+ * library ("Corps – Nain", or "Nain" when the body was opened).
+ */
+export const findBody = function (
+  layerNames: string[],
+  bodies: LibraryElement[]
+): LibraryElement | undefined {
+  for (let i = layerNames.length - 1; i >= 0; i--) {
+    const body = bodies.find(
+      (el) =>
+        el.category === BODY_CATEGORY &&
+        (layerNames[i] === elementLayerName(el) || layerNames[i] === el.name)
+    );
+    if (body) {
+      return body;
+    }
+  }
+  return undefined;
+};
+
+/**
+ * A layer holding an element, for a sprite of any size: centered, and moved
+ * to follow the body's head or hips. Every frame shows the element's first
+ * image, unless the sprite has as many frames as the element.
+ */
+export const createElementLayer = function (
+  element: LibraryElement,
+  name: string,
+  width: number,
+  height: number,
+  frameCount: number,
+  body?: LibraryElement
+): Layer {
+  const [ax, ay] = anchorShift(body, element);
+  const dx = Math.floor((width - element.width) / 2) + ax;
+  const dy = Math.floor((height - element.height) / 2) + ay;
+  const sameCount = frameCount === element.frames.length;
+  const layer = new Layer(name);
+  for (let i = 0; i < frameCount; i++) {
+    const frame = new Frame(width, height);
+    CharacterLibrary.drawOnto(frame, element, sameCount ? i : 0, dx, dy);
+    layer.addFrame(frame);
+  }
+  return layer;
+};

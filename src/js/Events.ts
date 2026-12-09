@@ -50,6 +50,7 @@ export type EventArgs = {
   DIALOG_SHOW: [info: DialogShowInfo];
   DIALOG_HIDE: [];
   PALETTE_LIST_UPDATED: [];
+  CHARACTER_LIBRARY_CHANGED: [];
   USER_SETTINGS_CHANGED: [name: string, value: UserSettingValue];
   SHORTCUTS_CHANGED: [];
   CLOSE_SETTINGS_DRAWER: [];
@@ -126,6 +127,7 @@ export const Events: { [K in EventName]: K } = {
   DIALOG_HIDE: "DIALOG_HIDE",
 
   PALETTE_LIST_UPDATED: "PALETTE_LIST_UPDATED",
+  CHARACTER_LIBRARY_CHANGED: "CHARACTER_LIBRARY_CHANGED",
 
   /**
    * Fired each time a user setting change.

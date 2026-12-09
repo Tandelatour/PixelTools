@@ -57,7 +57,19 @@ one file. A character editor can later build characters from it.
   name. A file that is not a library, or holds an invalid element, is
   refused with a message and changes nothing.
 
+### Library panel
+
+- `character-library.panel` A "Library" panel of the right column shows the
+  elements of one category as thumbnails; it can be folded by clicking its
+  title, and remembers the category and whether it is folded.
+- `character-library.panel-add` Clicking a thumbnail adds the element as a
+  new layer, named "Category – Name", above the current layer of the open
+  sprite, and selects it. The element is centered on the sprite and follows
+  the head or hips of a body already added (layer named after a body).
+  Every frame shows its first image, unless the sprite has as many frames
+  as the element. Undo removes the layer.
+
 ## UI and shortcuts
 
 "New…" menu of the header, last option. Library button (📚) of the layers
-panel. Double-clicking an element opens it.
+panel. "Library" panel of the right column, under "Transform". Double-clicking an element opens it.

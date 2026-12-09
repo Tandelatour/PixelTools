@@ -1,3 +1,4 @@
+import { Events } from "@/Events";
 import { LibraryDatabase } from "@/database/LibraryDatabase";
 import {
   CharacterLibrary,
@@ -83,15 +84,17 @@ export class CharacterLibraryService {
     // Saving an untouched provided element keeps it "original".
     if (original && CharacterLibrary.isSameDrawing(original, element)) {
       await this.database.delete(element.id);
-      return;
+    } else {
+      await this.database.put(stripStatus(element));
     }
-    await this.database.put(stripStatus(element));
+    $.publish(Events.CHARACTER_LIBRARY_CHANGED);
   }
 
   /** Delete an added element, or bring a retouched one back to the original. */
   async remove(id: string): Promise<void> {
     await this.init();
     await this.database.delete(id);
+    $.publish(Events.CHARACTER_LIBRARY_CHANGED);
   }
 
   async exportLibrary(): Promise<LibraryExport> {

@@ -168,4 +168,25 @@ test.describe('Character library', () => {
     });
     await assertNotification(page, 'This file is not a character library.');
   });
+
+  test('the library panel adds an element as a layer', { tag: ['@character-library.panel', '@character-library.panel-add'] }, async ({ page }) => {
+    await openEditor(page);
+    const panelItem = (name: string) =>
+      testId(page, 'character-library-panel-item').and(page.locator(`[title="${name}"]`));
+
+    await expect(testId(page, 'character-library-panel-item')).toHaveCount(10);
+    await testId(page, 'character-library-panel-category').selectOption('Cheveux');
+    await expect(testId(page, 'character-library-panel-item')).toHaveCount(4);
+    await panelItem('Courts').click();
+
+    await assertLayerNames(page, ['Cheveux – Courts', 'Layer 1']);
+    await expect(page.locator('.current-layer-item')).toContainText('Cheveux – Courts');
+
+    await page.keyboard.press('Control+z');
+    await assertLayerNames(page, ['Layer 1']);
+
+    // Folding the panel hides the elements.
+    await testId(page, 'character-library-panel-title').click();
+    await expect(testId(page, 'character-library-panel-item').first()).toBeHidden();
+  });
 });

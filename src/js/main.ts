@@ -19,6 +19,7 @@ import { PenSizeController } from "./controller/PenSizeController";
 import { ProgressBarController } from "./controller/ProgressBarController";
 import { ToolController } from "./controller/ToolController";
 import { TransformationsController } from "./controller/TransformationsController";
+import { CharacterLibraryPanelController } from "./controller/CharacterLibraryPanelController";
 import { UserWarningController } from "./controller/UserWarningController";
 import { DialogsController } from "./controller/dialogs/DialogsController";
 import { PiskelController } from "./controller/piskel/PiskelController";
@@ -235,6 +236,12 @@ function init(): void {
   const transformationsController = new TransformationsController();
   app.transformationsController = transformationsController;
   transformationsController.init();
+
+  const characterLibraryPanelController = new CharacterLibraryPanelController(
+    piskelController
+  );
+  app.characterLibraryPanelController = characterLibraryPanelController;
+  characterLibraryPanelController.init();
 
   const progressBarController = new ProgressBarController();
   app.progressBarController = progressBarController;
