@@ -293,6 +293,14 @@ const french: Record<string, string> = {
   Library: "Bibliothèque",
   "Show or hide the library": "Afficher ou masquer la bibliothèque",
   "Added as a layer: ": "Ajouté en calque : ",
+  "Click: add as a layer. ✎ edit, ⧉ duplicate.":
+    "Clic : ajouter en calque. ✎ modifier, ⧉ dupliquer.",
+  "Edit this element": "Modifier cet élément",
+  "Duplicate and edit the copy": "Dupliquer et modifier la copie",
+  "Save the element you are editing to the library":
+    "Enregistrer dans la bibliothèque l'élément en cours de retouche",
+  "Export the whole library": "Exporter toute la bibliothèque",
+  "Saved to the library: ": "Enregistré dans la bibliothèque : ",
   "Export library": "Exporter la bibliothèque",
   "Import library": "Importer une bibliothèque",
   "Pick an element": "Choisissez un élément",

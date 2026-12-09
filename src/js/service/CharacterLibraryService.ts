@@ -97,6 +97,34 @@ export class CharacterLibraryService {
     $.publish(Events.CHARACTER_LIBRARY_CHANGED);
   }
 
+  /**
+   * Copy an element as a new one of the same category, named "<name> copie"
+   * (then "copie 2"...). Returns the copy.
+   */
+  async duplicate(id: string): Promise<LibraryElement> {
+    const entries = await this.list();
+    const source = entries.find((entry) => entry.id === id);
+    if (!source) {
+      throw new Error("Unknown element: " + id);
+    }
+    const ids = new Set(entries.map((entry) => entry.id));
+    let name = source.name + " copie";
+    for (
+      let n = 2;
+      ids.has(CharacterLibrary.elementId(source.category, name));
+      n++
+    ) {
+      name = source.name + " copie " + n;
+    }
+    const copy: LibraryElement = {
+      ...stripStatus(source),
+      id: CharacterLibrary.elementId(source.category, name),
+      name
+    };
+    await this.save(copy);
+    return copy;
+  }
+
   async exportLibrary(): Promise<LibraryExport> {
     return {
       format: LIBRARY_FORMAT,

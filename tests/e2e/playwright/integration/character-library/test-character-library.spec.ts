@@ -189,4 +189,29 @@ test.describe('Character library', () => {
     await testId(page, 'character-library-panel-title').click();
     await expect(testId(page, 'character-library-panel-item').first()).toBeHidden();
   });
+
+  test('the panel duplicates an element, saves the retouched copy and exports it', { tag: ['@character-library.panel-duplicate', '@character-library.panel-save'] }, async ({ page }) => {
+    await openEditor(page);
+    await testId(page, 'character-library-panel-category').selectOption('Cheveux');
+    await expect(testId(page, 'character-library-panel-save')).toBeDisabled();
+
+    const cell = page.locator('.character-library-panel-cell').filter({ has: page.locator('[title="Courts"]') });
+    await cell.hover();
+    const confirm = answerNextConfirm(page, 'accept');
+    await cell.locator('[data-action="duplicate"]').click();
+    await confirm;
+
+    await assertLayerNames(page, ['Courts copie', 'Reference']);
+    await expect(testId(page, 'character-library-panel-item').and(page.locator('[title="Courts copie"]'))).toHaveCount(1);
+    await expect(testId(page, 'character-library-panel-save')).toBeEnabled();
+
+    await drawAtPixel(page, 16, 2);
+    await testId(page, 'character-library-panel-save').click();
+    await assertNotification(page, 'Saved to the library: Cheveux – Courts copie');
+
+    const download = page.waitForEvent('download');
+    await testId(page, 'character-library-panel-export').click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('bibliotheque-personnage.json');
+  });
 });

@@ -1,9 +1,16 @@
 import { Events } from "@/Events";
 import { app } from "@/app";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
+import {
+  LIBRARY_FILE_NAME,
+  notify,
+  openElementInEditor
+} from "@/controller/dialogs/CharacterLibraryController";
 import { I18n } from "@/i18n/I18n";
 import {
   BODY_CATEGORY,
+  CharacterLibrary,
+  LIBRARY_MAX_COLORS,
   type LibraryElement,
   type LibraryEntry,
   TRANSPARENT_CHAR
@@ -14,8 +21,11 @@ import {
   elementLayerName,
   findBody
 } from "@/model/library/ElementPiskel";
+import type { Layer } from "@/model/Layer";
+import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { HistoryService } from "@/service/HistoryService";
 import { Dom } from "@/utils/Dom";
+import { FileUtils } from "@/utils/FileUtils";
 import { assertInitialized } from "@/utils/core";
 
 const COLLAPSED_KEY = "piskel.characterLibraryPanel.collapsed";
@@ -126,6 +136,13 @@ export class CharacterLibraryPanelController {
         this.renderItems_();
       }
     );
+    this.el_(".character-library-panel-save").addEventListener("click", () =>
+      this.onSave_()
+    );
+    this.el_(".character-library-panel-export").addEventListener("click", () =>
+      this.onExport_()
+    );
+    $.subscribe(Events.PISKEL_RESET, () => this.updateSaveButton_());
     $.subscribe(Events.CHARACTER_LIBRARY_CHANGED, () => {
       if (this.loaded) {
         this.refresh_();
@@ -194,17 +211,148 @@ export class CharacterLibraryPanelController {
     list.innerHTML = "";
     this.entries
       .filter((entry) => entry.category === select.value)
-      .forEach((entry) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "character-library-panel-item";
-        item.title = entry.name;
-        item.dataset.id = entry.id;
-        item.dataset.testId = "character-library-panel-item";
-        item.appendChild(renderCroppedThumbnail(entry));
-        item.addEventListener("click", () => this.addElement(entry));
-        list.appendChild(item);
-      });
+      .forEach((entry) => list.appendChild(this.renderCell_(entry)));
+    this.updateSaveButton_();
+  }
+
+  renderCell_(entry: LibraryEntry): HTMLElement {
+    const cell = document.createElement("div");
+    cell.className = "character-library-panel-cell";
+    const opened = this.service_().opened;
+    cell.classList.toggle(
+      "opened",
+      !!opened &&
+        CharacterLibrary.elementId(opened.category, opened.name) === entry.id
+    );
+
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "character-library-panel-item";
+    item.title = entry.name;
+    item.dataset.id = entry.id;
+    item.dataset.testId = "character-library-panel-item";
+    item.appendChild(renderCroppedThumbnail(entry));
+    item.addEventListener("click", () => this.addElement(entry));
+
+    const action = (name: string, label: string, title: string) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "character-library-panel-action";
+      button.dataset.action = name;
+      button.dataset.testId = "character-library-panel-" + name;
+      button.textContent = label;
+      button.title = I18n.t(title);
+      return button;
+    };
+    const edit = action("edit", "✎", "Edit this element");
+    edit.addEventListener("click", () => this.onEdit_(entry));
+    const duplicate = action("duplicate", "⧉", "Duplicate and edit the copy");
+    duplicate.addEventListener("click", () => this.onDuplicate_(entry));
+
+    const status = document.createElement("span");
+    status.className = "character-library-panel-status " + entry.status;
+    cell.append(item, edit, duplicate, status);
+    return cell;
+  }
+
+  service_(): CharacterLibraryService {
+    return assertInitialized(
+      app.characterLibraryService,
+      "characterLibraryService"
+    );
+  }
+
+  /** The layer of the element opened in the editor, if it is still there. */
+  openedLayer_(): Layer | null {
+    const opened = this.service_().opened;
+    if (!opened) {
+      return null;
+    }
+    const controller = this.piskelController.getWrappedPiskelController();
+    return (
+      controller.getLayers().find((layer) => layer.getName() === opened.name) ??
+      null
+    );
+  }
+
+  updateSaveButton_(): void {
+    if (!this.container) {
+      return;
+    }
+    const button = this.el_(
+      ".character-library-panel-save"
+    ) as HTMLButtonElement;
+    button.disabled = !this.openedLayer_();
+  }
+
+  onEdit_(entry: LibraryEntry): void {
+    openElementInEditor(
+      this.piskelController,
+      this.service_(),
+      entry,
+      this.entries
+    );
+  }
+
+  async onDuplicate_(entry: LibraryEntry): Promise<void> {
+    const copy = await this.service_().duplicate(entry.id);
+    await this.refresh_();
+    openElementInEditor(
+      this.piskelController,
+      this.service_(),
+      copy,
+      this.entries
+    );
+  }
+
+  /** Save the layer of the element being edited back to the library. */
+  async onSave_(): Promise<void> {
+    const service = this.service_();
+    const opened = service.opened;
+    const layer = this.openedLayer_();
+    if (!opened || !layer) {
+      return;
+    }
+    const pixels = CharacterLibrary.fromFrames(layer.getFrames());
+    if (!pixels) {
+      notify(
+        I18n.t("Too many colors: an element has at most") +
+          " " +
+          LIBRARY_MAX_COLORS +
+          "."
+      );
+      return;
+    }
+    if (CharacterLibrary.isEmpty(pixels)) {
+      notify(I18n.t("The layer is empty."));
+      return;
+    }
+    const id = CharacterLibrary.elementId(opened.category, opened.name);
+    const existing = await service.get(id);
+    const element: LibraryElement = {
+      id,
+      category: opened.category,
+      name: opened.name,
+      ...pixels
+    };
+    if (existing?.anchors) {
+      element.anchors = existing.anchors;
+    }
+    if (existing?.anchor) {
+      element.anchor = existing.anchor;
+    }
+    await service.save(element);
+    notify(
+      I18n.t("Saved to the library: ") + opened.category + " – " + opened.name
+    );
+  }
+
+  async onExport_(): Promise<void> {
+    const data = await this.service_().exportLibrary();
+    FileUtils.downloadAsFile(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      LIBRARY_FILE_NAME
+    );
   }
 
   /** Add the element as a new layer above the current one, and select it. */

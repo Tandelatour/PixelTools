@@ -68,6 +68,13 @@ one file. A character editor can later build characters from it.
   the head or hips of a body already added (layer named after a body).
   Every frame shows its first image, unless the sprite has as many frames
   as the element. Undo removes the layer.
+- `character-library.panel-duplicate` Each thumbnail has an edit button (✎),
+  which opens the element like the library window, and a duplicate button
+  (⧉), which saves a copy named "<name> copie" as a new element and opens it.
+- `character-library.panel-save` While an opened element's layer is in the
+  sprite, the panel's save button (💾) saves it back to the library, keeping
+  its category, name and anchors. The export button downloads the whole
+  library like "Export library".
 
 ## UI and shortcuts
 

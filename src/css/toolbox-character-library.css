@@ -30,9 +30,84 @@
 }
 
 .character-library-panel-category {
-  width: 100%;
+  width: 64%;
   margin: 0;
   padding: 0 5px;
+  float: left;
+}
+
+.character-library-panel-save,
+.character-library-panel-export {
+  width: 18%;
+  height: 24px;
+  margin: 0;
+  float: left;
+  padding: 0;
+}
+
+.character-library-panel-help {
+  margin: 0;
+  padding: 3px 6px 0;
+  font-size: 10px;
+  color: #8a90a6;
+}
+
+.character-library-panel-cell {
+  position: relative;
+}
+
+.character-library-panel-cell.opened .character-library-panel-item {
+  border-color: var(--highlight-color, #a78bfa);
+}
+
+.character-library-panel-action {
+  position: absolute;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  font-size: 10px;
+  line-height: 15px;
+  color: white;
+  background: rgba(18, 20, 26, 0.85);
+  cursor: pointer;
+  display: none;
+}
+
+.character-library-panel-cell:hover .character-library-panel-action {
+  display: block;
+}
+
+.character-library-panel-action:hover {
+  background: var(--highlight-color, #a78bfa);
+}
+
+.character-library-panel-action[data-action="edit"] {
+  left: 0;
+}
+
+.character-library-panel-action[data-action="duplicate"] {
+  right: 0;
+}
+
+.character-library-panel-status {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.character-library-panel-status.modified {
+  background: #f59e0b;
+}
+
+.character-library-panel-status.new {
+  background: #34d399;
 }
 
 .character-library-panel-items {

@@ -119,4 +119,14 @@ describe("Character library service", () => {
     );
     expect(database.store.size).toBe(0);
   });
+
+  it("duplicates an element as a new one", async () => {
+    const copy = await service.duplicate("cheveux/courts");
+    expect(copy.name).toBe("Courts copie");
+    expect(copy.id).toBe("cheveux/courts-copie");
+    expect((await service.get(copy.id))?.status).toBe("new");
+    expect((await service.get("cheveux/courts"))?.status).toBe("original");
+    const second = await service.duplicate("cheveux/courts");
+    expect(second.name).toBe("Courts copie 2");
+  });
 });

@@ -53,6 +53,45 @@ export const renderThumbnail = function (
 };
 
 /**
+ * Open an element in the editor, after confirmation: a faded, locked
+ * reference of the rest of a character (in the user's version of
+ * `entries`), and the element's own layer above it. Returns false when the
+ * user cancels.
+ */
+export const openElementInEditor = function (
+  piskelController: PublicPiskelController,
+  service: CharacterLibraryService,
+  entry: LibraryElement,
+  entries: LibraryElement[]
+): boolean {
+  if (
+    !window.confirm(
+      I18n.t(
+        "This will replace your current animation, are you sure you want to continue?"
+      )
+    )
+  ) {
+    return false;
+  }
+  const references = REFERENCE_PARTS.map(
+    (id) =>
+      entries.find((el) => el.id === id) ??
+      getDefaultElements().find((el) => el.id === id)
+  ).filter((el): el is LibraryElement => Boolean(el));
+  piskelController.setPiskel(createElementPiskel(entry, references));
+  // The element's layer, above the reference.
+  piskelController.setCurrentLayerIndex(1);
+  service.opened = { category: entry.category, name: entry.name };
+  $.publish(Events.CHARACTER_LIBRARY_CHANGED);
+  const human = SpritePresets.get("human");
+  if (human) {
+    SpritePresets.applyGrid(human);
+  }
+  selectPalette(CHARACTER_ROLES_PALETTE_ID);
+  return true;
+};
+
+/**
  * The character library window: browse the elements, open one in the
  * editor, delete or reset it, export and import the whole library.
  */
@@ -184,41 +223,18 @@ export class CharacterLibraryController extends AbstractDialogController {
       : I18n.t("Pick an element");
   }
 
-  /** The default character shown under the element, in the user's version. */
-  references_(): LibraryElement[] {
-    return REFERENCE_PARTS.map(
-      (id) =>
-        this.entries.find((entry) => entry.id === id) ??
-        getDefaultElements().find((el) => el.id === id)
-    ).filter((el): el is LibraryElement => Boolean(el));
-  }
-
   onOpen_(): void {
-    const entry = this.selected;
-    if (!entry) {
-      return;
-    }
     if (
-      !window.confirm(
-        I18n.t(
-          "This will replace your current animation, are you sure you want to continue?"
-        )
+      this.selected &&
+      openElementInEditor(
+        this.piskelController,
+        this.service,
+        this.selected,
+        this.entries
       )
     ) {
-      return;
+      this.closeDialog();
     }
-    this.piskelController.setPiskel(
-      createElementPiskel(entry, this.references_())
-    );
-    // The element's layer, above the reference.
-    this.piskelController.setCurrentLayerIndex(1);
-    this.service.opened = { category: entry.category, name: entry.name };
-    const human = SpritePresets.get("human");
-    if (human) {
-      SpritePresets.applyGrid(human);
-    }
-    selectPalette(CHARACTER_ROLES_PALETTE_ID);
-    this.closeDialog();
   }
 
   async onRemove_(): Promise<void> {
