@@ -1,10 +1,12 @@
 import { Events } from "@/Events";
-import { app } from "@/app";
 import { SpritePresets, SPRITE_PRESETS } from "@/model/piskel/SpritePresets";
 import type { SavedStatusService } from "@/service/SavedStatusService";
+import { selectPalette } from "@/service/palette/selectPalette";
 import { I18n } from "@/i18n/I18n";
-import { UserSettings } from "@/utils/UserSettings";
 import type { PublicPiskelController } from "./piskel/PublicPiskelController";
+
+/** Value of the "New…" menu option that opens the character library. */
+const CHARACTER_LIBRARY_OPTION = "__character-library";
 
 /**
  * When embedded in piskelapp.com, the page adds a header containing the name of the currently edited sprite
@@ -64,10 +66,19 @@ export class HeaderController {
       menu.appendChild(option);
     });
 
+    const libraryOption = document.createElement("option");
+    libraryOption.value = CHARACTER_LIBRARY_OPTION;
+    libraryOption.textContent = I18n.t("Character library…");
+    menu.appendChild(libraryOption);
+
     menu.addEventListener("change", () => {
       const presetId = menu.value;
       // Go back to "New…" so the same preset can be picked again.
       menu.value = "";
+      if (presetId === CHARACTER_LIBRARY_OPTION) {
+        $.publish(Events.DIALOG_SHOW, { dialogId: "character-library" });
+        return;
+      }
       this.createFromPreset_(presetId);
     });
   }
@@ -88,12 +99,7 @@ export class HeaderController {
     this.piskelController.setPiskel(SpritePresets.createPiskel(preset));
     SpritePresets.applyGrid(preset);
     if (preset.palette) {
-      UserSettings.set(UserSettings.SELECTED_PALETTE, preset.palette);
-      const palette = app.paletteService?.getPaletteById(preset.palette);
-      const firstColor = palette?.getColors()[0];
-      if (firstColor) {
-        $.publish(Events.SELECT_PRIMARY_COLOR, [firstColor]);
-      }
+      selectPalette(preset.palette);
     }
   }
 

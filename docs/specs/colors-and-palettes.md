@@ -45,7 +45,8 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
   colors of the first version of the game palette in 16 ramps of four, from
   dark to light.
 - `colors-and-palettes.built-in` The dropdown lists the built-in palettes
-  first, in this order: CosyRPG V2, CosyRPG, Current colors, Personnage 2D.
+  first, in this order: CosyRPG V2, CosyRPG, Current colors, Personnage 2D,
+  Character – roles (see [character-library.md](character-library.md)).
   Saved palettes follow.
 - `colors-and-palettes.current-colors` **Current colors** is a built-in,
   always-present palette listing the colors used in the sprite, updated as

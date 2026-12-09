@@ -287,7 +287,47 @@ const french: Record<string, string> = {
   "Resume your last drawing?": "Reprendre votre dernier dessin ?",
   Resume: "Reprendre",
   "Not now": "Plus tard",
-  "GIF ready: tap to share": "GIF prêt : touchez pour partager"
+  "GIF ready: tap to share": "GIF prêt : touchez pour partager",
+  "Character library…": "Bibliothèque de personnage…",
+  "Character library": "Bibliothèque de personnage",
+  "Export library": "Exporter la bibliothèque",
+  "Import library": "Importer une bibliothèque",
+  "Pick an element": "Choisissez un élément",
+  Open: "Ouvrir",
+  "Reset to original": "Remettre l’original",
+  original: "original",
+  modified: "modifié",
+  "new": "nouveau",
+  "The character library could not be opened.":
+    "La bibliothèque de personnage n’a pas pu être ouverte.",
+  "Bring this element back to the original? Your changes will be lost.":
+    "Remettre l’élément d’origine ? Vos retouches seront perdues.",
+  "Delete this element from the library?":
+    "Supprimer cet élément de la bibliothèque ?",
+  "Elements imported: ": "Éléments importés : ",
+  "This file is not a character library.":
+    "Ce fichier n’est pas une bibliothèque de personnage.",
+  "Add to the library": "Ajouter à la bibliothèque",
+  "Add to the character library": "Ajouter à la bibliothèque de personnage",
+  Category: "Catégorie",
+  "New category": "Nouvelle catégorie",
+  "New category…": "Nouvelle catégorie…",
+  "Where the head and the hips sit, compared with the normal body (in pixels, down is positive).":
+    "Position de la tête et des hanches par rapport au corps normal (en pixels, vers le bas = positif).",
+  Head: "Tête",
+  Hips: "Hanches",
+  Add: "Ajouter",
+  "The reference layer cannot be added: select the layer of the element.":
+    "Le calque de référence ne peut pas être ajouté : sélectionnez le calque de l’élément.",
+  "Give a category and a name.": "Indiquez une catégorie et un nom.",
+  "Too many colors: an element has at most":
+    "Trop de couleurs : un élément en a au plus",
+  "The layer is empty.": "Le calque est vide.",
+  "This element already exists. Replace it?":
+    "Cet élément existe déjà. Le remplacer ?",
+  "Added to the library: ": "Ajouté à la bibliothèque : ",
+  "Character – roles": "Personnage – rôles",
+  Reference: "Référence"
 };
 
 function getLocale(): Locale {

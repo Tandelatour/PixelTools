@@ -1,0 +1,39 @@
+<script type="text/template" id="templates/dialogs/character-library-add.html">
+  <div class="dialog-wrapper">
+    <h3 class="dialog-head">
+      <span class="dialog-title">Add to the library</span>
+      <span class="dialog-close">X</span>
+    </h3>
+    <form class="character-library-add" data-test-id="character-library-add">
+      <label class="character-library-field">
+        <span>Category</span>
+        <select class="textfield character-library-category" data-test-id="character-library-category"></select>
+      </label>
+      <label class="character-library-field character-library-new-category-field" style="display:none">
+        <span>New category</span>
+        <input type="text" class="textfield character-library-new-category" data-test-id="character-library-new-category" autocomplete="off"/>
+      </label>
+      <label class="character-library-field">
+        <span>Name</span>
+        <input type="text" class="textfield character-library-name" data-test-id="character-library-name" autocomplete="off"/>
+      </label>
+      <div class="character-library-anchors" style="display:none">
+        <p>Where the head and the hips sit, compared with the normal body (in pixels, down is positive).</p>
+        <label class="character-library-field">
+          <span>Head</span>
+          <input type="number" class="textfield character-library-anchor" data-anchor="head" data-axis="0" value="0" data-test-id="character-library-head-x"/>
+          <input type="number" class="textfield character-library-anchor" data-anchor="head" data-axis="1" value="0" data-test-id="character-library-head-y"/>
+        </label>
+        <label class="character-library-field">
+          <span>Hips</span>
+          <input type="number" class="textfield character-library-anchor" data-anchor="hips" data-axis="0" value="0" data-test-id="character-library-hips-x"/>
+          <input type="number" class="textfield character-library-anchor" data-anchor="hips" data-axis="1" value="0" data-test-id="character-library-hips-y"/>
+        </label>
+      </div>
+      <p class="character-library-add-info" data-test-id="character-library-add-info"></p>
+      <div class="character-library-actions">
+        <button type="submit" class="button button-primary character-library-save" data-test-id="character-library-save">Add</button>
+      </div>
+    </form>
+  </div>
+</script>

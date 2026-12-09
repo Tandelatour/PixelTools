@@ -1,0 +1,21 @@
+<script type="text/template" id="templates/dialogs/character-library.html">
+  <div class="dialog-wrapper">
+    <h3 class="dialog-head">
+      <span class="dialog-title">Character library</span>
+      <span class="dialog-close">X</span>
+    </h3>
+    <div class="character-library" data-test-id="character-library">
+      <div class="character-library-toolbar">
+        <button type="button" class="button button-primary character-library-export" data-test-id="character-library-export">Export library</button>
+        <button type="button" class="button character-library-import" data-test-id="character-library-import">Import library</button>
+        <input type="file" class="character-library-import-input" accept=".json,application/json" style="display:none" data-test-id="character-library-import-input"/>
+      </div>
+      <div class="character-library-list" data-test-id="character-library-list"></div>
+      <div class="character-library-actions">
+        <span class="character-library-selection" data-test-id="character-library-selection">Pick an element</span>
+        <button type="button" class="button character-library-remove" data-test-id="character-library-remove" disabled>Delete</button>
+        <button type="button" class="button button-primary character-library-open" data-test-id="character-library-open" disabled>Open</button>
+      </div>
+    </div>
+  </div>
+</script>

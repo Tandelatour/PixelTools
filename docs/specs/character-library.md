@@ -1,0 +1,63 @@
+# Character library
+
+## Purpose
+
+Keep the pieces characters are made of (bodies, ears, hair, eyes,
+mouths, ...) as a library the user can retouch and grow, then export it in
+one file. A character editor can later build characters from it.
+
+## Behavior
+
+### Browsing
+
+- `character-library.open-dialog` "Character library…" at the end of the
+  "New…" menu opens the library window. It lists the elements by category,
+  each with a thumbnail, its name and its status: original, modified or
+  new.
+- `character-library.defaults` The library comes with the pieces of the
+  CosyRPG character creator, every one on a 32×48 canvas so that it lands
+  in place on the body: 10 bodies (man, woman, short, wide, dwarf,
+  goblin), goblin ears, hair, beards, eyes (with a closed image for the
+  blink), eyebrows, mouths, noses, cheeks, glasses and underwear. They are
+  drawn with the "Character – roles" palette, which the palettes list
+  offers.
+
+### Retouching an element
+
+- `character-library.open-element` Opening an element, after the same
+  confirmation as a new sprite, replaces the sprite with a 32×48 one: a
+  locked, faded "Reference" layer showing a plain character under the
+  element, and a layer named after the element, selected. The sprite has
+  as many frames as the element has images. The character grid and
+  guides are turned on, and the "Character – roles" palette is selected.
+- `character-library.add-layer` The library button of the layers panel
+  opens "Add to the library": a category (or a new one), a name, filled in
+  from the layer, and for a body where its head and hips sit compared with
+  the normal body. Adding saves all the frames of the selected layer. The
+  "Reference" layer, an empty layer, or a layer of more than 12 colors is
+  refused with a message.
+- `character-library.replace` Adding an element under the category and
+  name of an existing one asks for confirmation, then replaces it. A
+  provided element replaced this way is "modified".
+- `character-library.reset` A modified element can be brought back to the
+  original, after confirmation.
+- `character-library.delete` An added element can be deleted, after
+  confirmation. Original elements cannot be deleted.
+- `character-library.kept` Added and retouched elements are kept in the
+  browser between sessions.
+
+### Sharing
+
+- `character-library.export` "Export library" downloads
+  `bibliotheque-personnage.json`, holding every element with its status.
+  Pixels are written as rows of letters with a color legend, so the file
+  stays readable.
+- `character-library.import` "Import library" reads such a file: its
+  modified and new elements replace the ones with the same category and
+  name. A file that is not a library, or holds an invalid element, is
+  refused with a message and changes nothing.
+
+## UI and shortcuts
+
+"New…" menu of the header, last option. Library button (📚) of the layers
+panel. Double-clicking an element opens it.

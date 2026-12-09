@@ -9,6 +9,8 @@ import { Template } from "@/utils/Template";
 import { assertInitialized } from "@/utils/core";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { BrowseLocalController } from "./BrowseLocalController";
+import { CharacterLibraryAddController } from "./CharacterLibraryAddController";
+import { CharacterLibraryController } from "./CharacterLibraryController";
 import { CheatsheetController } from "./CheatsheetController";
 import { CreatePaletteController } from "./CreatePaletteController";
 import { PerformanceInfoController } from "./PerformanceInfoController";
@@ -53,6 +55,14 @@ const dialogs: Record<string, DialogDefinition> = {
   "unsupported-browser": {
     template: "templates/dialogs/unsupported-browser.html",
     controller: UnsupportedBrowserController
+  },
+  "character-library": {
+    template: "templates/dialogs/character-library.html",
+    controller: CharacterLibraryController
+  },
+  "character-library-add": {
+    template: "templates/dialogs/character-library-add.html",
+    controller: CharacterLibraryAddController
   },
   "browse-backups": {
     template: "templates/dialogs/browse-backups.html",

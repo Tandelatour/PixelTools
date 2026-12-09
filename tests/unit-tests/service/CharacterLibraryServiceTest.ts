@@ -1,0 +1,122 @@
+import { LibraryDatabase } from "@/database/LibraryDatabase";
+import type { LibraryElement } from "@/model/library/CharacterLibrary";
+import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
+import { CharacterLibraryService } from "@/service/CharacterLibraryService";
+import { beforeEach, describe, expect, it } from "vitest";
+
+const original = (id: string): LibraryElement => {
+  const element = getDefaultElements().find((el) => el.id === id);
+  if (!element) {
+    throw new Error("missing " + id);
+  }
+  return element;
+};
+
+/** The database, in memory. */
+class MemoryDatabase extends LibraryDatabase {
+  store = new Map<string, LibraryElement>();
+
+  init(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  list(): Promise<LibraryElement[]> {
+    return Promise.resolve([...this.store.values()]);
+  }
+
+  put(el: LibraryElement): Promise<IDBValidKey> {
+    this.store.set(el.id, structuredClone(el));
+    return Promise.resolve(el.id);
+  }
+
+  delete(id: string): Promise<undefined> {
+    this.store.delete(id);
+    return Promise.resolve(undefined);
+  }
+}
+
+const memoryDatabase = (): MemoryDatabase => new MemoryDatabase();
+
+const retouched = (): LibraryElement => {
+  const hair = structuredClone(original("cheveux/courts"));
+  hair.frames[0][0] = "a" + hair.frames[0][0].slice(1);
+  hair.legend.a = "#2E1816";
+  return hair;
+};
+
+const mouth: LibraryElement = {
+  id: "bouches-rigolotes/langue",
+  category: "Bouches rigolotes",
+  name: "Langue",
+  width: 32,
+  height: 48,
+  legend: { b: "#FF0000" },
+  frames: [
+    Array.from({ length: 48 }, (_, y) => (y === 16 ? "b" : ".").padEnd(32, "."))
+  ]
+};
+
+describe("Character library service", () => {
+  let database: MemoryDatabase;
+  let service: CharacterLibraryService;
+
+  beforeEach(() => {
+    database = memoryDatabase();
+    service = new CharacterLibraryService(database);
+  });
+
+  it("lists the provided elements as original", async () => {
+    const entries = await service.list();
+    expect(entries.length).toBe(getDefaultElements().length);
+    expect(entries.every((entry) => entry.status === "original")).toBe(true);
+    expect(entries[0].category).toBe("Corps");
+  });
+
+  it("marks retouched and new elements", async () => {
+    await service.save(retouched());
+    await service.save(mouth);
+    const entries = await service.list();
+    expect(entries.find((e) => e.id === "cheveux/courts")?.status).toBe(
+      "modified"
+    );
+    expect(entries[entries.length - 1]?.id).toBe(mouth.id);
+    expect(entries[entries.length - 1]?.status).toBe("new");
+    expect(await service.categories()).toContain("Bouches rigolotes");
+  });
+
+  it("keeps an untouched element original", async () => {
+    await service.save(structuredClone(original("cheveux/courts")));
+    expect(database.store.size).toBe(0);
+  });
+
+  it("resets a retouched element to the original", async () => {
+    await service.save(retouched());
+    await service.remove("cheveux/courts");
+    expect((await service.get("cheveux/courts"))?.status).toBe("original");
+  });
+
+  it("exports and imports the same library", async () => {
+    await service.save(retouched());
+    await service.save(mouth);
+    const exported = JSON.stringify(await service.exportLibrary());
+
+    const other = new CharacterLibraryService(memoryDatabase());
+    expect(await other.importLibrary(exported)).toBe(2);
+    expect(await other.list()).toEqual(await service.list());
+  });
+
+  it("refuses a file that is not a library", async () => {
+    await expect(service.importLibrary("{}")).rejects.toThrow(
+      "This file is not a character library."
+    );
+    const broken = JSON.stringify({
+      format: "pixeltools-character-library",
+      version: 1,
+      elements: [{ ...mouth, frames: [["b"]] }]
+    });
+    await expect(service.importLibrary(broken)).rejects.toThrow(
+      "Invalid element"
+    );
+    expect(database.store.size).toBe(0);
+  });
+});

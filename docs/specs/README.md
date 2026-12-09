@@ -36,6 +36,7 @@ reviewing a change, or writing a test.
 | [keyboard-shortcuts.md](keyboard-shortcuts.md) | Shortcut list, cheatsheet, remapping |
 | [undo-redo.md](undo-redo.md) | History behavior |
 | [editor.md](editor.md) | Startup and new sprite, dialogs, notifications, progress bar |
+| [character-library.md](character-library.md) | Library of character pieces: browse, retouch, add a layer, reset, delete, export, import |
 
 ## Claim ids
 

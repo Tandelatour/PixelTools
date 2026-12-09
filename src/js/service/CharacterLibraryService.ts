@@ -1,0 +1,146 @@
+import { LibraryDatabase } from "@/database/LibraryDatabase";
+import {
+  CharacterLibrary,
+  LIBRARY_CATEGORIES,
+  LIBRARY_FORMAT,
+  LIBRARY_VERSION,
+  type LibraryElement,
+  type LibraryEntry,
+  type LibraryExport
+} from "@/model/library/CharacterLibrary";
+import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
+
+/**
+ * The character library: the provided elements, covered by the ones the user
+ * added or retouched (stored in the browser).
+ */
+export class CharacterLibraryService {
+  database: LibraryDatabase;
+  ready_: Promise<unknown> | null = null;
+  /** The element last opened in the editor, to fill in the "add" window. */
+  opened: { category: string; name: string } | null = null;
+
+  constructor(database: LibraryDatabase = new LibraryDatabase()) {
+    this.database = database;
+  }
+
+  init(): Promise<unknown> {
+    if (!this.ready_) {
+      this.ready_ = this.database.init();
+    }
+    return this.ready_;
+  }
+
+  /** Every element, the user's version first, in category order. */
+  async list(): Promise<LibraryEntry[]> {
+    await this.init();
+    const stored = await this.database.list();
+    const storedById = new Map(stored.map((el) => [el.id, el]));
+    const defaults = getDefaultElements();
+    const defaultIds = new Set(defaults.map((el) => el.id));
+
+    const entries: LibraryEntry[] = defaults.map((el) => {
+      const own = storedById.get(el.id);
+      return own
+        ? { ...own, status: "modified" }
+        : { ...el, status: "original" };
+    });
+    stored
+      .filter((el) => !defaultIds.has(el.id))
+      .forEach((el) => entries.push({ ...el, status: "new" }));
+
+    const rank = (category: string) => {
+      const index = LIBRARY_CATEGORIES.indexOf(category);
+      return index === -1 ? LIBRARY_CATEGORIES.length : index;
+    };
+    return entries
+      .map((entry, index) => ({ entry, index }))
+      .sort(
+        (a, b) =>
+          rank(a.entry.category) - rank(b.entry.category) ||
+          (rank(a.entry.category) === LIBRARY_CATEGORIES.length
+            ? a.entry.category.localeCompare(b.entry.category)
+            : 0) ||
+          a.index - b.index
+      )
+      .map(({ entry }) => entry);
+  }
+
+  async get(id: string): Promise<LibraryEntry | undefined> {
+    return (await this.list()).find((entry) => entry.id === id);
+  }
+
+  /** Categories in display order: the provided ones, then the user's. */
+  async categories(): Promise<string[]> {
+    const used = (await this.list()).map((entry) => entry.category);
+    return [...new Set([...LIBRARY_CATEGORIES, ...used])];
+  }
+
+  /** Add or replace an element. A provided element becomes "modified". */
+  async save(element: LibraryElement): Promise<void> {
+    await this.init();
+    const original = getDefaultElements().find((el) => el.id === element.id);
+    // Saving an untouched provided element keeps it "original".
+    if (original && CharacterLibrary.isSameDrawing(original, element)) {
+      await this.database.delete(element.id);
+      return;
+    }
+    await this.database.put(stripStatus(element));
+  }
+
+  /** Delete an added element, or bring a retouched one back to the original. */
+  async remove(id: string): Promise<void> {
+    await this.init();
+    await this.database.delete(id);
+  }
+
+  async exportLibrary(): Promise<LibraryExport> {
+    return {
+      format: LIBRARY_FORMAT,
+      version: LIBRARY_VERSION,
+      date: new Date().toISOString(),
+      elements: await this.list()
+    };
+  }
+
+  /**
+   * Read an exported library. Its added and retouched elements replace the
+   * ones with the same id; the original ones are ignored. Returns the number
+   * of elements imported, or throws an Error with a message.
+   */
+  async importLibrary(json: string): Promise<number> {
+    let data: LibraryExport;
+    try {
+      data = JSON.parse(json);
+    } catch {
+      throw new Error("This file is not a character library.");
+    }
+    if (
+      !data ||
+      data.format !== LIBRARY_FORMAT ||
+      !Array.isArray(data.elements)
+    ) {
+      throw new Error("This file is not a character library.");
+    }
+    const elements = data.elements.filter(
+      (el) => el && el.status !== "original"
+    );
+    for (const el of elements) {
+      const error = CharacterLibrary.validate(el);
+      if (error) {
+        throw new Error("Invalid element: " + error);
+      }
+    }
+    for (const el of elements) {
+      await this.save(el);
+    }
+    return elements.length;
+  }
+}
+
+const stripStatus = (
+  element: LibraryElement | LibraryEntry
+): LibraryElement => {
+  const { status: _status, ...rest } = element as LibraryEntry;
+  return rest;
+};

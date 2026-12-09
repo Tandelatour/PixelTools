@@ -392,6 +392,8 @@ export class LayersListController {
       this.mergeDownCurrentLayer_();
     } else if (action == "edit") {
       this.startRenamingCurrentLayer_();
+    } else if (action == "library") {
+      $.publish(Events.DIALOG_SHOW, { dialogId: "character-library-add" });
     } else if (action == "lock") {
       this.piskelController.toggleLayerLockAt(
         this.piskelController.getCurrentLayerIndex()

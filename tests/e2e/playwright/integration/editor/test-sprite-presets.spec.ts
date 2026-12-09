@@ -40,6 +40,7 @@ test.describe('Sprite presets', () => {
       'Human (32×48)',
       'Elf (32×48)',
       'Ogre (64×64)',
+      'Character library…',
     ]);
   });
 

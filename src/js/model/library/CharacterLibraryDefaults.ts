@@ -1,0 +1,662 @@
+import {
+  CharacterLibrary,
+  LIBRARY_HEIGHT,
+  LIBRARY_WIDTH,
+  type LibraryAnchor,
+  type LibraryElement,
+  TRANSPARENT_CHAR
+} from "./CharacterLibrary";
+
+/**
+ * The library provided with PixelTools: the pieces of the CosyRPG character
+ * creator, cut into elements. The body outline was drawn by hand in
+ * PixelTools; the other pieces are drawn here as rows of letters. Only the
+ * left half of symmetric pieces is written, the right half is its mirror.
+ *
+ * Letters, in the "role" colors (see CHARACTER_ROLE_COLORS):
+ * a outline, u j k skin (base, shade, dark), r cheeks, p mouth, w white,
+ * s z cloth (base, shade), H h o hair (base, shade, dark).
+ */
+
+/** Colors the library is drawn with, so a character editor can recolor it. */
+export const CHARACTER_ROLE_COLORS: Record<string, string> = {
+  a: "#2E1816",
+  u: "#F8C098",
+  j: "#DC9E7A",
+  k: "#B27458",
+  r: "#F2987F",
+  p: "#96504A",
+  w: "#FFFAF0",
+  s: "#6E80A0",
+  z: "#505E7C",
+  H: "#6B4636",
+  h: "#4F3226",
+  o: "#2A1912"
+};
+
+type Grid = string[][];
+type Mask = { y: number; r: string[] };
+
+// The body outline drawn in PixelTools, 32×48, "a" is the outline.
+const BASE = [
+  "................................",
+  "................................",
+  "................................",
+  "............aaaaaaaa............",
+  "...........aa......aa...........",
+  "..........aa........aa..........",
+  ".........aa..........aa.........",
+  "........aa............aa........",
+  "........a..............a........",
+  "........a..............a........",
+  "........a..............a........",
+  "........a..............a........",
+  ".......aa..............aa.......",
+  ".......a................a.......",
+  ".......a................a.......",
+  ".......aa..............aa.......",
+  "........aa............aa........",
+  ".........aa..........aa.........",
+  "..........a..........a..........",
+  "..........aa........aa..........",
+  "...........aaa....aaa...........",
+  ".........aaa.aaaaaa.aaa.........",
+  "........aa............aa........",
+  ".......aa..............aa.......",
+  "......aa................aa......",
+  "......a...a..........a...a......",
+  "......a...a..........a...a......",
+  "......a..aa..........aa..a......",
+  "......a..aa..........aa..a......",
+  "......a..aa..........aa..a......",
+  "......a..aa..........aa..a......",
+  "......a..aa..........aa..a......",
+  "......aaaaa..........aaaaa......",
+  ".....a...aa..........aa...a.....",
+  ".....a...aa..........aa...a.....",
+  "......aaaaa....aa....aaaaa......",
+  "..........a....aa....a..........",
+  "..........a....aa....a..........",
+  "..........aaaaaaaaaaaa..........",
+  "..........a....aa....a..........",
+  "..........a....aa....a..........",
+  "..........a....aa....a..........",
+  "..........a....aa....a..........",
+  "..........a....aa....a..........",
+  "........aa.....aa.....aa........",
+  "........a......aa......a........",
+  "........aaaaaaaaaaaaaaaa........",
+  "................................"
+];
+// Narrower shoulders of the female body, rows 21 to 24.
+const FEMALE_SHOULDERS = [
+  "..........aa.aaaaaa.aa..........",
+  ".........a............a.........",
+  "........a..............a........",
+  ".......aa..............aa......."
+];
+// Row 21 of a widened body, which closes the shoulders around the neck.
+const WIDE_ROW_21 = {
+  male: ".......aaaaa.aaaaaa.aaaaa.......",
+  female: "........aaaa.aaaaaa.aaaa........"
+};
+// Rows removed to make a short body: two belly rows, two leg rows. The head
+// and chest then sit 4 rows lower, the hips 2 rows lower.
+const SHORT_REMOVED_ROWS = [42, 41, 31, 30];
+const SHORT_ANCHORS: Record<LibraryAnchor, [number, number]> = {
+  head: [0, 4],
+  hips: [0, 2]
+};
+
+const HAIR: Record<string, Mask> = {
+  Rasés: {
+    y: 3,
+    r: [
+      "............oooo",
+      "...........oHHHH",
+      "..........oHHHHH",
+      ".........oHHHHHH",
+      "........oHHHHHHH"
+    ]
+  },
+  Courts: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      ".......oHHHHHHHH",
+      ".......oHHhHHHhH",
+      ".......oHhoooooo",
+      ".......oHo......",
+      ".......oho......"
+    ]
+  },
+  Longs: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHhoooo",
+      "......oHHHo.....",
+      ".....oHHHo......",
+      ".....oHHo.......",
+      "....oHHHo.......",
+      "....oHHo........",
+      "....oHHo........",
+      "....oHHo........",
+      "....ohHo........",
+      ".....oho........",
+      "......o........."
+    ]
+  },
+  Bouclés: {
+    y: 0,
+    r: [
+      "..........oooooo",
+      "........ooHHHHHH",
+      "......ooHHHHHHHH",
+      ".....oHHHHHHHHHH",
+      "....oHHHHHHHHHHH",
+      "....oHHHHHHHHHHH",
+      "...oHHHhHHHHHhHH",
+      "...oHHHHHHHHHHHH",
+      "...oHHHHhooooooo",
+      "...oHHHHo.......",
+      "....oHHHo.......",
+      "....ohHo........",
+      ".....oo........."
+    ]
+  }
+};
+
+const BEARD: Record<string, Mask> = {
+  Moustache: { y: 15, r: [".............HHH"] },
+  Bouc: {
+    y: 17,
+    r: ["..............HH", "..............HH", "..............oo"]
+  },
+  Courte: {
+    y: 14,
+    r: [
+      "........H.......",
+      "........HH...HHH",
+      "........HHH.....",
+      ".........oHHHHHH",
+      "..........oHHHHH",
+      "..........ooHHHH",
+      "...........ooooo"
+    ]
+  },
+  Longue: {
+    y: 14,
+    r: [
+      "........H.......",
+      "........HH...HHH",
+      "........HHH.....",
+      ".........oHHHHHH",
+      "..........oHHHHH",
+      "..........ooHHHH",
+      "...........oHHHH",
+      "............oHHH",
+      "............oHHH",
+      ".............oHH",
+      "..............oo"
+    ]
+  }
+};
+
+const GLASSES: Record<string, Mask> = {
+  Rondes: {
+    y: 11,
+    r: [
+      "...........aa...",
+      "........aaa..aaa",
+      "..........a..a..",
+      "...........aa..."
+    ]
+  },
+  Carrées: {
+    y: 11,
+    r: [
+      "..........aaaa..",
+      "........aaa..aaa",
+      "..........a..a..",
+      "..........aaaa.."
+    ]
+  }
+};
+
+const GOBLIN_EARS: Mask = {
+  y: 9,
+  r: [
+    ".aa.............",
+    ".ajaa...........",
+    "..ajuaaa........",
+    "..akjuua........",
+    "...akjua........",
+    "....aaaa........"
+  ]
+};
+
+// Face pieces: [row, column] on the left half, mirrored to the right.
+const BROWS: Record<string, [number, number][]> = {
+  Normaux: [
+    [10, 10],
+    [10, 11],
+    [10, 12]
+  ],
+  Fins: [
+    [10, 11],
+    [10, 12]
+  ],
+  Épais: [
+    [9, 10],
+    [9, 11],
+    [9, 12],
+    [10, 10],
+    [10, 11],
+    [10, 12]
+  ],
+  Froncés: [
+    [10, 10],
+    [10, 11],
+    [11, 12]
+  ],
+  Tristes: [
+    [9, 12],
+    [10, 10],
+    [10, 11]
+  ]
+};
+const MOUTHS: Record<string, [number, number][]> = {
+  Petite: [[16, 15]],
+  Sourire: [
+    [16, 14],
+    [17, 15]
+  ],
+  "Grand sourire": [
+    [16, 14],
+    [16, 15],
+    [17, 15]
+  ],
+  Neutre: [
+    [16, 14],
+    [16, 15]
+  ],
+  Surprise: [
+    [16, 15],
+    [17, 15]
+  ],
+  Triste: [
+    [16, 15],
+    [17, 14]
+  ]
+};
+const EYES = ["Ronds", "Grands", "Points", "Avec cils", "Joyeux", "Fatigués"];
+
+const mirror = (half: string): string => half + [...half].reverse().join("");
+
+// Copy column 12 and 19 twice: the body gets 2 pixels wider on each side.
+const widen = (r: string): string =>
+  r.slice(2, 13) +
+  r[12] +
+  r[12] +
+  r.slice(13, 19) +
+  r[19] +
+  r[19] +
+  r.slice(19, 30);
+
+const emptyGrid = (): Grid =>
+  Array.from({ length: LIBRARY_HEIGHT }, () =>
+    Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR)
+  );
+
+const paint = (g: Grid, mask: Mask): Grid => {
+  mask.r.forEach((half, i) => {
+    const row = mirror(half);
+    for (let x = 0; x < LIBRARY_WIDTH; x++) {
+      if (row[x] !== TRANSPARENT_CHAR) {
+        g[mask.y + i][x] = row[x];
+      }
+    }
+  });
+  return g;
+};
+
+const both = (g: Grid, y: number, x: number, c: string): void => {
+  g[y][x] = c;
+  g[y][LIBRARY_WIDTH - 1 - x] = c;
+};
+
+/** Torso columns between the arms: wider on a wide body. */
+const torso = (wide: boolean): [number, number] => (wide ? [9, 22] : [11, 20]);
+
+/** The outline filled with skin, shaded along its edges. */
+const bodyGrid = function (female: boolean, wide: boolean): Grid {
+  const rows = BASE.slice();
+  if (female) {
+    rows.splice(21, 4, ...FEMALE_SHOULDERS);
+  }
+  if (wide) {
+    for (let y = 21; y <= 46; y++) {
+      rows[y] = widen(rows[y]);
+    }
+    rows[21] = female ? WIDE_ROW_21.female : WIDE_ROW_21.male;
+  }
+  const g = rows.map((r) => [...r]);
+
+  // Outside = flood fill from the edges; inside becomes skin.
+  const outside = g.map((r) => r.map(() => false));
+  const stack: [number, number][] = [];
+  for (let x = 0; x < LIBRARY_WIDTH; x++) {
+    stack.push([0, x], [LIBRARY_HEIGHT - 1, x]);
+  }
+  for (let y = 0; y < LIBRARY_HEIGHT; y++) {
+    stack.push([y, 0], [y, LIBRARY_WIDTH - 1]);
+  }
+  while (stack.length) {
+    const [y, x] = stack.pop() as [number, number];
+    if (
+      y < 0 ||
+      y >= LIBRARY_HEIGHT ||
+      x < 0 ||
+      x >= LIBRARY_WIDTH ||
+      outside[y][x] ||
+      g[y][x] !== TRANSPARENT_CHAR
+    ) {
+      continue;
+    }
+    outside[y][x] = true;
+    stack.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+  }
+  for (let y = 0; y < LIBRARY_HEIGHT; y++) {
+    for (let x = 0; x < LIBRARY_WIDTH; x++) {
+      if (g[y][x] === TRANSPARENT_CHAR && !outside[y][x]) {
+        g[y][x] = "u";
+      }
+    }
+  }
+
+  // Skin touching the outline on the left, the right or below is shaded.
+  const shaded: [number, number][] = [];
+  for (let y = 0; y < LIBRARY_HEIGHT - 1; y++) {
+    for (let x = 1; x < LIBRARY_WIDTH - 1; x++) {
+      if (
+        g[y][x] === "u" &&
+        (g[y + 1][x] === "a" || g[y][x - 1] === "a" || g[y][x + 1] === "a")
+      ) {
+        shaded.push([y, x]);
+      }
+    }
+  }
+  shaded.forEach(([y, x]) => {
+    g[y][x] = "j";
+  });
+  // Shadow under the chin.
+  for (let x = 12; x <= 19; x++) {
+    if (g[20][x] !== "a") {
+      g[20][x] = "k";
+    }
+  }
+  if (!female) {
+    const [x0, x1] = torso(wide);
+    g[26][x0 + 1] = "k";
+    g[26][x1 - 1] = "k";
+  }
+  return g;
+};
+
+const shorten = (g: Grid): Grid => {
+  const out = g.map((r) => r.slice());
+  SHORT_REMOVED_ROWS.forEach((y) => out.splice(y, 1));
+  for (let i = 0; i < SHORT_REMOVED_ROWS.length; i++) {
+    out.unshift(Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR));
+  }
+  return out;
+};
+
+/** Briefs on the skin of the body, rows 32 to 37, waistband on row 32. */
+const briefsGrid = (wide: boolean): Grid => {
+  const body = bodyGrid(false, wide);
+  const [x0, x1] = torso(wide);
+  const g = emptyGrid();
+  for (let y = 32; y <= 37; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const c = body[y][x];
+      if (c === "u" || c === "j" || c === "k") {
+        g[y][x] = y === 32 || c !== "u" ? "z" : "s";
+      }
+    }
+  }
+  return g;
+};
+
+/** 1 = flat band, 2 = medium, 3 = large: two cups split in the middle. */
+const braGrid = (size: number, wide: boolean): Grid => {
+  const [x0, x1] = torso(wide);
+  const g = emptyGrid();
+  const cups = (y: number, c: string) => {
+    for (let x = x0 + 1; x <= 14; x++) {
+      g[y][x] = c;
+    }
+    for (let x = 17; x <= x1 - 1; x++) {
+      g[y][x] = c;
+    }
+  };
+  const band = (y: number, middle: boolean) => {
+    for (let x = x0; x <= x1; x++) {
+      g[y][x] = x === x0 || x === x1 ? "z" : "s";
+    }
+    if (middle) {
+      g[y][15] = "z";
+      g[y][16] = "z";
+    }
+  };
+  if (size === 1) {
+    band(25, false);
+    band(26, false);
+    for (let x = x0; x <= x1; x++) {
+      g[27][x] = "z";
+    }
+  } else if (size === 2) {
+    cups(24, "s");
+    for (let y = 25; y <= 27; y++) {
+      band(y, true);
+    }
+    cups(28, "z");
+  } else {
+    cups(23, "s");
+    for (let y = 24; y <= 28; y++) {
+      band(y, true);
+    }
+    cups(29, "z");
+  }
+  return g;
+};
+
+/** Open eyes, or closed for the blink. */
+const eyesGrid = (style: string, closed: boolean): Grid => {
+  const g = emptyGrid();
+  const L = 11;
+  if (closed && style !== "Joyeux") {
+    both(g, 13, L, "a");
+    both(g, 13, L + 1, "a");
+    return g;
+  }
+  switch (style) {
+    case "Grands":
+      for (let y = 11; y <= 13; y++) {
+        both(g, y, L, "a");
+        both(g, y, L + 1, "a");
+      }
+      g[11][L] = "w";
+      g[11][19] = "w";
+      break;
+    case "Points":
+      both(g, 12, L + 1, "a");
+      both(g, 13, L + 1, "a");
+      break;
+    case "Joyeux":
+      both(g, 12, L, "a");
+      both(g, 12, L + 1, "a");
+      both(g, 13, L - 1, "a");
+      both(g, 13, L + 2, "a");
+      break;
+    case "Fatigués":
+      [L - 1, L, L + 1].forEach((x) => both(g, 12, x, "a"));
+      both(g, 13, L, "a");
+      both(g, 13, L + 1, "a");
+      break;
+    default:
+      [12, 13].forEach((y) => {
+        both(g, y, L, "a");
+        both(g, y, L + 1, "a");
+      });
+      // Highlight on the same side for both eyes.
+      g[12][L] = "w";
+      g[12][19] = "w";
+      if (style === "Avec cils") {
+        both(g, 11, L - 1, "a");
+      }
+  }
+  return g;
+};
+
+const dotsGrid = (dots: [number, number][], c: string): Grid => {
+  const g = emptyGrid();
+  dots.forEach(([y, x]) => both(g, y, x, c));
+  return g;
+};
+
+/** Rows of letters, with a legend holding only the letters used. */
+const element = function (
+  category: string,
+  name: string,
+  grids: Grid[],
+  extra: Partial<LibraryElement> = {}
+): LibraryElement {
+  const frames = grids.map((g) => g.map((r) => r.join("")));
+  const legend: Record<string, string> = {};
+  frames.forEach((rows) =>
+    rows.forEach((line) => {
+      for (const c of line) {
+        if (c !== TRANSPARENT_CHAR) {
+          legend[c] = CHARACTER_ROLE_COLORS[c];
+        }
+      }
+    })
+  );
+  return {
+    id: CharacterLibrary.elementId(category, name),
+    category,
+    name,
+    width: LIBRARY_WIDTH,
+    height: LIBRARY_HEIGHT,
+    legend,
+    frames,
+    ...extra
+  };
+};
+
+const NORMAL_ANCHORS: Record<LibraryAnchor, [number, number]> = {
+  head: [0, 0],
+  hips: [0, 0]
+};
+
+const body = (name: string, female: boolean, wide: boolean, short: boolean) => {
+  const g = bodyGrid(female, wide);
+  return element("Corps", name, [short ? shorten(g) : g], {
+    anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
+  });
+};
+
+const buildDefaults = (): LibraryElement[] => [
+  body("Homme normal", false, false, false),
+  body("Homme petit", false, false, true),
+  body("Homme gros", false, true, false),
+  body("Femme normale", true, false, false),
+  body("Femme petite", true, false, true),
+  body("Femme grosse", true, true, false),
+  body("Nain", false, true, true),
+  body("Naine", true, true, true),
+  body("Gobelin", false, false, true),
+  body("Gobeline", true, false, true),
+  element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
+  ...Object.keys(HAIR).map((name) =>
+    element("Cheveux", name, [paint(emptyGrid(), HAIR[name])])
+  ),
+  ...Object.keys(BEARD).map((name) =>
+    element("Barbe", name, [paint(emptyGrid(), BEARD[name])])
+  ),
+  ...EYES.map((name) =>
+    element("Yeux", name, [eyesGrid(name, false), eyesGrid(name, true)])
+  ),
+  ...Object.keys(BROWS).map((name) =>
+    element("Sourcils", name, [dotsGrid(BROWS[name], "o")])
+  ),
+  ...Object.keys(MOUTHS).map((name) =>
+    element("Bouche", name, [dotsGrid(MOUTHS[name], "p")])
+  ),
+  element("Nez", "Petit", [dotsGrid([[14, 15]], "j")]),
+  element("Nez", "Gobelin", [
+    (() => {
+      const g = dotsGrid(
+        [
+          [13, 15],
+          [14, 15]
+        ],
+        "j"
+      );
+      both(g, 15, 15, "k");
+      return g;
+    })()
+  ]),
+  element("Joues", "Légères", [dotsGrid([[14, 10]], "r")]),
+  element("Joues", "Marquées", [
+    dotsGrid(
+      [
+        [14, 9],
+        [14, 10]
+      ],
+      "r"
+    )
+  ]),
+  ...Object.keys(GLASSES).map((name) =>
+    element("Lunettes", name, [paint(emptyGrid(), GLASSES[name])])
+  ),
+  element("Sous-vêtements", "Caleçon", [briefsGrid(false)], { anchor: "hips" }),
+  element("Sous-vêtements", "Caleçon large", [briefsGrid(true)], {
+    anchor: "hips"
+  }),
+  ...[1, 2, 3].map((n) =>
+    element("Sous-vêtements", "Brassière " + n, [braGrid(n, false)])
+  ),
+  ...[1, 2, 3].map((n) =>
+    element("Sous-vêtements", "Brassière " + n + " large", [braGrid(n, true)])
+  )
+];
+
+let defaults: LibraryElement[] | null = null;
+
+/** The provided elements, built once. */
+export const getDefaultElements = (): LibraryElement[] => {
+  if (!defaults) {
+    defaults = buildDefaults();
+  }
+  return defaults;
+};
+
+/** What a face piece is shown on when opened: a dressed body with a face. */
+export const REFERENCE_PARTS: string[] = [
+  "corps/homme-normal",
+  "sous-vetements/calecon",
+  "yeux/ronds",
+  "sourcils/normaux",
+  "bouche/petite"
+];
