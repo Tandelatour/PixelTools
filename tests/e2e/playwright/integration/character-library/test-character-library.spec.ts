@@ -212,6 +212,6 @@ test.describe('Character library', () => {
     const download = page.waitForEvent('download');
     await testId(page, 'character-library-panel-export').click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe('bibliotheque-personnage.json');
+    expect(file.suggestedFilename()).toBe('bibliotheque-personnage.zip');
   });
 });

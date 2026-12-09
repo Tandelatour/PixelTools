@@ -23,13 +23,19 @@ import {
 } from "@/model/library/ElementPiskel";
 import type { Layer } from "@/model/Layer";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
+import { layoutLibrarySheet } from "@/model/library/LibrarySheet";
 import { HistoryService } from "@/service/HistoryService";
+import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
 import { FileUtils } from "@/utils/FileUtils";
 import { assertInitialized } from "@/utils/core";
 
 const COLLAPSED_KEY = "piskel.characterLibraryPanel.collapsed";
 const CATEGORY_KEY = "piskel.characterLibraryPanel.category";
+
+export const SHEET_IMAGE_NAME = "bibliotheque-personnage-planche.png";
+export const SHEET_INDEX_NAME = "bibliotheque-personnage-planche.json";
+export const EXPORT_ZIP_NAME = "bibliotheque-personnage.zip";
 
 const THUMB_WIDTH = 32;
 const THUMB_HEIGHT = 48;
@@ -347,12 +353,37 @@ export class CharacterLibraryPanelController {
     );
   }
 
+  /**
+   * Export the whole library in a zip: the importable JSON, and a sheet
+   * with every image of every element plus its index.
+   */
   async onExport_(): Promise<void> {
     const data = await this.service_().exportLibrary();
-    FileUtils.downloadAsFile(
-      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-      LIBRARY_FILE_NAME
-    );
+    const sheet = layoutLibrarySheet(data.elements, SHEET_IMAGE_NAME);
+    const canvas = document.createElement("canvas");
+    canvas.width = sheet.width;
+    canvas.height = sheet.height;
+    const context = Dom.getContext2d(canvas);
+    sheet.elements.forEach((placed, index) => {
+      const entry = data.elements[index];
+      placed.frames.forEach((rect, frameIndex) => {
+        entry.frames[frameIndex].forEach((line, y) => {
+          for (let x = 0; x < line.length; x++) {
+            if (line[x] !== TRANSPARENT_CHAR) {
+              context.fillStyle = entry.legend[line[x]];
+              context.fillRect(rect.x + x, rect.y + y, 1, 1);
+            }
+          }
+        });
+      });
+    });
+    const zip = new window.JSZip();
+    zip.file(LIBRARY_FILE_NAME, JSON.stringify(data, null, 2));
+    zip.file(SHEET_IMAGE_NAME, CanvasUtils.getBase64FromCanvas(canvas) + "\n", {
+      base64: true
+    });
+    zip.file(SHEET_INDEX_NAME, JSON.stringify(sheet, null, 2));
+    FileUtils.downloadAsFile(zip.generate({ type: "blob" }), EXPORT_ZIP_NAME);
   }
 
   /** Add the element as a new layer above the current one, and select it. */

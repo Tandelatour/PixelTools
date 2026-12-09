@@ -73,8 +73,12 @@ one file. A character editor can later build characters from it.
   (⧉), which saves a copy named "<name> copie" as a new element and opens it.
 - `character-library.panel-save` While an opened element's layer is in the
   sprite, the panel's save button (💾) saves it back to the library, keeping
-  its category, name and anchors. The export button downloads the whole
-  library like "Export library".
+  its category, name and anchors. The export button downloads
+  `bibliotheque-personnage.zip`: the importable `bibliotheque-personnage.json`,
+  a sheet `bibliotheque-personnage-planche.png` (a row per category, a 32×48
+  cell per image of each element) and its index
+  `bibliotheque-personnage-planche.json` (where each element's images sit,
+  with category, name, status and anchors).
 
 ## UI and shortcuts
 
