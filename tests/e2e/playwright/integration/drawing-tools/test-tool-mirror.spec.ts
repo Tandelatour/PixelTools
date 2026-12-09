@@ -25,7 +25,7 @@ const EMPTY = [
 
 test.describe('Vertical mirror pen tool', () => {
 
-  test('vertical mirror pen: draws symmetrically', { tag: ['@drawing-tools.mirror-pen'] }, async ({ page }) => {
+  test('vertical mirror pen: draws symmetrically', { tag: ['@drawing-tools.mirror-mode'] }, async ({ page }) => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
     await clickTool(page, 'tool-vertical-mirror-pen');
@@ -48,7 +48,7 @@ test.describe('Vertical mirror pen tool', () => {
     ]);
   });
 
-  test('vertical mirror pen + Ctrl: mirrors on horizontal axis', { tag: ['@drawing-tools.mirror-pen'] }, async ({ page }) => {
+  test('vertical mirror pen + Ctrl: mirrors on horizontal axis', { tag: ['@drawing-tools.mirror-mode'] }, async ({ page }) => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
     await clickTool(page, 'tool-vertical-mirror-pen');
@@ -74,7 +74,7 @@ test.describe('Vertical mirror pen tool', () => {
     ]);
   });
 
-  test('vertical mirror pen + Shift: mirrors on both axes (4-way)', { tag: ['@drawing-tools.mirror-pen'] }, async ({ page }) => {
+  test('vertical mirror pen + Shift: mirrors on both axes (4-way)', { tag: ['@drawing-tools.mirror-mode'] }, async ({ page }) => {
     await openEditor(page);
     await setPiskelFromGrid(page, gridFromRows(EMPTY));
     await clickTool(page, 'tool-vertical-mirror-pen');

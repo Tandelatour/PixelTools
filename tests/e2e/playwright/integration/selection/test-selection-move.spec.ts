@@ -127,7 +127,7 @@ test.describe("Moving a selection", () => {
   });
 
   test("should keep moving the content on later drags, without shift", {
-    tag: ["@selection.move-content-continue"]
+    tag: ["@selection.move-content"]
   }, async ({ page }) => {
     await openEditorWithRectangleSelect(page, BLOCK);
     await dragBetweenPixels(page, 0, 0, 1, 1);

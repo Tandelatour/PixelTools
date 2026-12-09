@@ -8,8 +8,10 @@ canvas.touch-loupe
 canvas.touch-pinch
 canvas.touch-tap-undo
 export.gif-tag
+export.png-json
 export.share
 frames.duplicate-duration
+frames.duration
 frames.reorder-touch
 guides.color
 guides.hover
@@ -19,6 +21,8 @@ guides.resize
 guides.touch-grab
 import.open-with
 save-and-storage.resume
+selection.cancel
+selection.resize
 settings.guides
 settings.touch-loupe
 tags.defaults

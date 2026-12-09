@@ -97,7 +97,7 @@ test.describe('Preferences — Misc tab', () => {
     await expect(page.locator('.layer-preview-toggle')).toBeChecked();
   });
 
-  test('layer preview switch should clearly enable and disable its opacity control', { tag: ['@settings.layer-preview-toggle'] }, async ({ page }) => {
+  test('layer preview switch should clearly enable and disable its opacity control', { tag: ['@settings.layer-preview'] }, async ({ page }) => {
     await openEditor(page);
     await openMiscPreferences(page);
 
