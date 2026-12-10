@@ -12,8 +12,6 @@ reviewing a change, or writing a test.
   "fix" either one: if unsure, ask.
 - Every claim has an id, and tests reference the ids they verify (see
   [Claim ids](#claim-ids)).
-- The e2e tests for `<spec>.md` live in
-  `tests/e2e/playwright/integration/<spec>/`.
 
 ## Index
 
