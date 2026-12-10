@@ -2,14 +2,14 @@
 
 /**
  * Sprite generation script: generates sprite sheets + retina + CSS.
+ * Packing is done here with pngjs (spritesmith pulled in the vulnerable `request`).
  *
  * Input: src/img/icons/**\/*.png
  * Output: src/img/icons.png, src/img/icons@2x.png, src/css/icons.css
  */
 
-const Spritesmith = require('spritesmith');
+const { PNG } = require('pngjs');
 const templater = require('spritesheet-templates');
-const glob = require('path');
 const fs = require('fs');
 const path = require('path');
 
@@ -41,13 +41,57 @@ function getSpriteName(filePath) {
   return parsed.name.replace(/@2x$/, '');
 }
 
-function runSpritesmith(files) {
-  return new Promise((resolve, reject) => {
-    Spritesmith.run({ src: files }, (err, result) => {
-      if (err) reject(err);
-      else resolve(result);
-    });
+function readPng(file) {
+  const buffer = fs.readFileSync(file);
+  // Some icons carry trailing bytes after the IEND chunk, which pngjs rejects.
+  const iend = buffer.lastIndexOf('IEND');
+  return PNG.sync.read(iend > 0 ? buffer.subarray(0, iend + 8) : buffer);
+}
+
+/**
+ * Packs images into a sheet with a simple shelf algorithm (tallest first).
+ * Returns { width, height, coordinates: { [file]: { x, y, width, height } } }.
+ */
+function packLayout(files) {
+  const items = files.map(file => {
+    const png = readPng(file);
+    return { file, width: png.width, height: png.height };
   });
+  const totalArea = items.reduce((sum, it) => sum + it.width * it.height, 0);
+  const widest = Math.max(...items.map(it => it.width));
+  const maxWidth = Math.max(widest, Math.ceil(Math.sqrt(totalArea) * 1.2));
+
+  const sorted = [...items].sort((a, b) => b.height - a.height || b.width - a.width || a.file.localeCompare(b.file));
+  const coordinates = {};
+  let x = 0;
+  let y = 0;
+  let shelfHeight = 0;
+  let width = 0;
+  for (const it of sorted) {
+    if (x + it.width > maxWidth) {
+      x = 0;
+      y += shelfHeight;
+      shelfHeight = 0;
+    }
+    coordinates[it.file] = { x, y, width: it.width, height: it.height };
+    x += it.width;
+    shelfHeight = Math.max(shelfHeight, it.height);
+    width = Math.max(width, x);
+  }
+  return { width, height: y + shelfHeight, coordinates };
+}
+
+/** Draws each file at its coordinates (multiplied by scale) and returns a PNG buffer. */
+function renderSheet(layout, filesByKey, scale) {
+  const sheet = new PNG({ width: layout.width * scale, height: layout.height * scale });
+  sheet.data.fill(0);
+  for (const [key, coords] of Object.entries(layout.coordinates)) {
+    const file = filesByKey[key];
+    if (!file) continue;
+    const png = readPng(file);
+    PNG.bitblt(png, sheet, 0, 0, png.width, png.height, coords.x * scale, coords.y * scale);
+  }
+  return PNG.sync.write(sheet);
 }
 
 async function main() {
@@ -64,20 +108,33 @@ async function main() {
   }
 
   // Generate 1x spritesheet
-  const normalResult = await runSpritesmith(normalFiles);
-  fs.writeFileSync(OUTPUT_IMAGE, normalResult.image);
+  const layout = packLayout(normalFiles);
+  const normalByKey = Object.fromEntries(normalFiles.map(f => [f, f]));
+  fs.writeFileSync(OUTPUT_IMAGE, renderSheet(layout, normalByKey, 1));
   console.log(`  Created ${path.relative(ROOT, OUTPUT_IMAGE)} (${normalFiles.length} icons)`);
 
-  // Generate 2x retina spritesheet
-  let retinaResult = null;
-  if (retinaFiles.length > 0) {
-    retinaResult = await runSpritesmith(retinaFiles);
-    fs.writeFileSync(OUTPUT_RETINA, retinaResult.image);
+  // Generate 2x retina spritesheet with the same layout, doubled
+  const hasRetina = retinaFiles.length > 0;
+  if (hasRetina) {
+    const retinaByKey = {};
+    for (const file of retinaFiles) {
+      const normal = file.replace(/@2x\.png$/, '.png');
+      if (!layout.coordinates[normal]) {
+        throw new Error(`Retina icon without 1x version: ${path.relative(ROOT, file)}`);
+      }
+      const png = readPng(file);
+      const c = layout.coordinates[normal];
+      if (png.width !== c.width * 2 || png.height !== c.height * 2) {
+        throw new Error(`Retina icon is not exactly 2x: ${path.relative(ROOT, file)}`);
+      }
+      retinaByKey[normal] = file;
+    }
+    fs.writeFileSync(OUTPUT_RETINA, renderSheet(layout, retinaByKey, 2));
     console.log(`  Created ${path.relative(ROOT, OUTPUT_RETINA)} (${retinaFiles.length} icons)`);
   }
 
   // Generate CSS using spritesheet-templates
-  const sprites = Object.entries(normalResult.coordinates).map(([filePath, coords]) => ({
+  const sprites = Object.entries(layout.coordinates).map(([filePath, coords]) => ({
     name: getSpriteName(filePath),
     x: coords.x,
     y: coords.y,
@@ -88,17 +145,17 @@ async function main() {
   const normalCss = templater({
     sprites: sprites,
     spritesheet: {
-      width: normalResult.properties.width,
-      height: normalResult.properties.height,
+      width: layout.width,
+      height: layout.height,
       image: '../img/icons.png',
     },
   }, { format: 'css' });
 
   // Generate retina CSS media query
   let retinaCss = '';
-  if (retinaResult) {
+  if (hasRetina) {
     const retinaEntries = sprites.map(sprite => {
-      return `  .icon-${sprite.name} {\n    background-image: url(../img/icons@2x.png);\n    background-size: ${normalResult.properties.width}px ${normalResult.properties.height}px;\n  }`;
+      return `  .icon-${sprite.name} {\n    background-image: url(../img/icons@2x.png);\n    background-size: ${layout.width}px ${layout.height}px;\n  }`;
     });
 
     retinaCss = `\n@media (-webkit-min-device-pixel-ratio: 2),\n       (min-resolution: 192dpi) {\n${retinaEntries.join('\n')}\n}`;
