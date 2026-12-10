@@ -1,5 +1,7 @@
 name: E2E Tests
 
+# Runs only when started by hand (Actions tab → E2E Tests → Run workflow):
+# PixelTools is a personal tool and the tests are not needed on every change.
 on:
   workflow_dispatch:
     inputs:
@@ -12,12 +14,6 @@ on:
           - ubuntu-26.04
           - macos-latest
         default: 'all'
-  push:
-    branches:
-      - master
-  pull_request:
-    branches:
-      - master
 
 # A new push cancels the run still going on the previous commit of the same branch.
 concurrency:

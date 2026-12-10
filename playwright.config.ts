@@ -5,7 +5,7 @@ const baseUrl = 'http://localhost:9001';
 export default defineConfig({
   outputDir: 'tests/e2e/playwright/tmp',
   snapshotPathTemplate: '{testDir}/{testFileDir}/snapshots/{arg}{ext}',
-  retries: 3,
+  retries: 1,
   // One worker per CPU on CI: 4 on Ubuntu, 3 on macOS. The default (half the
   // CPUs) gave 1 worker on macOS and doubled the run time. CI memory
   // use is logged by the sampler in ci.yml.
