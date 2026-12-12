@@ -204,6 +204,12 @@ const french: Record<string, string> = {
   "Save as ...": "Enregistrer sous…",
   "Save offline as File": "Enregistrer hors ligne dans un fichier",
   "Save as .piskel": "Enregistrer en .piskel",
+  "Your sprite will be downloaded as a .piskel file.":
+    "Votre sprite sera téléchargé en fichier .piskel.",
+  "Your sprite will be saved as a .piskel file.":
+    "Votre sprite sera enregistré en fichier .piskel.",
+  "Your piskel will be saved locally and will only be accessible from this browser.":
+    "Votre sprite sera enregistré sur cet appareil et ne sera accessible que depuis ce navigateur.",
   "Convert your sprite to an animated GIF.":
     "Convertir votre sprite en GIF animé.",
   "Too many colors: can not preserve original colors or transparency.":

@@ -321,6 +321,13 @@
   z-index: 1040;
 }
 
+/* A drawer is open: the toggle would cover its content. */
+.mobile-layout.mobile-frames-open .language-toggle,
+.mobile-layout.mobile-panels-open .language-toggle,
+.mobile-layout.mobile-settings-open .language-toggle {
+  display: none;
+}
+
 /* Installable app */
 
 .pwa-install-button {
