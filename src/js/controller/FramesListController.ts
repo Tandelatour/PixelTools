@@ -317,7 +317,9 @@ export class FramesListController {
     newFrameButton.setAttribute("data-test-id", "add-frame-button");
     newFrameButton.innerHTML =
       '<div class="add-frame-action-icon icon-frame-plus-white">' +
-      '</div><div class="label">Add new frame</div>';
+      '</div><div class="label">' +
+      I18n.t("Add new frame") +
+      "</div>";
     this.previewList.appendChild(newFrameButton);
     this.addFrameTile = newFrameButton;
 

@@ -1,3 +1,4 @@
+import { I18n } from "@/i18n/I18n";
 import { Events } from "@/Events";
 import { app } from "@/app";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
@@ -209,8 +210,8 @@ export class LayersListController {
         layerindex: index,
         "isselected:current-layer-item": isSelected,
         opacity: layer.getOpacity(),
-        lockicon: layer.isLocked() ? "&#128274;" : "",
-        locktitle: layer.isLocked() ? "Locked layer" : ""
+        lockicon: layer.isLocked() ? "\u{1F512}" : "",
+        locktitle: layer.isLocked() ? I18n.t("Locked layer") : ""
       }
     );
     const layerItem = Template.createFromHTML(layerItemHtml) as HTMLElement;

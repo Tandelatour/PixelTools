@@ -2,7 +2,6 @@
  * Layers container
  */
 .layers-list-container {
-  min-height: 85px;
   display: flex;
   flex-direction: column;
 }
@@ -81,6 +80,8 @@
 .layers-list {
   font-size: 12px;
   overflow: auto;
+  /* About 8 layers, then the list scrolls. */
+  max-height: 200px;
 }
 
 .layer-item {

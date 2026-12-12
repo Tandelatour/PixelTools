@@ -49,6 +49,17 @@
 
   /* Keep in sync with Constants.RIGHT_COLUMN_PADDING_LEFT */
   padding-left: 10px;
+
+  /* The panels keep their size and the column scrolls when it is short,
+     instead of squeezing the layers or the library to one line.
+     Keep the gutter in sync with Constants.RIGHT_COLUMN_SCROLLBAR. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.right-column > * {
+  flex-shrink: 0;
 }
 
 .drawing-canvas-container {

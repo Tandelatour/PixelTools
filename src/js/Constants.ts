@@ -21,6 +21,8 @@ export const Constants = {
   ANIMATED_PREVIEW_WIDTH: 200,
   // Keep in sync with padding-left: 10px in layout.css
   RIGHT_COLUMN_PADDING_LEFT: 10,
+  /** Width of the right column's scrollbar (see reset.css). */
+  RIGHT_COLUMN_SCROLLBAR: 6,
 
   DEFAULT_PEN_COLOR: "#000000",
   TRANSPARENT_COLOR: "rgba(0, 0, 0, 0)",

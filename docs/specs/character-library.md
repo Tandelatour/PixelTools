@@ -61,19 +61,24 @@ one file. A character editor can later build characters from it.
 
 - `character-library.panel` A "Library" panel of the right column shows the
   elements of one category as thumbnails; it can be folded by clicking its
-  title, and remembers the category and whether it is folded.
-- `character-library.panel-add` Clicking a thumbnail adds the element as a
+  title, and remembers the category, whether it is folded and its mode. A
+  "Use / Edit" switch picks what a click on a thumbnail does; a line of help
+  under the category says it.
+- `character-library.panel-add` In "Use" mode, clicking a thumbnail adds the element as a
   new layer, named "Category – Name", above the current layer of the open
   sprite, and selects it. The element is centered on the sprite and follows
   the head or hips of a body already added (layer named after a body).
   Every frame shows its first image, unless the sprite has as many frames
   as the element. Undo removes the layer.
-- `character-library.panel-duplicate` Each thumbnail has an edit button (✎),
-  which opens the element like the library window, and a duplicate button
-  (⧉), which saves a copy named "<name> copie" as a new element and opens it.
+- `character-library.panel-duplicate` In "Edit" mode, clicking a thumbnail
+  selects it and shows its name with two buttons: "Edit", which opens the
+  element like the library window, and "Duplicate", which saves a copy named
+  "<name> copie" as a new element and opens it.
 - `character-library.panel-save` While an opened element's layer is in the
-  sprite, the panel's save button (💾) saves it back to the library, keeping
-  its category, name and anchors. The export button downloads
+  sprite, a banner on top of the panel names it ("Category – Name") with
+  "Save", which saves it back to the library keeping its category, name and
+  anchors, and "Done", which ends the edit and hides the banner. In "Edit"
+  mode, the "Export the library" button downloads
   `bibliotheque-personnage.zip`: the importable `bibliotheque-personnage.json`,
   a sheet `bibliotheque-personnage-planche.png` (a row per category, a 32×48
   cell per image of each element) and its index
@@ -83,4 +88,5 @@ one file. A character editor can later build characters from it.
 ## UI and shortcuts
 
 "New…" menu of the header, last option. Library button (📚) of the layers
-panel. "Library" panel of the right column, under "Transform". Double-clicking an element opens it.
+panel. "Library" panel at the bottom of the right column, under "Palettes"; the
+right column scrolls when the window is too short for all its panels. Double-clicking an element opens it.

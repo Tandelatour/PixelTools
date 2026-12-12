@@ -11,35 +11,94 @@
     <span class="character-library-panel-arrow"></span>
   </h3>
   <div class="character-library-panel-body">
-    <div class="toolbox-buttons">
-      <select
-        class="button character-library-panel-category"
-        data-test-id="character-library-panel-category"
-      ></select>
+    <div
+      class="character-library-panel-editing"
+      data-test-id="character-library-panel-editing"
+    >
+      <div class="character-library-panel-editing-label">Editing</div>
+      <div
+        class="character-library-panel-editing-name"
+        data-test-id="character-library-panel-editing-name"
+      ></div>
+      <div class="character-library-panel-row">
+        <button
+          type="button"
+          class="button button-primary character-library-panel-save"
+          title="Save the element you are editing to the library"
+          data-test-id="character-library-panel-save"
+        >
+          Save
+        </button>
+        <button
+          type="button"
+          class="button character-library-panel-done"
+          title="Stop editing this element"
+          data-test-id="character-library-panel-done"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+    <div class="character-library-panel-modes" role="tablist">
       <button
         type="button"
-        class="button character-library-panel-save"
-        title="Save the element you are editing to the library"
-        data-test-id="character-library-panel-save"
-        disabled
+        class="character-library-panel-mode selected"
+        data-mode="use"
+        data-test-id="character-library-panel-mode-use"
       >
-        &#128190;
+        Use
       </button>
       <button
         type="button"
-        class="button character-library-panel-export"
-        title="Export the whole library"
-        data-test-id="character-library-panel-export"
+        class="character-library-panel-mode"
+        data-mode="edit"
+        data-test-id="character-library-panel-mode-edit"
       >
-        &#8681;
+        Edit
       </button>
     </div>
-    <p class="character-library-panel-help">
-      Click: add as a layer. ✎ edit, ⧉ duplicate.
-    </p>
+    <select
+      class="character-library-panel-category"
+      data-test-id="character-library-panel-category"
+    ></select>
+    <p
+      class="character-library-panel-help"
+      data-test-id="character-library-panel-help"
+    ></p>
     <div
       class="character-library-panel-items"
       data-test-id="character-library-panel-items"
     ></div>
+    <div
+      class="character-library-panel-selection"
+      data-test-id="character-library-panel-selection"
+    >
+      <div class="character-library-panel-selection-name"></div>
+      <div class="character-library-panel-row">
+        <button
+          type="button"
+          class="button button-primary character-library-panel-edit"
+          data-test-id="character-library-panel-edit"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          class="button character-library-panel-duplicate"
+          title="Duplicate and edit the copy"
+          data-test-id="character-library-panel-duplicate"
+        >
+          Duplicate
+        </button>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="button character-library-panel-export"
+      title="Export the whole library"
+      data-test-id="character-library-panel-export"
+    >
+      Export the library
+    </button>
   </div>
 </div>

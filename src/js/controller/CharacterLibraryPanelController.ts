@@ -113,15 +113,25 @@ export const renderCroppedThumbnail = function (
   return canvas;
 };
 
+const MODE_KEY = "piskel.characterLibraryPanel.mode";
+
+type PanelMode = "use" | "edit";
+
 /**
- * The library panel of the right column: thumbnails of the elements of one
- * category. Clicking one adds it as a new layer of the current sprite.
+ * The library panel of the right column, with two modes:
+ * - "use": clicking a thumbnail adds the element as a new layer;
+ * - "edit": clicking a thumbnail selects it, then labelled buttons open it
+ *   in the editor or duplicate it.
+ * While an element is open in the editor, a banner on top saves it back to
+ * the library or ends the edit.
  */
 export class CharacterLibraryPanelController {
   piskelController: PublicPiskelController;
   container: HTMLElement | undefined;
   entries: LibraryEntry[] = [];
   loaded = false;
+  mode: PanelMode = "use";
+  selectedId: string | null = null;
 
   constructor(piskelController: PublicPiskelController) {
     this.piskelController = piskelController;
@@ -131,6 +141,8 @@ export class CharacterLibraryPanelController {
     this.container = Dom.getElement<HTMLElement>(".character-library-panel");
     const collapsed = window.localStorage.getItem(COLLAPSED_KEY) === "true";
     this.container.classList.toggle("collapsed", collapsed);
+    this.mode =
+      window.localStorage.getItem(MODE_KEY) === "edit" ? "edit" : "use";
     this.el_(".character-library-panel-title").addEventListener("click", () =>
       this.toggle_()
     );
@@ -139,21 +151,49 @@ export class CharacterLibraryPanelController {
       (evt) => {
         const category = (evt.target as HTMLSelectElement).value;
         window.localStorage.setItem(CATEGORY_KEY, category);
+        this.selectedId = null;
         this.renderItems_();
       }
     );
+    this.container
+      .querySelectorAll<HTMLElement>(".character-library-panel-mode")
+      .forEach((button) =>
+        button.addEventListener("click", () =>
+          this.setMode_(button.dataset.mode === "edit" ? "edit" : "use")
+        )
+      );
     this.el_(".character-library-panel-save").addEventListener("click", () =>
       this.onSave_()
+    );
+    this.el_(".character-library-panel-done").addEventListener("click", () =>
+      this.onDone_()
+    );
+    this.el_(".character-library-panel-edit").addEventListener("click", () => {
+      const entry = this.selectedEntry_();
+      if (entry) {
+        this.onEdit_(entry);
+      }
+    });
+    this.el_(".character-library-panel-duplicate").addEventListener(
+      "click",
+      () => {
+        const entry = this.selectedEntry_();
+        if (entry) {
+          this.onDuplicate_(entry);
+        }
+      }
     );
     this.el_(".character-library-panel-export").addEventListener("click", () =>
       this.onExport_()
     );
-    $.subscribe(Events.PISKEL_RESET, () => this.updateSaveButton_());
+    $.subscribe(Events.PISKEL_RESET, () => this.updateEditing_());
     $.subscribe(Events.CHARACTER_LIBRARY_CHANGED, () => {
       if (this.loaded) {
         this.refresh_();
       }
     });
+    this.updateMode_();
+    this.updateEditing_();
     // IndexedDB is only opened once the panel is shown.
     if (!collapsed) {
       this.refresh_();
@@ -175,6 +215,35 @@ export class CharacterLibraryPanelController {
     if (!collapsed && !this.loaded) {
       this.refresh_();
     }
+  }
+
+  setMode_(mode: PanelMode): void {
+    this.mode = mode;
+    this.selectedId = null;
+    window.localStorage.setItem(MODE_KEY, mode);
+    this.updateMode_();
+    this.renderItems_();
+  }
+
+  updateMode_(): void {
+    const container = assertInitialized(this.container, "container");
+    container.classList.toggle("edit-mode", this.mode === "edit");
+    container
+      .querySelectorAll<HTMLElement>(".character-library-panel-mode")
+      .forEach((button) => {
+        const selected = button.dataset.mode === this.mode;
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-selected", String(selected));
+      });
+    this.el_(".character-library-panel-help").textContent = I18n.t(
+      this.mode === "edit"
+        ? "Pick the element to edit."
+        : "Click an element to add it as a layer."
+    );
+  }
+
+  selectedEntry_(): LibraryEntry | null {
+    return this.entries.find((entry) => entry.id === this.selectedId) ?? null;
   }
 
   async refresh_(): Promise<void> {
@@ -210,6 +279,9 @@ export class CharacterLibraryPanelController {
   }
 
   renderItems_(): void {
+    if (!this.loaded) {
+      return;
+    }
     const select = this.el_(
       ".character-library-panel-category"
     ) as HTMLSelectElement;
@@ -218,7 +290,8 @@ export class CharacterLibraryPanelController {
     this.entries
       .filter((entry) => entry.category === select.value)
       .forEach((entry) => list.appendChild(this.renderCell_(entry)));
-    this.updateSaveButton_();
+    this.updateSelection_();
+    this.updateEditing_();
   }
 
   renderCell_(entry: LibraryEntry): HTMLElement {
@@ -230,6 +303,7 @@ export class CharacterLibraryPanelController {
       !!opened &&
         CharacterLibrary.elementId(opened.category, opened.name) === entry.id
     );
+    cell.classList.toggle("selected", entry.id === this.selectedId);
 
     const item = document.createElement("button");
     item.type = "button";
@@ -238,27 +312,31 @@ export class CharacterLibraryPanelController {
     item.dataset.id = entry.id;
     item.dataset.testId = "character-library-panel-item";
     item.appendChild(renderCroppedThumbnail(entry));
-    item.addEventListener("click", () => this.addElement(entry));
-
-    const action = (name: string, label: string, title: string) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "character-library-panel-action";
-      button.dataset.action = name;
-      button.dataset.testId = "character-library-panel-" + name;
-      button.textContent = label;
-      button.title = I18n.t(title);
-      return button;
-    };
-    const edit = action("edit", "✎", "Edit this element");
-    edit.addEventListener("click", () => this.onEdit_(entry));
-    const duplicate = action("duplicate", "⧉", "Duplicate and edit the copy");
-    duplicate.addEventListener("click", () => this.onDuplicate_(entry));
+    item.addEventListener("click", () => {
+      if (this.mode === "edit") {
+        this.selectedId = entry.id;
+        this.renderItems_();
+      } else {
+        this.addElement(entry);
+      }
+    });
 
     const status = document.createElement("span");
     status.className = "character-library-panel-status " + entry.status;
-    cell.append(item, edit, duplicate, status);
+    if (entry.status !== "original") {
+      status.title = I18n.t(entry.status);
+    }
+    cell.append(item, status);
     return cell;
+  }
+
+  updateSelection_(): void {
+    const entry = this.mode === "edit" ? this.selectedEntry_() : null;
+    const box = this.el_(".character-library-panel-selection");
+    box.classList.toggle("visible", !!entry);
+    this.el_(".character-library-panel-selection-name").textContent = entry
+      ? entry.name
+      : "";
   }
 
   service_(): CharacterLibraryService {
@@ -281,17 +359,31 @@ export class CharacterLibraryPanelController {
     );
   }
 
-  updateSaveButton_(): void {
+  /** Show the banner of the element being edited, if its layer is there. */
+  updateEditing_(): void {
     if (!this.container) {
       return;
     }
-    const button = this.el_(
-      ".character-library-panel-save"
-    ) as HTMLButtonElement;
-    button.disabled = !this.openedLayer_();
+    const opened = this.openedLayer_() ? this.service_().opened : null;
+    this.el_(".character-library-panel-editing").classList.toggle(
+      "visible",
+      !!opened
+    );
+    this.el_(".character-library-panel-editing-name").textContent = opened
+      ? opened.category + " – " + opened.name
+      : "";
+  }
+
+  /** End the edit: the sprite stays, but is no longer tied to the library. */
+  onDone_(): void {
+    this.service_().opened = null;
+    this.selectedId = null;
+    this.renderItems_();
+    this.updateEditing_();
   }
 
   onEdit_(entry: LibraryEntry): void {
+    this.selectedId = null;
     openElementInEditor(
       this.piskelController,
       this.service_(),
@@ -302,6 +394,7 @@ export class CharacterLibraryPanelController {
 
   async onDuplicate_(entry: LibraryEntry): Promise<void> {
     const copy = await this.service_().duplicate(entry.id);
+    this.selectedId = null;
     await this.refresh_();
     openElementInEditor(
       this.piskelController,

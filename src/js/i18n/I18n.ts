@@ -83,6 +83,8 @@ const french: Record<string, string> = {
   "Secondary - right mouse button": "Couleur secondaire — bouton droit",
   "Swap colors (X)": "Permuter les couleurs (X)",
   Layers: "Calques",
+  Opacity: "Opacité",
+  "Add new frame": "Ajouter une image",
   "Move layer up": "Monter le calque",
   "Move layer down": "Descendre le calque",
   "Edit layer name": "Modifier le nom du calque",
@@ -260,7 +262,7 @@ const french: Record<string, string> = {
   "+ Tag": "+ Tag",
   Tag: "Tag",
   Preview: "Aperçu",
-  "All frames": "Toutes les images",
+  "All frames": "Toutes",
   "New tag on the selected frames (shift+click frames to select several)":
     "Nouveau tag sur les images sélectionnées (Maj+clic pour en sélectionner plusieurs)",
   "Name a range of frames (walk, jump…) to play it alone and export it.":
@@ -293,9 +295,16 @@ const french: Record<string, string> = {
   Library: "Bibliothèque",
   "Show or hide the library": "Afficher ou masquer la bibliothèque",
   "Added as a layer: ": "Ajouté en calque : ",
-  "Click: add as a layer. ✎ edit, ⧉ duplicate.":
-    "Clic : ajouter en calque. ✎ modifier, ⧉ dupliquer.",
-  "Edit this element": "Modifier cet élément",
+  "Click an element to add it as a layer.":
+    "Cliquez un élément pour l'ajouter en calque.",
+  "Pick the element to edit.": "Choisissez l'élément à modifier.",
+  Use: "Utiliser",
+  Edit: "Modifier",
+  Editing: "En cours de modification",
+  Duplicate: "Dupliquer",
+  Done: "Terminer",
+  "Stop editing this element": "Arrêter de modifier cet élément",
+  "Export the library": "Exporter la bibliothèque",
   "Duplicate and edit the copy": "Dupliquer et modifier la copie",
   "Save the element you are editing to the library":
     "Enregistrer dans la bibliothèque l'élément en cours de retouche",

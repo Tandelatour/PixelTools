@@ -17,6 +17,7 @@
 }
 
 .tags-preview-label {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -25,8 +26,8 @@
 }
 
 .tags-preview-select {
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: 110px;
   height: 26px;
   color: white;
   background: #1f2330;

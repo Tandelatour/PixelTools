@@ -51,7 +51,9 @@ export class PreviewController {
 
   init(): void {
     const width =
-      Constants.ANIMATED_PREVIEW_WIDTH + Constants.RIGHT_COLUMN_PADDING_LEFT;
+      Constants.ANIMATED_PREVIEW_WIDTH +
+      Constants.RIGHT_COLUMN_PADDING_LEFT +
+      Constants.RIGHT_COLUMN_SCROLLBAR;
     Dom.getElement<HTMLElement>(".right-column").style.width = width + "px";
 
     $.subscribe(Events.FRAME_SIZE_CHANGED, this.onFrameSizeChange_.bind(this));
