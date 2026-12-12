@@ -1,3 +1,4 @@
+import { Events } from "@/Events";
 import { app } from "@/app";
 import { Dom } from "@/utils/Dom";
 import { assertInitialized } from "@/utils/core";
@@ -12,6 +13,11 @@ const MOBILE_QUERY =
 
 const MOBILE_CLASS = "mobile-layout";
 
+const TOOLS_OPEN_CLASS = "mobile-tools-open";
+
+/** localStorage key set once the touch gestures tip was dismissed. */
+const TIP_SEEN_KEY = "pixeltools.mobileTipSeen";
+
 type Drawer = "frames" | "panels" | "settings";
 
 const DRAWER_CLASSES: Record<Drawer, string> = {
@@ -22,6 +28,7 @@ const DRAWER_CLASSES: Record<Drawer, string> = {
 
 export class MobileLayoutController {
   mediaQuery: MediaQueryList | undefined;
+  colorStrip: HTMLElement | null = null;
 
   /** True when the mobile layout is active. */
   static isActive(): boolean {
@@ -61,6 +68,201 @@ export class MobileLayoutController {
       },
       { passive: false, capture: true }
     );
+
+    this.initToolsToggle_();
+    this.initPenSizeCycle_();
+    this.initColorStrip_();
+    this.initTip_();
+  }
+
+  /** The dotted button at the end of the tools row opens every tool as a grid. */
+  initToolsToggle_(): void {
+    Dom.getElement<HTMLElement>("#mobile-tools-toggle").addEventListener(
+      "click",
+      () => {
+        const open = !document.body.classList.contains(TOOLS_OPEN_CLASS);
+        this.closeDrawers_();
+        document.body.classList.toggle(TOOLS_OPEN_CLASS, open);
+        if (!open) {
+          this.scrollSelectedToolIntoView_();
+        }
+      }
+    );
+    // Picking a tool in the grid closes it.
+    Dom.getElement<HTMLElement>("#tools-container").addEventListener(
+      "click",
+      (evt) => {
+        const tool = (evt.target as HTMLElement).closest(".tool-icon");
+        if (tool && !tool.classList.contains("mirror-mode-toggle")) {
+          this.closeTools_();
+        }
+      }
+    );
+    $.subscribe(Events.TOOL_SELECTED, () => {
+      if (MobileLayoutController.isActive()) {
+        window.setTimeout(() => this.scrollSelectedToolIntoView_(), 0);
+      }
+    });
+  }
+
+  /**
+   * The tools row only shows the current pen size: tapping it moves to the
+   * next one (1, 2, 3, 4, 1…). The open grid shows the four sizes.
+   */
+  initPenSizeCycle_(): void {
+    Dom.getElement<HTMLElement>(".pen-size-container").addEventListener(
+      "click",
+      (evt) => {
+        if (
+          !MobileLayoutController.isActive() ||
+          document.body.classList.contains(TOOLS_OPEN_CLASS)
+        ) {
+          return;
+        }
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        const penSizeService = assertInitialized(
+          app.penSizeService,
+          "penSizeService"
+        );
+        penSizeService.setPenSize((penSizeService.getPenSize() % 4) + 1);
+      },
+      { capture: true }
+    );
+  }
+
+  closeTools_(): void {
+    if (document.body.classList.contains(TOOLS_OPEN_CLASS)) {
+      document.body.classList.remove(TOOLS_OPEN_CLASS);
+      this.scrollSelectedToolIntoView_();
+    }
+  }
+
+  scrollSelectedToolIntoView_(): void {
+    const tool = document.querySelector<HTMLElement>(
+      "#tool-section .tool-icon.selected"
+    );
+    const bar = document.querySelector<HTMLElement>("#tool-section");
+    if (!tool || !bar || !MobileLayoutController.isActive()) {
+      return;
+    }
+    const toolBox = tool.getBoundingClientRect();
+    const barBox = bar.getBoundingClientRect();
+    const visibleRight = barBox.right - 56;
+    if (toolBox.left < barBox.left || toolBox.right > visibleRight) {
+      bar.scrollLeft +=
+        toolBox.left - barBox.left - (visibleRight - barBox.left) / 2;
+    }
+  }
+
+  /**
+   * The palette strip mirrors the swatches of the palette panel, which keeps
+   * them up to date (palette change, ramp size, selected colors).
+   */
+  initColorStrip_(): void {
+    this.colorStrip = Dom.getElement<HTMLElement>("#mobile-color-strip");
+    const source = document.querySelector<HTMLElement>(".palettes-list-colors");
+    if (!source) {
+      return;
+    }
+    let pending = false;
+    const render = () => {
+      if (!pending) {
+        pending = true;
+        window.requestAnimationFrame(() => {
+          pending = false;
+          this.renderColorStrip_(source);
+        });
+      }
+    };
+    new MutationObserver(render).observe(source, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    this.renderColorStrip_(source);
+    this.scrollPrimaryColorIntoView_();
+
+    this.colorStrip.addEventListener("click", (evt) => {
+      const swatch = (evt.target as HTMLElement).closest<HTMLElement>(
+        ".mobile-color"
+      );
+      if (swatch?.dataset.color) {
+        $.publish(Events.SELECT_PRIMARY_COLOR, [swatch.dataset.color]);
+      }
+    });
+  }
+
+  renderColorStrip_(source: HTMLElement): void {
+    const strip = assertInitialized(this.colorStrip, "colorStrip");
+    const ramps = source.querySelectorAll<HTMLElement>(".palettes-list-ramp");
+    if (ramps.length === 0) {
+      strip.innerHTML = '<span class="mobile-color-strip-empty"></span>';
+      (strip.firstChild as HTMLElement).textContent = (
+        source.textContent || ""
+      ).trim();
+      return;
+    }
+    const html: string[] = [];
+    ramps.forEach((ramp) => {
+      html.push('<div class="mobile-color-ramp">');
+      ramp
+        .querySelectorAll<HTMLElement>(".palettes-list-color")
+        .forEach((color) => {
+          const value = color.dataset.color || "";
+          const classes = ["mobile-color"];
+          if (color.classList.contains("palettes-list-primary-color")) {
+            classes.push("primary");
+          } else if (
+            color.classList.contains("palettes-list-secondary-color")
+          ) {
+            classes.push("secondary");
+          }
+          html.push(
+            `<div class="${classes.join(" ")}" data-color="${value}" style="background:${value}"></div>`
+          );
+        });
+      html.push("</div>");
+    });
+    strip.innerHTML = html.join("");
+  }
+
+  scrollPrimaryColorIntoView_(): void {
+    const strip = assertInitialized(this.colorStrip, "colorStrip");
+    const primary = strip.querySelector<HTMLElement>(".mobile-color.primary");
+    if (primary) {
+      strip.scrollLeft = primary.offsetLeft - strip.clientWidth / 2;
+    }
+  }
+
+  /** A one-time tip on the touch gestures, on the first visit on a phone. */
+  initTip_(): void {
+    const tip = Dom.getElement<HTMLElement>("#mobile-tip");
+    let seen = true;
+    try {
+      seen = window.localStorage.getItem(TIP_SEEN_KEY) === "1";
+    } catch (_e) {
+      // No storage: don't show it on every visit.
+    }
+    if (seen || !MobileLayoutController.isTouchDevice()) {
+      return;
+    }
+    tip.hidden = false;
+    const close = () => {
+      tip.hidden = true;
+      try {
+        window.localStorage.setItem(TIP_SEEN_KEY, "1");
+      } catch (_e) {
+        // Ignore.
+      }
+    };
+    tip.querySelector("button")?.addEventListener("click", close);
+    $.subscribe(Events.PISKEL_SAVE_STATE, () => {
+      if (!tip.hidden) {
+        window.setTimeout(close, 4000);
+      }
+    });
   }
 
   applyLayout_(): void {
@@ -68,6 +270,7 @@ export class MobileLayoutController {
     document.body.classList.toggle(MOBILE_CLASS, isMobile);
     if (!isMobile) {
       this.closeDrawers_();
+      document.body.classList.remove(TOOLS_OPEN_CLASS);
     }
   }
 
@@ -96,12 +299,16 @@ export class MobileLayoutController {
   }
 
   isDrawerOpen_(): boolean {
+    if (document.body.classList.contains(TOOLS_OPEN_CLASS)) {
+      return true;
+    }
     return Object.values(DRAWER_CLASSES).some((className) =>
       document.body.classList.contains(className)
     );
   }
 
   closeDrawers_(): void {
+    document.body.classList.remove(TOOLS_OPEN_CLASS);
     for (const className of Object.values(DRAWER_CLASSES)) {
       document.body.classList.remove(className);
     }

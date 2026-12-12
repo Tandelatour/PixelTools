@@ -204,6 +204,12 @@ const french: Record<string, string> = {
   "Save as ...": "Enregistrer sous…",
   "Save offline as File": "Enregistrer hors ligne dans un fichier",
   "Save as .piskel": "Enregistrer en .piskel",
+  "All tools": "Tous les outils",
+  "Two fingers: zoom and move the drawing.":
+    "Deux doigts : zoomer et déplacer le dessin.",
+  "Tap with two fingers: undo. With three: redo.":
+    "Toucher avec deux doigts : annuler. Avec trois : rétablir.",
+  "Got it": "Compris",
   "Your sprite will be downloaded as a .piskel file.":
     "Votre sprite sera téléchargé en fichier .piskel.",
   "Your sprite will be saved as a .piskel file.":

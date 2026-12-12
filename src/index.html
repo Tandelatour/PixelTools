@@ -57,6 +57,17 @@
       <span class="mobile-toolbar-glyph">&#8942;</span>
     </button>
   </div>
+  <div id="mobile-color-strip" class="mobile-color-strip" data-test-id="mobile-color-strip"></div>
+  <button type="button" id="mobile-tools-toggle" class="mobile-tools-toggle" aria-label="All tools" title="All tools" data-test-id="mobile-tools-toggle">
+    <span class="mobile-tools-toggle-glyph"></span>
+  </button>
+  <div id="mobile-tip" class="mobile-tip" hidden>
+    <div class="mobile-tip-text">
+      <div>Two fingers: zoom and move the drawing.</div>
+      <div>Tap with two fingers: undo. With three: redo.</div>
+    </div>
+    <button type="button" class="mobile-tip-close">Got it</button>
+  </div>
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 

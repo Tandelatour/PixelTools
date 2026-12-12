@@ -6,7 +6,13 @@
 
 :root {
   --mobile-top-bar: 48px;
-  --mobile-bottom-bar: 58px;
+  /* The tools row, and the palette strip just above it. */
+  --mobile-tools-bar: 58px;
+  --mobile-color-strip: 42px;
+  --mobile-bottom-bar: calc(
+    var(--mobile-tools-bar) +
+    var(--mobile-color-strip)
+  );
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -109,8 +115,9 @@
   left: 0;
   right: 0;
   max-width: none;
-  height: var(--mobile-bottom-bar);
+  height: var(--mobile-tools-bar);
   padding-bottom: var(--safe-bottom);
+  padding-right: 52px;
   background: #14161d;
   border-top: 1px solid #07080b;
   overflow-x: auto;
@@ -321,10 +328,12 @@
   z-index: 1040;
 }
 
-/* A drawer is open: the toggle would cover its content. */
-.mobile-layout.mobile-frames-open .language-toggle,
-.mobile-layout.mobile-panels-open .language-toggle,
-.mobile-layout.mobile-settings-open .language-toggle {
+/*
+ * The toggle would cover the drawing or a drawer: it only shows with the menu
+ * (⋮) open, next to its icons, until a settings panel opens.
+ */
+.mobile-layout:not(.mobile-settings-open) .language-toggle,
+.mobile-layout:has(.right-sticky-section.expanded) .language-toggle {
   display: none;
 }
 
@@ -361,4 +370,197 @@
 .pwa-reload-link {
   color: var(--highlight-color);
   text-decoration: underline;
+}
+
+/* Bigger pen sizes for a finger. */
+
+.mobile-layout .pen-size-container {
+  padding: 0 2px;
+}
+
+.mobile-layout .size-picker-option {
+  width: 30px;
+  height: 30px;
+  margin-right: 3px;
+}
+
+.mobile-layout .size-picker-option[data-size="1"] {
+  padding: 10px;
+}
+.mobile-layout .size-picker-option[data-size="2"] {
+  padding: 8px;
+}
+.mobile-layout .size-picker-option[data-size="3"] {
+  padding: 6px;
+}
+.mobile-layout .size-picker-option[data-size="4"] {
+  padding: 4px;
+}
+
+/* The tools row shows the current size only; a tap moves to the next one. */
+.mobile-layout:not(.mobile-tools-open) .size-picker-option:not(.selected) {
+  display: none;
+}
+
+/* Palette strip: the current palette, one tap away, above the tools. */
+
+.mobile-color-strip,
+.mobile-tools-toggle,
+.mobile-tip {
+  display: none;
+}
+
+.mobile-layout .mobile-color-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mobile-tools-bar) + var(--safe-bottom));
+  height: var(--mobile-color-strip);
+  padding: 0 8px;
+  box-sizing: border-box;
+  background: #14161d;
+  border-top: 1px solid #07080b;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  z-index: 1001;
+}
+
+.mobile-color-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-color-ramp {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mobile-color {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-color.primary {
+  border: 3px solid #fff;
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+.mobile-color.secondary {
+  border: 3px dashed #9aa2b5;
+}
+
+.mobile-color-strip-empty {
+  color: #8a91a3;
+  font:
+    12px Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+
+/* All tools: a button at the end of the tools row opens them as a grid. */
+
+.mobile-layout .mobile-tools-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  right: 0;
+  bottom: var(--safe-bottom);
+  width: 50px;
+  height: var(--mobile-tools-bar);
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #07080b;
+  background: #14161d;
+  box-shadow: -10px 0 10px -4px #14161d;
+  color: #d3d7e0;
+  z-index: 1062;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-tools-toggle-glyph {
+  width: 18px;
+  height: 18px;
+  background:
+    radial-gradient(circle, currentColor 2.5px, transparent 3px) 0 0 / 9px 9px;
+}
+
+.mobile-layout.mobile-tools-open .mobile-tools-toggle {
+  color: var(--highlight-color);
+  background: #232734;
+}
+
+.mobile-layout.mobile-tools-open .left-sticky-section.sticky-section {
+  height: auto;
+  max-height: 70vh;
+  padding-top: 8px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.6);
+  z-index: 1061;
+}
+
+.mobile-layout.mobile-tools-open .left-sticky-section .vertical-centerer {
+  flex-wrap: wrap;
+  width: auto;
+  row-gap: 10px;
+}
+
+.mobile-layout.mobile-tools-open .tools-wrapper {
+  flex-wrap: wrap;
+  width: 100%;
+  order: 0;
+}
+
+/* First visit on a phone: how to zoom and undo. */
+
+.mobile-layout .mobile-tip:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 10px);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #232734;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color: #e3e6ed;
+  font:
+    13px / 1.4 Arial,
+    sans-serif;
+  z-index: 1045;
+}
+
+.mobile-tip-text {
+  flex: 1;
+}
+
+.mobile-tip-close {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--highlight-color);
+  color: #0b0c10;
+  font:
+    bold 13px Arial,
+    sans-serif;
+}
+
+/* The open grid shows the current colors itself. */
+.mobile-layout.mobile-tools-open .mobile-color-strip {
+  visibility: hidden;
 }
