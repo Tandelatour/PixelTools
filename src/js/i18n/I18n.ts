@@ -301,6 +301,9 @@ const french: Record<string, string> = {
   Use: "Utiliser",
   Edit: "Modifier",
   Editing: "En cours de modification",
+  "Being edited": "En cours",
+  "Pick an element to compare it with the one you are editing.":
+    "Choisissez un élément pour le comparer à celui en cours.",
   Duplicate: "Dupliquer",
   Done: "Terminer",
   "Stop editing this element": "Arrêter de modifier cet élément",

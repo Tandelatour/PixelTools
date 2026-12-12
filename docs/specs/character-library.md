@@ -73,7 +73,10 @@ one file. A character editor can later build characters from it.
 - `character-library.panel-duplicate` In "Edit" mode, clicking a thumbnail
   selects it and shows its name with two buttons: "Edit", which opens the
   element like the library window, and "Duplicate", which saves a copy named
-  "<name> copie" as a new element and opens it.
+  "<name> copie" as a new element and opens it. While another element is
+  being edited, the picked one is also shown beside it ("Being edited" /
+  its name), at the same zoom and crop, over a faded body, and the edited
+  side follows the drawing.
 - `character-library.panel-save` While an opened element's layer is in the
   sprite, a banner on top of the panel names it ("Category – Name") with
   "Save", which saves it back to the library keeping its category, name and

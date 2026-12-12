@@ -21,6 +21,7 @@ import {
   elementLayerName,
   findBody
 } from "@/model/library/ElementPiskel";
+import type { Frame } from "@/model/Frame";
 import type { Layer } from "@/model/Layer";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { layoutLibrarySheet } from "@/model/library/LibrarySheet";
@@ -28,7 +29,7 @@ import { HistoryService } from "@/service/HistoryService";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
 import { FileUtils } from "@/utils/FileUtils";
-import { assertInitialized } from "@/utils/core";
+import { assertInitialized, intToHex } from "@/utils/core";
 
 const COLLAPSED_KEY = "piskel.characterLibraryPanel.collapsed";
 const CATEGORY_KEY = "piskel.characterLibraryPanel.category";
@@ -117,6 +118,114 @@ const MODE_KEY = "piskel.characterLibraryPanel.mode";
 
 type PanelMode = "use" | "edit";
 
+const COMPARE_WIDTH = 80;
+const COMPARE_HEIGHT = 128;
+
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** The box of the drawn pixels of a frame, given its opacity at x, y. */
+const drawnBox = function (
+  width: number,
+  height: number,
+  isDrawn: (x: number, y: number) => boolean
+): Box | null {
+  let box: Box | null = null;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (isDrawn(x, y)) {
+        box = box ?? { left: x, top: y, right: x, bottom: y };
+        box.left = Math.min(box.left, x);
+        box.right = Math.max(box.right, x);
+        box.top = Math.min(box.top, y);
+        box.bottom = Math.max(box.bottom, y);
+      }
+    }
+  }
+  return box;
+};
+
+const elementBox = function (element: LibraryElement): Box | null {
+  const frame = element.frames[0];
+  return drawnBox(
+    element.width,
+    element.height,
+    (x, y) => (frame[y]?.[x] ?? TRANSPARENT_CHAR) !== TRANSPARENT_CHAR
+  );
+};
+
+const frameBox = function (frame: Frame): Box | null {
+  return drawnBox(
+    frame.getWidth(),
+    frame.getHeight(),
+    (x, y) => (((frame.getPixel(x, y) ?? 0) >>> 24) & 0xff) !== 0
+  );
+};
+
+/**
+ * Two canvases of the same box and zoom, so the element being edited and
+ * a library element can be compared pixel for pixel.
+ */
+export const renderComparison = function (
+  current: Frame,
+  other: LibraryElement
+): [HTMLCanvasElement, HTMLCanvasElement] {
+  const boxes = [frameBox(current), elementBox(other)].filter(
+    (box): box is Box => !!box
+  );
+  const box: Box = boxes.length
+    ? {
+        left: Math.max(
+          0,
+          Math.min(...boxes.map((b) => b.left)) - THUMB_PADDING
+        ),
+        top: Math.max(0, Math.min(...boxes.map((b) => b.top)) - THUMB_PADDING),
+        right: Math.max(...boxes.map((b) => b.right)) + THUMB_PADDING,
+        bottom: Math.max(...boxes.map((b) => b.bottom)) + THUMB_PADDING
+      }
+    : { left: 0, top: 0, right: other.width - 1, bottom: other.height - 1 };
+  const width = box.right - box.left + 1;
+  const height = box.bottom - box.top + 1;
+  const zoom = Math.max(
+    1,
+    Math.floor(Math.min(COMPARE_WIDTH / width, COMPARE_HEIGHT / height))
+  );
+  const body =
+    other.category === BODY_CATEGORY
+      ? null
+      : getDefaultElements().find((el) => el.category === BODY_CATEGORY);
+  const make = (draw: (context: CanvasRenderingContext2D) => void) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.width = width * zoom + "px";
+    canvas.style.height = height * zoom + "px";
+    const context = canvas.getContext("2d");
+    if (context) {
+      if (body) {
+        context.globalAlpha = THUMB_BODY_OPACITY;
+        paint(context, body, box.left, box.top);
+        context.globalAlpha = 1;
+      }
+      draw(context);
+    }
+    return canvas;
+  };
+  return [
+    make((context) => {
+      for (let y = box.top; y <= box.bottom; y++) {
+        for (let x = box.left; x <= box.right; x++) {
+          const pixel = current.getPixel(x, y) ?? 0;
+          if (pixel && ((pixel >>> 24) & 0xff) !== 0) {
+            context.fillStyle = intToHex(pixel);
+            context.fillRect(x - box.left, y - box.top, 1, 1);
+          }
+        }
+      }
+    }),
+    make((context) => paint(context, other, box.left, box.top))
+  ];
+};
+
 /**
  * The library panel of the right column, with two modes:
  * - "use": clicking a thumbnail adds the element as a new layer;
@@ -186,7 +295,14 @@ export class CharacterLibraryPanelController {
     this.el_(".character-library-panel-export").addEventListener("click", () =>
       this.onExport_()
     );
-    $.subscribe(Events.PISKEL_RESET, () => this.updateEditing_());
+    $.subscribe(Events.PISKEL_RESET, () => {
+      this.updateEditing_();
+      this.updateSelection_();
+    });
+    // Keep the comparison in step with the drawing.
+    $.subscribe(Events.PISKEL_SAVE_STATE, () =>
+      window.setTimeout(() => this.updateComparison_(), 0)
+    );
     $.subscribe(Events.CHARACTER_LIBRARY_CHANGED, () => {
       if (this.loaded) {
         this.refresh_();
@@ -235,11 +351,20 @@ export class CharacterLibraryPanelController {
         button.classList.toggle("selected", selected);
         button.setAttribute("aria-selected", String(selected));
       });
-    this.el_(".character-library-panel-help").textContent = I18n.t(
-      this.mode === "edit"
-        ? "Pick the element to edit."
-        : "Click an element to add it as a layer."
-    );
+    this.updateHelp_();
+  }
+
+  updateHelp_(): void {
+    if (!this.container) {
+      return;
+    }
+    let help = "Click an element to add it as a layer.";
+    if (this.mode === "edit") {
+      help = this.openedLayer_()
+        ? "Pick an element to compare it with the one you are editing."
+        : "Pick the element to edit.";
+    }
+    this.el_(".character-library-panel-help").textContent = I18n.t(help);
   }
 
   selectedEntry_(): LibraryEntry | null {
@@ -337,6 +462,38 @@ export class CharacterLibraryPanelController {
     this.el_(".character-library-panel-selection-name").textContent = entry
       ? entry.name
       : "";
+    this.updateComparison_();
+  }
+
+  /** While an element is edited, show it beside the picked one. */
+  updateComparison_(): void {
+    if (!this.container) {
+      return;
+    }
+    const entry = this.mode === "edit" ? this.selectedEntry_() : null;
+    const layer = this.openedLayer_();
+    const opened = this.service_().opened;
+    const isSame =
+      !!entry &&
+      !!opened &&
+      CharacterLibrary.elementId(opened.category, opened.name) === entry.id;
+    const box = this.el_(".character-library-panel-compare");
+    const show = !!entry && !!layer && !isSame;
+    box.classList.toggle("visible", show);
+    const current = this.el_(".character-library-panel-compare-current");
+    const other = this.el_(".character-library-panel-compare-other");
+    current.innerHTML = "";
+    other.innerHTML = "";
+    if (!show || !entry || !layer) {
+      return;
+    }
+    const controller = this.piskelController.getWrappedPiskelController();
+    const frame = layer.getFrameAt(controller.getCurrentFrameIndex());
+    const [left, right] = renderComparison(frame, entry);
+    current.appendChild(left);
+    other.appendChild(right);
+    this.el_(".character-library-panel-compare-other-name").textContent =
+      entry.name;
   }
 
   service_(): CharacterLibraryService {
@@ -372,6 +529,7 @@ export class CharacterLibraryPanelController {
     this.el_(".character-library-panel-editing-name").textContent = opened
       ? opened.category + " – " + opened.name
       : "";
+    this.updateHelp_();
   }
 
   /** End the edit: the sprite stays, but is no longer tied to the library. */
