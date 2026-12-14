@@ -18,20 +18,24 @@ import {
  * s z cloth (base, shade), H h o hair (base, shade, dark).
  */
 
-/** Colors the library is drawn with, so a character editor can recolor it. */
+/**
+ * Colors the library is drawn with, so a character editor can recolor it.
+ * All taken from the CosyRPG V2 palette: outline ink, "Peau et crème" skin,
+ * "Bois" hair, "Violet lavande" cloth.
+ */
 export const CHARACTER_ROLE_COLORS: Record<string, string> = {
-  a: "#2E1816",
-  u: "#F8C098",
-  j: "#DC9E7A",
-  k: "#B27458",
-  r: "#F2987F",
-  p: "#96504A",
-  w: "#FFFAF0",
-  s: "#6E80A0",
-  z: "#505E7C",
-  H: "#6B4636",
-  h: "#4F3226",
-  o: "#2A1912"
+  a: "#030408",
+  u: "#FFCCB7",
+  j: "#D6A17E",
+  k: "#AF7659",
+  r: "#FFA28A",
+  p: "#856357",
+  w: "#FFFFFF",
+  s: "#8184B9",
+  z: "#555A8C",
+  H: "#744E29",
+  h: "#573529",
+  o: "#332218"
 };
 
 type Grid = string[][];
@@ -71,13 +75,13 @@ const BASE = [
   "......a..aa..........aa..a......",
   "......a..aa..........aa..a......",
   "......a..aa..........aa..a......",
-  "......aaaaa..........aaaaa......",
+  "......a..aa..........aa..a......",
   ".....a...aa..........aa...a.....",
   ".....a...aa..........aa...a.....",
   "......aaaaa....aa....aaaaa......",
   "..........a....aa....a..........",
   "..........a....aa....a..........",
-  "..........aaaaaaaaaaaa..........",
+  "..........a....aa....a..........",
   "..........a....aa....a..........",
   "..........a....aa....a..........",
   "..........a....aa....a..........",
@@ -105,6 +109,36 @@ const WIDE_ROW_21 = {
 const SHORT_REMOVED_ROWS = [42, 41, 31, 30];
 const SHORT_ANCHORS: Record<LibraryAnchor, [number, number]> = {
   head: [0, 4],
+  hips: [0, 2]
+};
+
+// The goblin's head, drawn in PixelTools: 2 rows lower than on the other
+// short bodies, sitting on the shoulders without a neck. Rows 9 to 27 of the
+// short body; rows 7 and 8 become empty.
+const GOBLIN_HEAD_Y = 9;
+const GOBLIN_HEAD = [
+  "............aaaaaaaa............",
+  "...........aajuuuujaa...........",
+  "..........aajuuuuuujaa..........",
+  ".........aajuuuuuuuujaa.........",
+  "........aajuuuuuuuuuujaa........",
+  "........ajuuuuuuuuuuuuja........",
+  "........ajuuuuuuuuuuuuja........",
+  "........ajuuuuuuuuuuuuja........",
+  "........ajuuuuuuuuuuuuja........",
+  ".......aajuuuuuuuuuuuujaa.......",
+  ".......ajuuuuuuuuuuuuuuja.......",
+  ".......ajuuuuuuuuuuuuuuja.......",
+  ".......aajuuuuuuuuuuuujaa.......",
+  "........aajuuuuuuuuuujaa........",
+  ".........aajuuuuuuuujaa.........",
+  "..........ajuuuuuuuuja..........",
+  ".........aaajjuuuujjaaa.........",
+  "........aajaaakkkkaaajaa........",
+  ".......aajuujaaaaaajuujaa......."
+];
+const GOBLIN_ANCHORS: Record<LibraryAnchor, [number, number]> = {
+  head: [0, 6],
   hips: [0, 2]
 };
 
@@ -576,6 +610,17 @@ const body = (name: string, female: boolean, wide: boolean, short: boolean) => {
   });
 };
 
+/** The short male body with the goblin's lower head. */
+const goblinBody = () => {
+  const g = shorten(bodyGrid(false, false));
+  g[GOBLIN_HEAD_Y - 2] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
+  g[GOBLIN_HEAD_Y - 1] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
+  GOBLIN_HEAD.forEach((row, i) => {
+    g[GOBLIN_HEAD_Y + i] = [...row];
+  });
+  return element("Corps", "Gobelin", [g], { anchors: GOBLIN_ANCHORS });
+};
+
 const buildDefaults = (): LibraryElement[] => [
   body("Homme normal", false, false, false),
   body("Homme petit", false, false, true),
@@ -585,7 +630,7 @@ const buildDefaults = (): LibraryElement[] => [
   body("Femme grosse", true, true, false),
   body("Nain", false, true, true),
   body("Naine", true, true, true),
-  body("Gobelin", false, false, true),
+  goblinBody(),
   body("Gobeline", true, false, true),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
