@@ -225,6 +225,144 @@ const HAIR: Record<string, Mask> = {
       "....ohHo........",
       ".....oo........."
     ]
+  },
+  Carré: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHhHHHhHH",
+      "......oHHooooooo",
+      ".....oHHHo......",
+      ".....oHHHo......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHhHo.......",
+      "....ohhho.......",
+      ".....ooo........"
+    ]
+  },
+  Macarons: {
+    y: 0,
+    r: [
+      "....oooo........",
+      "...oHHHHo.......",
+      "..oHHHHhHo.ooooo",
+      "..oHHHHHhoohHHHH",
+      "..oHHHHhhoHHHHHH",
+      "...ohhhhoHHHHHHH",
+      "....ooooHHHHHHHH",
+      ".......oHHhHHHhH",
+      ".......oHhoooooo",
+      ".......oHo......",
+      ".......oho......"
+    ]
+  },
+  Chignon: {
+    y: 0,
+    r: [
+      "............oooo",
+      "...........oHHHH",
+      "...........ohHhh",
+      ".........oooohhh",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHhooo",
+      "......oHHHoo....",
+      "......oHHo......",
+      "......oHo.......",
+      "......oho.......",
+      ".......o........"
+    ]
+  },
+  Couettes: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHh",
+      "........oHHHHHHh",
+      ".......oHHHHHHHh",
+      ".......oHHHHHHHH",
+      ".......oHHhHHHhH",
+      ".......oHhoooooo",
+      "...ooo.oHo......",
+      "..oHHHossoo.....",
+      ".oHHHhossHo.....",
+      ".oHHhhoooho.....",
+      ".oHHho...o......",
+      "..oHHo..........",
+      "..oHho..........",
+      "...oHo..........",
+      "...oho..........",
+      "....o..........."
+    ]
+  },
+  Tresses: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHh",
+      "........oHHHHHHh",
+      ".......oHHHHHHHh",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHhoooo",
+      "......oHHHo.....",
+      "......oHHo......",
+      "......oHHo......",
+      ".....oHHHo......",
+      ".....oHHHo......",
+      ".....oHHho......",
+      ".....oHHho......",
+      ".....ohHHo......",
+      "......oHo.......",
+      ".....oHHho......",
+      ".....ohHHo......",
+      "......oHo.......",
+      ".....oHHho......",
+      ".....ohHHo......",
+      "......oso.......",
+      "......oHo.......",
+      ".....oHHHo......",
+      "......ooo......."
+    ]
+  },
+  "Longs à frange": {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHhHHHhHH",
+      "......oHHooooooo",
+      ".....oHHHo......",
+      ".....oHHHo......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHHHo.......",
+      "....oHhHo.......",
+      "....oHhHo.......",
+      "....oHhho.......",
+      "....ohoho.......",
+      ".....o.o........"
+    ]
   }
 };
 
