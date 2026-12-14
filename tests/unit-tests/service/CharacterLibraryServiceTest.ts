@@ -129,4 +129,23 @@ describe("Character library service", () => {
     const second = await service.duplicate("cheveux/courts");
     expect(second.name).toBe("Courts copie 2");
   });
+
+  it("recolors elements saved with the old colors, drops old bodies", async () => {
+    const oldBody = structuredClone(original("corps/gobelin"));
+    oldBody.legend = { ...oldBody.legend, a: "#2E1816" };
+    oldBody.anchors = { head: [0, 4], hips: [0, 2] };
+    database.store.set(oldBody.id, oldBody);
+    const hair = retouched();
+    database.store.set(hair.id, hair);
+    const oldMouth = { ...structuredClone(mouth), legend: { b: "#96504A" } };
+    database.store.set(oldMouth.id, oldMouth);
+
+    const entries = await service.list();
+    expect(database.store.has("corps/gobelin")).toBe(false);
+    expect(entries.find((e) => e.id === "corps/gobelin")?.status).toBe(
+      "original"
+    );
+    expect(database.store.get("cheveux/courts")?.legend.a).toBe("#030408");
+    expect(database.store.get(mouth.id)?.legend.b).toBe("#856357");
+  });
 });

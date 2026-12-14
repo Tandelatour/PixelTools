@@ -38,6 +38,25 @@ export const CHARACTER_ROLE_COLORS: Record<string, string> = {
   o: "#332218"
 };
 
+/**
+ * The role colors used before the library moved to CosyRPG V2, with their V2
+ * replacement: elements saved in the browser with them are recolored.
+ */
+export const OLD_ROLE_COLORS: Record<string, string> = {
+  "#2E1816": "#030408",
+  "#F8C098": "#FFCCB7",
+  "#DC9E7A": "#D6A17E",
+  "#B27458": "#AF7659",
+  "#F2987F": "#FFA28A",
+  "#96504A": "#856357",
+  "#FFFAF0": "#FFFFFF",
+  "#6E80A0": "#8184B9",
+  "#505E7C": "#555A8C",
+  "#6B4636": "#744E29",
+  "#4F3226": "#573529",
+  "#2A1912": "#332218"
+};
+
 type Grid = string[][];
 type Mask = { y: number; r: string[] };
 

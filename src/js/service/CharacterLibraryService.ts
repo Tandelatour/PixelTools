@@ -1,6 +1,7 @@
 import { Events } from "@/Events";
 import { LibraryDatabase } from "@/database/LibraryDatabase";
 import {
+  BODY_CATEGORY,
   CharacterLibrary,
   LIBRARY_CATEGORIES,
   LIBRARY_FORMAT,
@@ -9,7 +10,10 @@ import {
   type LibraryEntry,
   type LibraryExport
 } from "@/model/library/CharacterLibrary";
-import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
+import {
+  getDefaultElements,
+  OLD_ROLE_COLORS
+} from "@/model/library/CharacterLibraryDefaults";
 
 /**
  * The character library: the provided elements, covered by the ones the user
@@ -27,9 +31,41 @@ export class CharacterLibraryService {
 
   init(): Promise<unknown> {
     if (!this.ready_) {
-      this.ready_ = this.database.init();
+      this.ready_ = this.database.init().then(() => this.migrate_());
     }
     return this.ready_;
+  }
+
+  /**
+   * Bring the elements saved before the move to CosyRPG V2 up to date: their
+   * old role colors become the V2 ones. A body saved with the old colors is
+   * dropped, as the provided bodies now include those retouches (no wrist or
+   * thigh lines, the goblin's lower head).
+   */
+  async migrate_(): Promise<void> {
+    const stored = await this.database.list();
+    const isOld = (el: LibraryElement) =>
+      Object.values(el.legend).some(
+        (color) => OLD_ROLE_COLORS[color.toUpperCase()]
+      );
+    const defaults = getDefaultElements();
+    for (const el of stored.filter(isOld)) {
+      const original = defaults.find((d) => d.id === el.id);
+      if (original && original.category === BODY_CATEGORY) {
+        await this.database.delete(el.id);
+        continue;
+      }
+      const legend: Record<string, string> = {};
+      for (const [letter, color] of Object.entries(el.legend)) {
+        legend[letter] = OLD_ROLE_COLORS[color.toUpperCase()] ?? color;
+      }
+      const recolored = { ...el, legend };
+      if (original && CharacterLibrary.isSameDrawing(original, recolored)) {
+        await this.database.delete(el.id);
+      } else {
+        await this.database.put(recolored);
+      }
+    }
   }
 
   /** Every element, the user's version first, in category order. */
