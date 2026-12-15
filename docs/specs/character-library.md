@@ -29,8 +29,9 @@ one file. A character editor can later build characters from it.
   and beards sit a row lower than at first, so the goblin's nose does not
   touch the mouth; the short noses then came down a row too, to just above
   the mouth. Hair and beards, drawn or not, get the outline on their outer
-  edge. In the Studio creator, a beard follows the chest under the chin, so
-  it ends at the same place on every body (a goblin's head sits lower).
+  edge. In the Studio creator, a beard follows the chest under the chin and
+  passes in front of the body, but stops with the underwear, outlined
+  there: the legs stay in front of it, on every body.
 
 ### Retouching an element
 

@@ -790,14 +790,8 @@ export const buildFrame = function (
   paint(g, body.element, BODY, 0, 0, 0);
   const soles = feet(g);
   const large = body.wide ? "-large" : "";
-  paint(
-    g,
-    pieceOf(library, `${UNDERWEAR}/calecon${large}`),
-    UNDERWEAR,
-    0,
-    px,
-    py
-  );
+  const pants = pieceOf(library, `${UNDERWEAR}/calecon${large}`);
+  paint(g, pants, UNDERWEAR, 0, px, py);
   // On a short body, the chest has two rows less (27 and 28).
   const cy = body.chest;
   const chest: Shift =
@@ -828,20 +822,29 @@ export const buildFrame = function (
     }
   }
 
-  // Under the chin, a beard follows the chest: it ends at the same place on
-  // every body, even where the head sits lower (goblins) or the body is
-  // shorter.
-  const beard: Shift =
-    hy === cy && cy === py
-      ? hy
-      : (y) =>
-          y < BEARD_CHIN
-            ? hy
-            : y < BEARD_CHIN + hy - cy
-              ? null
-              : typeof chest === "number"
-                ? chest
-                : chest(y);
+  // Under the chin, a beard follows the chest, in front of the body, and
+  // stops with the underwear: the legs stay in front of it.
+  const pantsRows = pants?.frames[0] ?? [];
+  const legs =
+    py +
+    pantsRows.length -
+    [...pantsRows].reverse().findIndex((r) => /[^.]/.test(r));
+  const beard: Shift = (y) => {
+    const dy =
+      y < BEARD_CHIN
+        ? hy
+        : y < BEARD_CHIN + hy - cy
+          ? null
+          : typeof chest === "number"
+            ? chest
+            : chest(y);
+    if (dy !== null && y + dy >= legs) {
+      cutRows.push(y);
+      return null;
+    }
+    return dy;
+  };
+  const cutRows: number[] = [];
   const face = (slug: string, frameIndex = 0) =>
     paint(
       g,
@@ -852,6 +855,16 @@ export const buildFrame = function (
       slug === "barbe" ? beard : hy
     );
   FACE_BEFORE_EYES.forEach((slug) => face(slug));
+  // A beard cut above the legs gets the outline along the cut.
+  const beardRows = pieceOf(library, state.barbe ?? NONE)?.frames[0] ?? [];
+  if (cutRows.some((y) => /[^.]/.test(beardRows[y] ?? ""))) {
+    g[legs - 1]?.forEach((cell) => {
+      const pixel = cell[cell.length - 1];
+      if (pixel?.layer === "barbe") {
+        pixel.c = "a";
+      }
+    });
+  }
   const eyes = pieceOf(library, state.yeux ?? NONE);
   const closed = !walk && (f === 5 || f === 6);
   if (closed && eyes && eyes.frames.length < 2) {

@@ -130,6 +130,29 @@ describe("Character creator", () => {
     }
   });
 
+  it("stops a long beard with the underwear, above the legs", () => {
+    for (const [race, taille] of [
+      ["humain", "normal"],
+      ["humain", "petit"],
+      ["nain", "normal"],
+      ["gobelin", "normal"]
+    ]) {
+      const s = fixState(
+        { ...state, race, taille, barbe: "barbe/longue" },
+        groups
+      );
+      const g = buildFrame(s, library, 0);
+      const lowest = (layer: string) =>
+        g.reduce(
+          (last, row, y) =>
+            row.some((cell) => cell.some((p) => p.layer === layer)) ? y : last,
+          -1
+        );
+      expect(lowest("barbe")).toBeGreaterThan(30);
+      expect(lowest("barbe")).toBeLessThanOrEqual(lowest("sous-vetements"));
+    }
+  });
+
   it("gives a chest to any body, broad shoulders included", () => {
     const flat = fixState(
       { ...state, epaules: "larges", poitrine: "0" },
