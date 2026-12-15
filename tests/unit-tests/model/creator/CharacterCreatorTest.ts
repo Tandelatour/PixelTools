@@ -153,7 +153,7 @@ describe("Character creator", () => {
     }
   });
 
-  it("stops a long beard with the underwear, above the legs", () => {
+  it("ends a long beard on the waistband, in front of the underwear", () => {
     for (const [race, taille] of [
       ["humain", "normal"],
       ["humain", "petit"],

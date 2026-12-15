@@ -146,9 +146,9 @@ const ROLE_OF_COLOR: Record<string, string> = (() => {
 
 /* ---------- Library ---------- */
 
-/** Piece categories, in drawing order, and the label of their empty choice. */
 /** The first row under the chin, on the normal body. */
 const BEARD_CHIN = 23;
+/** Piece categories, in drawing order, and the label of their empty choice. */
 const FACE_BEFORE_EYES = ["cheveux", "barbe", "oreilles", "sourcils"];
 // The nose comes after the mouth: a witch's nose goes over it.
 const FACE_AFTER_EYES = ["joues", "bouche", "nez", "lunettes"];
@@ -823,29 +823,39 @@ export const buildFrame = function (
     }
   }
 
-  // Under the chin, a beard follows the chest, in front of the body, and
-  // stops with the underwear: the legs stay in front of it.
-  const pantsRows = pants?.frames[0] ?? [];
-  const legs =
-    py +
-    pantsRows.length -
-    [...pantsRows].reverse().findIndex((r) => /[^.]/.test(r));
-  const beard: Shift = (y) => {
-    const dy =
-      y < BEARD_CHIN
-        ? hy
-        : y < BEARD_CHIN + hy - cy
-          ? null
-          : typeof chest === "number"
-            ? chest
-            : chest(y);
-    if (dy !== null && y + dy >= legs) {
-      cutRows.push(y);
-      return null;
+  // Under the chin, a beard follows the chest, in front of the body. A
+  // longer beard loses rows in its middle, so that only the end of its tip
+  // comes over the waistband: it is plainly in front of the underwear, and
+  // the legs stay clear of it.
+  const waist = py + (pants?.frames[0] ?? []).findIndex((r) => /[^.]/.test(r));
+  const onChest = (y: number): number | null =>
+    y < BEARD_CHIN
+      ? hy
+      : y < BEARD_CHIN + hy - cy
+        ? null
+        : typeof chest === "number"
+          ? chest
+          : chest(y);
+  const beardRows = pieceOf(library, state.barbe ?? NONE)?.frames[0] ?? [];
+  let tip = -1;
+  beardRows.forEach((r, y) => {
+    const dy = onChest(y);
+    if (/[^.]/.test(r) && dy !== null) {
+      tip = y + dy;
     }
-    return dy;
+  });
+  const extra = Math.max(0, tip - waist - 1);
+  const cutFrom = Math.max(
+    BEARD_CHIN + hy - cy,
+    Math.floor((BEARD_CHIN + tip) / 2) - Math.floor(extra / 2)
+  );
+  const beard: Shift = (y) => {
+    const dy = onChest(y);
+    if (dy === null || !extra || y < cutFrom) {
+      return dy;
+    }
+    return y < cutFrom + extra ? null : dy - extra;
   };
-  const cutRows: number[] = [];
   const face = (slug: string, frameIndex = 0) =>
     paint(
       g,
@@ -856,16 +866,6 @@ export const buildFrame = function (
       slug === "barbe" ? beard : hy
     );
   FACE_BEFORE_EYES.forEach((slug) => face(slug));
-  // A beard cut above the legs gets the outline along the cut.
-  const beardRows = pieceOf(library, state.barbe ?? NONE)?.frames[0] ?? [];
-  if (cutRows.some((y) => /[^.]/.test(beardRows[y] ?? ""))) {
-    g[legs - 1]?.forEach((cell) => {
-      const pixel = cell[cell.length - 1];
-      if (pixel?.layer === "barbe") {
-        pixel.c = "a";
-      }
-    });
-  }
   const eyes = pieceOf(library, state.yeux ?? NONE);
   const closed = !walk && (f === 5 || f === 6);
   if (closed && eyes && eyes.frames.length < 2) {

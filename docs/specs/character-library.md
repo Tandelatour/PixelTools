@@ -30,8 +30,8 @@ one file. A character editor can later build characters from it.
   touch the mouth; the short noses then came down a row too, to just above
   the mouth. Hair and beards, drawn or not, get the outline on their outer
   edge. In the Studio creator, a beard follows the chest under the chin and
-  passes in front of the body, but stops with the underwear, outlined
-  there: the legs stay in front of it, on every body.
+  passes in front of the body. A longer beard loses rows in its middle, so
+  that only the end of its tip comes over the waistband, on every body.
 
 ### Retouching an element
 
