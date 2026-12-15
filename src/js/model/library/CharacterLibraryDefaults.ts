@@ -61,6 +61,10 @@ export const OLD_ROLE_COLORS: Record<string, string> = {
 };
 
 type Grid = string[][];
+/**
+ * Rows of letters from row y. A row of 16 letters is the left half, mirrored
+ * to the right; a row of 32 letters is the whole width (asymmetric pieces).
+ */
 type Mask = { y: number; r: string[] };
 
 // The body outline drawn in PixelTools, 32×48, "a" is the outline. The legs
@@ -299,10 +303,10 @@ const HAIR: Record<string, Mask> = {
       ".......oHHhHHHhH",
       ".......oHhoooooo",
       "...ooo.oHo......",
-      "..oHHHossoo.....",
-      ".oHHHhossHo.....",
-      ".oHHhhoooho.....",
-      ".oHHho...o......",
+      "..oHHHsoho......",
+      ".oHHHhzo........",
+      ".oHHhho.........",
+      ".oHHho..........",
       "..oHHo..........",
       "..oHho..........",
       "...oHo..........",
@@ -368,6 +372,195 @@ const HAIR: Record<string, Mask> = {
       "....ohoho.......",
       ".....o.o........"
     ]
+  },
+  Ébouriffés: {
+    y: 0,
+    r: [
+      ".........o....o.",
+      "........oHo..oHo",
+      "......o.oHHooHHH",
+      ".....oHoHHHHHHHH",
+      "......oHHHHHHHHH",
+      ".....oHHHHhHHHHH",
+      "......oHHHHHHhHH",
+      ".......oHHhHHHhH",
+      ".......oHhHohHoh",
+      ".......oHo..o...",
+      ".......oho......"
+    ]
+  },
+  "Raie sur le côté": {
+    y: 2,
+    r: [
+      "...........oooooooooo...........",
+      ".........ooHhHHHHHHHHoo.........",
+      "........oHHhHHHHHHHHHHHo........",
+      ".......oHHHohHHHHHHHHHHHo.......",
+      ".......oHHHohHHHHHHHHHHHo.......",
+      ".......oHHHoohhHHHHHHHHHo.......",
+      ".......oHho..oohhHHHHHHHo.......",
+      ".......oHo.....oohhHHHHHo.......",
+      ".......oho.......oohHHHHo.......",
+      "......................oho......."
+    ]
+  },
+  Bol: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHhHHHhHH",
+      "......ohHhHhHhHh",
+      "......oooooooooo",
+      "......oHo.......",
+      "......oho......."
+    ]
+  },
+  "En pics": {
+    y: 0,
+    r: [
+      "...........o...o",
+      "........o.oHo.oH",
+      ".......oHooHHooH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHhHHHhHH",
+      ".......oHHHHHHHH",
+      ".......oHHhHHHhH",
+      ".......oHhoooooo",
+      ".......oHo......",
+      ".......oho......"
+    ]
+  },
+  Raides: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHh",
+      "........oHHHHHHh",
+      ".......oHHHHHHHh",
+      "......oHHHHHHHHh",
+      "......oHHHHHHo..",
+      "......oHHHHo....",
+      "......oHHHo.....",
+      "......oHHo......",
+      "......oHHo......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHHo.......",
+      ".....oHho.......",
+      ".....oHho.......",
+      ".....ohHo.......",
+      ".....ohho.......",
+      "......oo........"
+    ]
+  },
+  Ondulés: {
+    y: 2,
+    r: [
+      "...........ooooo",
+      ".........ooHHHHH",
+      "........oHHHHHHH",
+      ".......oHHHHHHHH",
+      "......oHHHHHHHHH",
+      "......oHHhHHHhHH",
+      "......oHHhoooooo",
+      ".....oHHho......",
+      "....oHHHo.......",
+      "....oHHho.......",
+      "...oHHHo........",
+      "..oHHHho........",
+      "..ohHHHo........",
+      "...oHHHo........",
+      "...ohHHHo.......",
+      "....oHHHo.......",
+      "...oHHHho.......",
+      "..oHHHHo........",
+      "..ohHHHHo.......",
+      "...oHhHHo.......",
+      "....ohHho.......",
+      "....ohho........",
+      ".....oo........."
+    ]
+  },
+  "Tresse sur le côté": {
+    y: 2,
+    r: [
+      "...........oooooooooo...........",
+      ".........ooHHHHHHHHHHoo.........",
+      "........oHHHHHHHHHHHHHHo........",
+      ".......oHHHHHHHHHHHHHHHHo.......",
+      "......oHHHHHHHHHHHHHHHHHo.......",
+      "......oHHhHHHhHHhHHHhHHHo.......",
+      "......oHHhoooooooooohHHHo.......",
+      ".....oHHHo...........oHHo.......",
+      ".....oHHHo............oHo.......",
+      "....oHHHo.............oho.......",
+      "...oHHho........................",
+      "...ohHHo........................",
+      "....oHo.........................",
+      "...oHHho........................",
+      "...ohHHo........................",
+      "....oHo.........................",
+      "...oHHho........................",
+      "...ohHHo........................",
+      "....oso.........................",
+      "....oHo.........................",
+      "...oHHHo........................",
+      "....ooo........................."
+    ]
+  },
+  "Chignon et mèches": {
+    y: 0,
+    r: [
+      "............oooo",
+      "...........oHHHH",
+      "...........ohHhH",
+      ".........oooohhh",
+      "........oHHHHHHH",
+      ".......oHHhHHHhH",
+      ".......oHHHhHHHh",
+      ".......oHHHHhHHH",
+      ".......oHhoooooo",
+      "......oHo.......",
+      "......oHo.......",
+      ".....oHo........",
+      ".....oHo........",
+      "....oHo.........",
+      ".....oHo........",
+      ".....oHo........",
+      "......oho.......",
+      ".......o........"
+    ]
+  },
+  "En bataille": {
+    y: 0,
+    r: [
+      "..........o.o..o",
+      "........ooHoHooH",
+      "......ooHHHHHHHH",
+      ".....oHHHHHHHHHH",
+      "....oHHHHhHHHHHH",
+      "...oHHHHHHHhHHHH",
+      "....oHHhHHHHHhHH",
+      "...oHHHHHhHHHHHh",
+      "....oHHhoHhohHoh",
+      "....oHHo.oh..o..",
+      "...oHHHo........",
+      "....oHho........",
+      "...oHHo.........",
+      "....oho.........",
+      ".....o.........."
+    ]
   }
 };
 
@@ -425,6 +618,16 @@ const GLASSES: Record<string, Mask> = {
       "........aaa..aaa",
       "..........a..a..",
       "..........aaaa.."
+    ]
+  },
+  // Clear frames: a light rim on top, the skin shade below.
+  Transparentes: {
+    y: 11,
+    r: [
+      "..........wwww..",
+      "........jjw..wjj",
+      "..........j..j..",
+      "..........jjjj.."
     ]
   }
 };
@@ -607,7 +810,7 @@ const emptyGrid = (): Grid =>
 
 const paint = (g: Grid, mask: Mask): Grid => {
   mask.r.forEach((half, i) => {
-    const row = mirror(half);
+    const row = half.length === LIBRARY_WIDTH ? half : mirror(half);
     for (let x = 0; x < LIBRARY_WIDTH; x++) {
       if (row[x] !== TRANSPARENT_CHAR) {
         g[mask.y + i][x] = row[x];
