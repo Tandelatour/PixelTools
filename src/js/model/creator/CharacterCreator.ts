@@ -6,6 +6,7 @@ import {
 } from "@/model/library/CharacterLibrary";
 import {
   CHARACTER_ROLE_COLORS,
+  GOBLIN_HEAD_DROP,
   OLD_ROLE_COLORS
 } from "@/model/library/CharacterLibraryDefaults";
 
@@ -705,6 +706,9 @@ type Body = {
   wide: boolean;
   short: boolean;
   head: [number, number];
+  /** How many rows down the chest goes, above the hips (the head's shift,
+   * but on a goblin, whose head sits lower than its shoulders). */
+  chest: number;
   hips: [number, number];
 };
 
@@ -747,7 +751,10 @@ const bodyOf = function (
       (human && ["gros", "trapu"].includes(state.taille)),
     short: !human || ["petit", "trapu"].includes(state.taille),
     head: element.anchors?.head ?? [0, Math.max(0, headTop - 3)],
-    hips: element.anchors?.hips ?? [0, 0]
+    hips: element.anchors?.hips ?? [0, 0],
+    chest:
+      (element.anchors?.head?.[1] ?? Math.max(0, headTop - 3)) -
+      (state.race === "gobelin" ? GOBLIN_HEAD_DROP : 0)
   };
 };
 
@@ -792,8 +799,9 @@ export const buildFrame = function (
   // Any body can have a chest.
   if (state.poitrine !== "0") {
     // On a short body, the chest has two rows less (27 and 28).
+    const cy = body.chest;
     const chest: Shift =
-      hy === py ? hy : (y) => (y < 27 ? hy : y < 29 ? null : py);
+      cy === py ? cy : (y) => (y < 27 ? cy : y < 29 ? null : py);
     paint(
       g,
       pieceOf(library, `${UNDERWEAR}/brassiere-${state.poitrine}${large}`),

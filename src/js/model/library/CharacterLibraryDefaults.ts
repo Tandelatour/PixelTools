@@ -169,6 +169,15 @@ const GOBLIN_ANCHORS: Record<LibraryAnchor, [number, number]> = {
   head: [0, 6],
   hips: [0, 2]
 };
+/** How much lower the goblin's head sits than on the other short bodies. */
+export const GOBLIN_HEAD_DROP: number =
+  GOBLIN_ANCHORS.head[1] - SHORT_ANCHORS.head[1];
+// The goblin head's last rows on the narrow shoulders: the jaw closes on
+// the shoulders one pixel in from the broad ones.
+const GOBLIN_NARROW_SHOULDERS = [
+  ".........ajaaakkkkaaaja.........",
+  "........ajuujaaaaaajuuja........"
+];
 
 const HAIR: Record<string, Mask> = {
   Rasés: {
@@ -1110,17 +1119,21 @@ const body = (name: string, female: boolean, wide: boolean, short: boolean) => {
   });
 };
 
-/** The short male body with the goblin's lower head. */
-const goblinBody = () => {
-  const g = shorten(bodyGrid(false, false));
+/**
+ * A short body with the goblin's lower head, on broad or narrow shoulders:
+ * both goblins have the same height and the same head.
+ */
+const goblinBody = (name: string, narrow: boolean) => {
+  const g = shorten(bodyGrid(narrow, false));
   g[GOBLIN_HEAD_Y - 2] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
   g[GOBLIN_HEAD_Y - 1] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
-  GOBLIN_HEAD.forEach((row, i) => {
+  const rows = narrow
+    ? [...GOBLIN_HEAD.slice(0, -2), ...GOBLIN_NARROW_SHOULDERS]
+    : GOBLIN_HEAD;
+  rows.forEach((row, i) => {
     g[GOBLIN_HEAD_Y + i] = [...row];
   });
-  return element("Corps", "Gobelin masculin", [g], {
-    anchors: GOBLIN_ANCHORS
-  });
+  return element("Corps", name, [g], { anchors: GOBLIN_ANCHORS });
 };
 
 const buildDefaults = (): LibraryElement[] => [
@@ -1132,8 +1145,8 @@ const buildDefaults = (): LibraryElement[] => [
   body("Gros féminin", true, true, false),
   body("Nain masculin", false, true, true),
   body("Nain féminin", true, true, true),
-  goblinBody(),
-  body("Gobelin féminin", true, false, true),
+  goblinBody("Gobelin masculin", false),
+  goblinBody("Gobelin féminin", true),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
     element("Cheveux", name, [outlined(paint(emptyGrid(), HAIR[name]))])
