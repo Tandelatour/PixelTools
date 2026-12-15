@@ -18,7 +18,8 @@ import {
   type LayeredGrid,
   mergedColors,
   NONE,
-  randomState
+  randomState,
+  upgradeState
 } from "@/model/creator/CharacterCreator";
 import { createCharacterPiskel } from "@/model/creator/CharacterPiskel";
 import { SpritePresets } from "@/model/piskel/SpritePresets";
@@ -442,7 +443,7 @@ const readState = (): CreatorState => {
           state[key] = value;
         }
       }
-      return state;
+      return upgradeState(state);
     }
   } catch {
     // A broken saved character: start from the default one.

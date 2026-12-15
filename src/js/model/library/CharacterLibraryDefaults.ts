@@ -504,36 +504,38 @@ const MOUTHS: Record<string, [number, number][]> = {
  * witch ones, which go over the mouth (the nose is drawn above it).
  * Goblin noses are the ones named "Gobelin...".
  */
-// A long bridge and a heavy tip hanging down to the mouth.
+// A long bridge and a heavy, outlined tip hanging down to the mouth.
 const HANGING_NOSE: [number, number, string][] = [
   [11, 15, "j"],
   [12, 15, "j"],
-  [13, 14, "j"],
-  [13, 15, "j"],
-  [14, 13, "j"],
+  [13, 14, "a"],
+  [13, 15, "u"],
+  [14, 13, "a"],
   [14, 14, "u"],
   [14, 15, "u"],
-  [15, 13, "j"],
-  [15, 14, "u"],
+  [15, 13, "a"],
+  [15, 14, "j"],
   [15, 15, "u"],
-  [16, 13, "k"],
-  [16, 14, "j"],
-  [16, 15, "j"]
+  [16, 14, "a"],
+  [16, 15, "a"]
 ];
 
-// A long, thin nose whose hooked tip comes down over the middle of the mouth.
+// A long, thin nose whose hooked tip comes down over the middle of the
+// mouth; the wings and the tip are outlined.
 const WITCH_NOSE: [number, number, string][] = [
   [11, 15, "j"],
   [12, 15, "j"],
   [13, 15, "j"],
   [14, 14, "j"],
   [14, 15, "u"],
+  [15, 13, "a"],
   [15, 14, "j"],
   [15, 15, "u"],
+  [16, 13, "a"],
   [16, 14, "k"],
   [16, 15, "j"],
   [17, 15, "j"],
-  [18, 15, "j"]
+  [18, 15, "a"]
 ];
 
 const NOSES: Record<string, [number, number, string][]> = {

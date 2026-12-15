@@ -241,12 +241,12 @@ export const creatorGroups = function (
       ])
     },
     {
-      key: "sexe",
-      label: "Body",
+      key: "epaules",
+      label: "Shoulders",
       kind: "chips",
       choices: chips([
-        ["h", "Man"],
-        ["f", "Woman"]
+        ["larges", "Broad"],
+        ["etroites", "Narrow"]
       ])
     },
     {
@@ -256,14 +256,16 @@ export const creatorGroups = function (
       choices: chips([
         ["normal", "Normal"],
         ["petit", "Short"],
-        ["gros", "Wide"]
+        ["gros", "Wide"],
+        ["trapu", "Short and wide"]
       ])
     },
     {
       key: "poitrine",
-      label: "Chest (woman)",
+      label: "Chest",
       kind: "chips",
       choices: chips([
+        ["0", "None"],
         ["1", "1"],
         ["2", "2"],
         ["3", "3"]
@@ -323,9 +325,9 @@ export const creatorGroups = function (
 
 export const DEFAULT_STATE: CreatorState = {
   race: "humain",
-  sexe: "h",
+  epaules: "larges",
   taille: "normal",
-  poitrine: "2",
+  poitrine: "0",
   peau: "peche",
   cheveux: NONE,
   couleur: "brun",
@@ -340,6 +342,22 @@ export const DEFAULT_STATE: CreatorState = {
   linge: "bleu",
   anim: "attente",
   respiration: "douce"
+};
+
+/**
+ * A character saved before the body choices were split: "sexe" (h or f)
+ * becomes the shoulders, and only the f bodies kept their chest.
+ */
+export const upgradeState = function (state: CreatorState): CreatorState {
+  if (state.sexe === undefined) {
+    return state;
+  }
+  const { sexe, ...rest } = state;
+  return {
+    ...rest,
+    epaules: sexe === "f" ? "etroites" : "larges",
+    poitrine: sexe === "f" ? (rest.poitrine ?? "2") : "0"
+  };
 };
 
 /**
@@ -429,7 +447,7 @@ export const randomState = function (
     goblin && goblinNoses.length
       ? pick(goblinNoses)
       : pick([NONE, ...pieces("nez").filter((id) => !isGoblinPiece(id))]);
-  if (next.sexe === "f" || random() < 0.5) {
+  if (random() < 0.5) {
     next.barbe = NONE;
   }
   if (random() < 0.6) {
@@ -690,17 +708,20 @@ type Body = {
   hips: [number, number];
 };
 
+/** The body of each race, shoulders and build (humans only). */
 const BODY_IDS: Record<string, string> = {
-  "humain-h-normal": "homme-normal",
-  "humain-h-petit": "homme-petit",
-  "humain-h-gros": "homme-gros",
-  "humain-f-normal": "femme-normale",
-  "humain-f-petit": "femme-petite",
-  "humain-f-gros": "femme-grosse",
-  "nain-h": "nain",
-  "nain-f": "naine",
-  "gobelin-h": "gobelin",
-  "gobelin-f": "gobeline"
+  "humain-larges-normal": "homme-normal",
+  "humain-larges-petit": "homme-petit",
+  "humain-larges-gros": "homme-gros",
+  "humain-larges-trapu": "nain",
+  "humain-etroites-normal": "femme-normale",
+  "humain-etroites-petit": "femme-petite",
+  "humain-etroites-gros": "femme-grosse",
+  "humain-etroites-trapu": "naine",
+  "nain-larges": "nain",
+  "nain-etroites": "naine",
+  "gobelin-larges": "gobelin",
+  "gobelin-etroites": "gobeline"
 };
 
 const bodyOf = function (
@@ -709,8 +730,8 @@ const bodyOf = function (
 ): Body | undefined {
   const human = state.race === "humain";
   const key = human
-    ? `humain-${state.sexe}-${state.taille}`
-    : `${state.race}-${state.sexe}`;
+    ? `humain-${state.epaules}-${state.taille}`
+    : `${state.race}-${state.epaules}`;
   const element =
     pieceOf(library, BODY + "/" + (BODY_IDS[key] ?? "")) ??
     library.get(BODY)?.pieces[0]?.element;
@@ -721,8 +742,10 @@ const bodyOf = function (
   const headTop = element.frames[0].findIndex((line) => /[^.]/.test(line));
   return {
     element,
-    wide: state.race === "nain" || (human && state.taille === "gros"),
-    short: !human || state.taille === "petit",
+    wide:
+      state.race === "nain" ||
+      (human && ["gros", "trapu"].includes(state.taille)),
+    short: !human || ["petit", "trapu"].includes(state.taille),
     head: element.anchors?.head ?? [0, Math.max(0, headTop - 3)],
     hips: element.anchors?.hips ?? [0, 0]
   };
@@ -766,7 +789,8 @@ export const buildFrame = function (
     px,
     py
   );
-  if (state.sexe === "f") {
+  // Any body can have a chest.
+  if (state.poitrine !== "0") {
     // On a short body, the chest has two rows less (27 and 28).
     const chest: Shift =
       hy === py ? hy : (y) => (y < 27 ? hy : y < 29 ? null : py);

@@ -11,7 +11,8 @@ import {
   layerColors,
   mergedColors,
   NONE,
-  randomState
+  randomState,
+  upgradeState
 } from "@/model/creator/CharacterCreator";
 import { createCharacterPiskel } from "@/model/creator/CharacterPiskel";
 import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
@@ -27,14 +28,15 @@ const filled = (colors: string[][]) =>
 
 describe("Character creator", () => {
   it("builds every body on 8 frames", () => {
-    for (const [race, sexe, taille] of [
-      ["humain", "h", "normal"],
-      ["humain", "f", "petit"],
-      ["humain", "h", "gros"],
-      ["nain", "f", "normal"],
-      ["gobelin", "h", "normal"]
+    for (const [race, epaules, taille, poitrine] of [
+      ["humain", "larges", "normal", "0"],
+      ["humain", "etroites", "petit", "2"],
+      ["humain", "larges", "gros", "3"],
+      ["humain", "etroites", "trapu", "0"],
+      ["nain", "etroites", "normal", "1"],
+      ["gobelin", "larges", "normal", "2"]
     ]) {
-      const s = fixState({ ...state, race, sexe, taille }, groups);
+      const s = fixState({ ...state, race, epaules, taille, poitrine }, groups);
       const frames = buildFrames(s, library);
       expect(frames.length).toBe(CREATOR_FRAMES);
       frames.forEach((g) =>
@@ -126,6 +128,33 @@ describe("Character creator", () => {
       expect(shared.length).toBeGreaterThan(0);
       shared.forEach((cell) => expect(cell[cell.length - 1].layer).toBe("nez"));
     }
+  });
+
+  it("gives a chest to any body, broad shoulders included", () => {
+    const flat = fixState(
+      { ...state, epaules: "larges", poitrine: "0" },
+      groups
+    );
+    const chest = { ...flat, poitrine: "2" };
+    const underwear = (st: typeof state) =>
+      filled(
+        layerColors(
+          buildFrame(st, library, 0),
+          "sous-vetements",
+          creatorPalette(st)
+        )
+      );
+    expect(underwear(chest)).toBeGreaterThan(underwear(flat));
+  });
+
+  it("reads a character saved with the old man and woman bodies", () => {
+    expect(
+      upgradeState({ ...DEFAULT_STATE, sexe: "f", poitrine: "3" })
+    ).toEqual({ ...DEFAULT_STATE, epaules: "etroites", poitrine: "3" });
+    const man = upgradeState({ ...DEFAULT_STATE, sexe: "h", poitrine: "2" });
+    expect(man.epaules).toBe("larges");
+    expect(man.poitrine).toBe("0");
+    expect(man.sexe).toBeUndefined();
   });
 
   it("brings back a choice missing from the library", () => {
