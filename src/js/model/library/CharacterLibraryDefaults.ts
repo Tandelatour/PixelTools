@@ -499,9 +499,27 @@ const MOUTHS: Record<string, [number, number][]> = {
 };
 /**
  * Noses, each dot [row, column, letter] on the left half (column 15 is the
- * middle), in skin shades. They stop on row 15, a row above the mouth.
+ * middle), in skin shades. They stop on row 15, a row above the mouth,
+ * except the hanging ones, whose tip comes down to the mouth.
  * Goblin noses are the ones named "Gobelin...".
  */
+// A long bridge and a heavy tip hanging down to the mouth.
+const HANGING_NOSE: [number, number, string][] = [
+  [11, 15, "j"],
+  [12, 15, "j"],
+  [13, 14, "j"],
+  [13, 15, "j"],
+  [14, 13, "j"],
+  [14, 14, "u"],
+  [14, 15, "u"],
+  [15, 13, "j"],
+  [15, 14, "u"],
+  [15, 15, "u"],
+  [16, 13, "k"],
+  [16, 14, "j"],
+  [16, 15, "j"]
+];
+
 const NOSES: Record<string, [number, number, string][]> = {
   Petit: [[14, 15, "j"]],
   Rond: [
@@ -526,6 +544,7 @@ const NOSES: Record<string, [number, number, string][]> = {
     [15, 14, "k"],
     [15, 15, "j"]
   ],
+  Pendant: HANGING_NOSE,
   Gobelin: [
     [13, 15, "j"],
     [14, 15, "j"],
@@ -543,7 +562,8 @@ const NOSES: Record<string, [number, number, string][]> = {
     [14, 14, "j"],
     [14, 15, "j"],
     [15, 15, "k"]
-  ]
+  ],
+  "Gobelin pendant": HANGING_NOSE
 };
 
 const EYES = ["Ronds", "Grands", "Points", "Avec cils", "Joyeux", "Fatigués"];

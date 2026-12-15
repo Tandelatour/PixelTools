@@ -60,14 +60,14 @@ describe("Character library", () => {
     expect(rows.some((r) => r.includes("o"))).toBe(true);
   });
 
-  it("keeps every nose a row above the mouth", () => {
+  it("keeps every nose above the mouth", () => {
     const noses = getDefaultElements().filter((el) => el.category === "Nez");
     expect(noses.length).toBeGreaterThan(5);
     noses.forEach((nose) => {
       const rows = nose.frames[0];
       const last =
         rows.length - 1 - [...rows].reverse().findIndex((r) => /[^.]/.test(r));
-      expect(last).toBeLessThanOrEqual(15);
+      expect(last).toBeLessThanOrEqual(/pendant/i.test(nose.name) ? 16 : 15);
     });
   });
 
