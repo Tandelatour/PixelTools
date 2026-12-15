@@ -25,8 +25,10 @@ one file. A character editor can later build characters from it.
   PixelTools for CosyRPG are part of the provided library (hair, beards,
   ears, eyes, mouths, underwear). The copy of such a piece still kept in
   the browser is dropped when it is the same drawing, so it is not listed
-  twice. Mouths sit a row lower than at first, where the beards leave room
-  for them.
+  twice, also when it went down a row or got the outline since. Mouths
+  and beards sit a row lower than at first, so the goblin's nose does not
+  touch the mouth. Hair and beards, drawn or not, get the outline on their
+  outer edge.
 
 ### Retouching an element
 

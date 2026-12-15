@@ -371,14 +371,15 @@ const HAIR: Record<string, Mask> = {
   }
 };
 
+// One row lower than at first, with the mouths.
 const BEARD: Record<string, Mask> = {
-  Moustache: { y: 15, r: [".............HHH"] },
+  Moustache: { y: 16, r: [".............HHH"] },
   Bouc: {
-    y: 17,
+    y: 18,
     r: ["..............HH", "..............HH", "..............oo"]
   },
   Courte: {
-    y: 14,
+    y: 15,
     r: [
       "........H.......",
       "........HH...HHH",
@@ -390,7 +391,7 @@ const BEARD: Record<string, Mask> = {
     ]
   },
   Longue: {
-    y: 14,
+    y: 15,
     r: [
       "........H.......",
       "........HH...HHH",
@@ -471,7 +472,7 @@ const BROWS: Record<string, [number, number][]> = {
     [10, 11]
   ]
 };
-// Row 17, one row lower than at first, where the beards leave room for it.
+// Row 17, one row lower than at first, so the goblin's nose does not touch it.
 const MOUTHS: Record<string, [number, number][]> = {
   Petite: [[17, 15]],
   Sourire: [
@@ -526,6 +527,9 @@ const paint = (g: Grid, mask: Mask): Grid => {
   });
   return g;
 };
+
+/** The categories whose pieces get the outline on their outer edge. */
+const OUTLINED_CATEGORIES = ["Cheveux", "Barbe"];
 
 /**
  * Hair and beards worn on the normal body: their pixels on the edge of the
@@ -885,7 +889,12 @@ const buildDefaults = (): LibraryElement[] => [
   )
 ];
 
-const drawnElement = (piece: DrawnPiece): LibraryElement =>
+/**
+ * A drawn piece as an element. Provided, drawn hair and beards get the
+ * outline on their outer edge like the generated ones; as drawn, they are
+ * the drawing kept in the browser library.
+ */
+const drawnElement = (piece: DrawnPiece, provided: boolean): LibraryElement =>
   element(
     piece.category,
     piece.name,
@@ -896,7 +905,9 @@ const drawnElement = (piece: DrawnPiece): LibraryElement =>
           g[y + i][x] = c;
         });
       });
-      return g;
+      return provided && OUTLINED_CATEGORIES.includes(piece.category)
+        ? outlined(g)
+        : g;
     })
   );
 
@@ -905,7 +916,7 @@ const drawnElement = (piece: DrawnPiece): LibraryElement =>
  * generated anchors), or after the last element of their category.
  */
 const withDrawn = (generated: LibraryElement[]): LibraryElement[] => {
-  const drawn = DRAWN_PIECES.map(drawnElement);
+  const drawn = DRAWN_PIECES.map((piece) => drawnElement(piece, true));
   const result = generated.map((el) => {
     const own = drawn.find((d) => d.id === el.id);
     return own ? { ...el, legend: own.legend, frames: own.frames } : el;
@@ -931,16 +942,17 @@ export const getDefaultElements = (): LibraryElement[] => {
 
 /**
  * The drawn pieces, by the id they had in the browser library where they
- * were drawn: their id now, and how many rows they went down since.
+ * were drawn: the drawing as it was made (in its place now, before any
+ * outline is added), and how many rows it went down since.
  */
 export const getDrawnOrigins = (): {
   from: string;
-  id: string;
+  drawing: LibraryElement;
   shift: number;
 }[] =>
   DRAWN_PIECES.map((piece) => ({
     from: piece.from,
-    id: CharacterLibrary.elementId(piece.category, piece.name),
+    drawing: drawnElement(piece, false),
     shift: piece.shift
   }));
 

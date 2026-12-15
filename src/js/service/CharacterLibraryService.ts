@@ -74,7 +74,8 @@ export class CharacterLibraryService {
   /**
    * Drop the stored elements the provided library now holds: the same
    * drawing under the same id, or a piece drawn in the browser and since
-   * taken into the provided library (maybe renamed, or moved down).
+   * taken into the provided library (maybe renamed, moved down, or with
+   * the outline added).
    */
   async dropProvidedCopies_(): Promise<void> {
     const defaults = getDefaultElements();
@@ -86,11 +87,12 @@ export class CharacterLibraryService {
         continue;
       }
       const origin = origins.find((o) => o.from === el.id);
-      const provided = origin && defaults.find((d) => d.id === origin.id);
       if (
         origin &&
-        provided &&
-        CharacterLibrary.isSameDrawing(provided, shiftDown(el, origin.shift))
+        CharacterLibrary.isSameDrawing(
+          origin.drawing,
+          shiftDown(el, origin.shift)
+        )
       ) {
         await this.database.delete(el.id);
       }

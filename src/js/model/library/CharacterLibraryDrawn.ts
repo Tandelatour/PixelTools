@@ -216,10 +216,10 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     from: "barbe/bouc",
     category: "Barbe",
     name: "Bouc",
-    shift: 0,
+    shift: 1,
     frames: [
       {
-        y: 18,
+        y: 19,
         r: ["...............HH", "...............hh", "...............hh"]
       }
     ]
@@ -228,10 +228,10 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     from: "barbe/courte",
     category: "Barbe",
     name: "Courte",
-    shift: 0,
+    shift: 1,
     frames: [
       {
-        y: 14,
+        y: 15,
         r: [
           "........H..............H",
           "........HH...HHHHHH...HH",
@@ -248,10 +248,10 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     from: "barbe/longue",
     category: "Barbe",
     name: "Longue",
-    shift: 0,
+    shift: 1,
     frames: [
       {
-        y: 14,
+        y: 15,
         r: [
           "........H..............H",
           "........HH...HHHHHH...HH",
@@ -285,10 +285,10 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     from: "barbe/longue-copie",
     category: "Barbe",
     name: "Longue 2",
-    shift: 0,
+    shift: 1,
     frames: [
       {
-        y: 15,
+        y: 16,
         r: [
           ".............HHHHHH",
           ".............H....H",
@@ -304,10 +304,10 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     from: "barbe/longue-copie-2",
     category: "Barbe",
     name: "Longue 3",
-    shift: 0,
+    shift: 1,
     frames: [
       {
-        y: 12,
+        y: 13,
         r: [
           "........H..............H",
           ".......hH..............Hh",

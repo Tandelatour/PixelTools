@@ -53,6 +53,13 @@ describe("Character library", () => {
     expect(short.anchors?.head).toEqual([0, 4]);
   });
 
+  it("outlines the edge of drawn hair, keeps the line on the forehead", () => {
+    const rows = byId("cheveux/courts").frames[0];
+    const top = rows.find((r) => r.replace(/\./g, "") !== "");
+    expect(top?.replace(/\./g, "")).toMatch(/^a+$/);
+    expect(rows.some((r) => r.includes("o"))).toBe(true);
+  });
+
   it("turns frames into rows and back", () => {
     const element = byId("cheveux/courts");
     const frame = CharacterLibrary.toFrame(element);

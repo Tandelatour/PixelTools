@@ -1,6 +1,9 @@
 import { LibraryDatabase } from "@/database/LibraryDatabase";
 import type { LibraryElement } from "@/model/library/CharacterLibrary";
-import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
+import {
+  getDefaultElements,
+  getDrawnOrigins
+} from "@/model/library/CharacterLibraryDefaults";
 import { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -147,5 +150,30 @@ describe("Character library service", () => {
     );
     expect(database.store.get("cheveux/courts")?.legend.a).toBe("#030408");
     expect(database.store.get(mouth.id)?.legend.b).toBe("#856357");
+  });
+
+  it("drops the browser copies of the pieces drawn for the library", async () => {
+    const drawn = (from: string): LibraryElement => {
+      const origin = getDrawnOrigins().find((o) => o.from === from);
+      if (!origin) {
+        throw new Error("missing " + from);
+      }
+      return { ...structuredClone(origin.drawing), id: from };
+    };
+    database.store.set("cheveux/courts", drawn("cheveux/courts"));
+    database.store.set("cheveux/longs-copie", drawn("cheveux/longs-copie"));
+    // The beard was drawn a row higher, where it sat at first.
+    const beard = drawn("barbe/courte");
+    beard.frames = beard.frames.map((rows) => [
+      ...rows.slice(1),
+      ".".repeat(beard.width)
+    ]);
+    database.store.set(beard.id, beard);
+
+    const entries = await service.list();
+    expect(database.store.size).toBe(0);
+    expect(entries.find((e) => e.id === "cheveux/courts")?.status).toBe(
+      "original"
+    );
   });
 });
