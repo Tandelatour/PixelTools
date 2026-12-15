@@ -14,7 +14,8 @@ import {
 import {
   getDefaultElements,
   getDrawnOrigins,
-  OLD_ROLE_COLORS
+  OLD_ROLE_COLORS,
+  RENAMED_BODIES
 } from "@/model/library/CharacterLibraryDefaults";
 
 /**
@@ -45,6 +46,7 @@ export class CharacterLibraryService {
    * thigh lines, the goblin's lower head).
    */
   async migrate_(): Promise<void> {
+    await this.renameBodies_();
     const stored = await this.database.list();
     const isOld = (el: LibraryElement) =>
       Object.values(el.legend).some(
@@ -69,6 +71,22 @@ export class CharacterLibraryService {
       }
     }
     await this.dropProvidedCopies_();
+  }
+
+  /** Give the stored bodies their new names (see RENAMED_BODIES). */
+  async renameBodies_(): Promise<void> {
+    const stored = await this.database.list();
+    for (const el of stored) {
+      const name = RENAMED_BODIES[el.name];
+      if (el.category !== BODY_CATEGORY || !name) {
+        continue;
+      }
+      const id = CharacterLibrary.elementId(el.category, name);
+      if (!stored.some((other) => other.id === id)) {
+        await this.database.put({ ...el, id, name });
+      }
+      await this.database.delete(el.id);
+    }
   }
 
   /**

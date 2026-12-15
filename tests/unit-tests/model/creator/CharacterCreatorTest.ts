@@ -165,7 +165,7 @@ describe("Character creator", () => {
   it("opens in the editor with one layer per piece", () => {
     const piskel = createCharacterPiskel(state, library, "Perso");
     const names = piskel.getLayers().map((layer) => layer.getName());
-    expect(names[0]).toBe("Corps – Homme normal");
+    expect(names[0]).toBe("Corps – Normal masculin");
     expect(names).toContain("Yeux – Ronds");
     expect(names).toContain("Sous-vêtements");
     // No layer for the pieces left empty, such as the hair.

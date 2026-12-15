@@ -710,18 +710,18 @@ type Body = {
 
 /** The body of each race, shoulders and build (humans only). */
 const BODY_IDS: Record<string, string> = {
-  "humain-larges-normal": "homme-normal",
-  "humain-larges-petit": "homme-petit",
-  "humain-larges-gros": "homme-gros",
-  "humain-larges-trapu": "nain",
-  "humain-etroites-normal": "femme-normale",
-  "humain-etroites-petit": "femme-petite",
-  "humain-etroites-gros": "femme-grosse",
-  "humain-etroites-trapu": "naine",
-  "nain-larges": "nain",
-  "nain-etroites": "naine",
-  "gobelin-larges": "gobelin",
-  "gobelin-etroites": "gobeline"
+  "humain-larges-normal": "normal-masculin",
+  "humain-larges-petit": "petit-masculin",
+  "humain-larges-gros": "gros-masculin",
+  "humain-larges-trapu": "nain-masculin",
+  "humain-etroites-normal": "normal-feminin",
+  "humain-etroites-petit": "petit-feminin",
+  "humain-etroites-gros": "gros-feminin",
+  "humain-etroites-trapu": "nain-feminin",
+  "nain-larges": "nain-masculin",
+  "nain-etroites": "nain-feminin",
+  "gobelin-larges": "gobelin-masculin",
+  "gobelin-etroites": "gobelin-feminin"
 };
 
 const bodyOf = function (

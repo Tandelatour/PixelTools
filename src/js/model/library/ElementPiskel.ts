@@ -10,6 +10,7 @@ import {
   type LibraryElement,
   REFERENCE_LAYER_NAME
 } from "./CharacterLibrary";
+import { RENAMED_BODIES } from "./CharacterLibraryDefaults";
 
 /** Opacity of the reference layer, so the element stands out on it. */
 export const REFERENCE_OPACITY = 0.35;
@@ -62,19 +63,31 @@ export const elementLayerName = function (element: LibraryElement): string {
   return element.category + " – " + element.name;
 };
 
+/** A layer name with a former body name ("Corps – Nain") brought up to date. */
+const currentBodyName = (layerName: string): string => {
+  const prefix = BODY_CATEGORY + " – ";
+  if (layerName.startsWith(prefix)) {
+    const name = layerName.slice(prefix.length);
+    return prefix + (RENAMED_BODIES[name] ?? name);
+  }
+  return RENAMED_BODIES[layerName] ?? layerName;
+};
+
 /**
  * The body a sprite is built on: its topmost layer named after a body of the
- * library ("Corps – Nain", or "Nain" when the body was opened).
+ * library ("Corps – Nain masculin", or "Nain masculin" when the body was
+ * opened), or after its former name.
  */
 export const findBody = function (
   layerNames: string[],
   bodies: LibraryElement[]
 ): LibraryElement | undefined {
   for (let i = layerNames.length - 1; i >= 0; i--) {
+    const names = [layerNames[i], currentBodyName(layerNames[i])];
     const body = bodies.find(
       (el) =>
         el.category === BODY_CATEGORY &&
-        (layerNames[i] === elementLayerName(el) || layerNames[i] === el.name)
+        (names.includes(elementLayerName(el)) || names.includes(el.name))
     );
     if (body) {
       return body;

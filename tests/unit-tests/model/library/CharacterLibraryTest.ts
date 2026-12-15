@@ -46,8 +46,8 @@ describe("Character library", () => {
   });
 
   it("makes short bodies 4 rows lower at the head", () => {
-    const normal = byId("corps/homme-normal");
-    const short = byId("corps/nain");
+    const normal = byId("corps/normal-masculin");
+    const short = byId("corps/nain-masculin");
     const firstRow = (rows: string[]) => rows.findIndex((r) => r.includes("a"));
     expect(firstRow(short.frames[0]) - firstRow(normal.frames[0])).toBe(4);
     expect(short.anchors?.head).toEqual([0, 4]);

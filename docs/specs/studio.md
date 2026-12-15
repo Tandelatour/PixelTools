@@ -52,7 +52,7 @@ character library.
   narrow shoulders, and its chest if it was a woman.
 - `studio.creator-open` "Open in the editor", after the same confirmation
   as a new sprite, replaces the sprite with the character: 8 frames of
-  32×48, one layer per piece, named like "Corps – Homme normal" or
+  32×48, one layer per piece, named like "Corps – Normal masculin" or
   "Yeux – Ronds", bottom first. A piece hidden by another keeps all its
   pixels on its own layer. Empty pieces get no layer. The character grid
   is turned on.

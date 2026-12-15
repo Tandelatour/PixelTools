@@ -134,7 +134,7 @@ describe("Character library service", () => {
   });
 
   it("recolors elements saved with the old colors, drops old bodies", async () => {
-    const oldBody = structuredClone(original("corps/gobelin"));
+    const oldBody = structuredClone(original("corps/gobelin-masculin"));
     oldBody.legend = { ...oldBody.legend, a: "#2E1816" };
     oldBody.anchors = { head: [0, 4], hips: [0, 2] };
     database.store.set(oldBody.id, oldBody);
@@ -144,8 +144,8 @@ describe("Character library service", () => {
     database.store.set(oldMouth.id, oldMouth);
 
     const entries = await service.list();
-    expect(database.store.has("corps/gobelin")).toBe(false);
-    expect(entries.find((e) => e.id === "corps/gobelin")?.status).toBe(
+    expect(database.store.has("corps/gobelin-masculin")).toBe(false);
+    expect(entries.find((e) => e.id === "corps/gobelin-masculin")?.status).toBe(
       "original"
     );
     expect(database.store.get("cheveux/courts")?.legend.a).toBe("#030408");
@@ -175,5 +175,22 @@ describe("Character library service", () => {
     expect(entries.find((e) => e.id === "cheveux/courts")?.status).toBe(
       "original"
     );
+  });
+
+  it("gives a body saved under its former name the new one", async () => {
+    const body = structuredClone(original("corps/normal-feminin"));
+    body.frames[0][0] = "a" + body.frames[0][0].slice(1);
+    database.store.set("corps/femme-normale", {
+      ...body,
+      id: "corps/femme-normale",
+      name: "Femme normale"
+    });
+
+    const entries = await service.list();
+    expect(database.store.has("corps/femme-normale")).toBe(false);
+    expect(database.store.get("corps/normal-feminin")?.name).toBe(
+      "Normal féminin"
+    );
+    expect(entries.some((e) => e.id === "corps/femme-normale")).toBe(false);
   });
 });

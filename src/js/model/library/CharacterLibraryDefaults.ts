@@ -915,20 +915,22 @@ const goblinBody = () => {
   GOBLIN_HEAD.forEach((row, i) => {
     g[GOBLIN_HEAD_Y + i] = [...row];
   });
-  return element("Corps", "Gobelin", [g], { anchors: GOBLIN_ANCHORS });
+  return element("Corps", "Gobelin masculin", [g], {
+    anchors: GOBLIN_ANCHORS
+  });
 };
 
 const buildDefaults = (): LibraryElement[] => [
-  body("Homme normal", false, false, false),
-  body("Homme petit", false, false, true),
-  body("Homme gros", false, true, false),
-  body("Femme normale", true, false, false),
-  body("Femme petite", true, false, true),
-  body("Femme grosse", true, true, false),
-  body("Nain", false, true, true),
-  body("Naine", true, true, true),
+  body("Normal masculin", false, false, false),
+  body("Petit masculin", false, false, true),
+  body("Gros masculin", false, true, false),
+  body("Normal féminin", true, false, false),
+  body("Petit féminin", true, false, true),
+  body("Gros féminin", true, true, false),
+  body("Nain masculin", false, true, true),
+  body("Nain féminin", true, true, true),
   goblinBody(),
-  body("Gobeline", true, false, true),
+  body("Gobelin féminin", true, false, true),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
     element("Cheveux", name, [outlined(paint(emptyGrid(), HAIR[name]))])
@@ -1040,9 +1042,26 @@ export const getDrawnOrigins = (): {
     shift: piece.shift
   }));
 
+/**
+ * The former names of the bodies, named after a man or a woman, and their
+ * names now: masculine or feminine, like the rest of the body choices.
+ */
+export const RENAMED_BODIES: Record<string, string> = {
+  "Homme normal": "Normal masculin",
+  "Homme petit": "Petit masculin",
+  "Homme gros": "Gros masculin",
+  "Femme normale": "Normal féminin",
+  "Femme petite": "Petit féminin",
+  "Femme grosse": "Gros féminin",
+  Nain: "Nain masculin",
+  Naine: "Nain féminin",
+  Gobelin: "Gobelin masculin",
+  Gobeline: "Gobelin féminin"
+};
+
 /** What a face piece is shown on when opened: a dressed body with a face. */
 export const REFERENCE_PARTS: string[] = [
-  "corps/homme-normal",
+  "corps/normal-masculin",
   "sous-vetements/calecon",
   "yeux/ronds",
   "sourcils/normaux",

@@ -60,6 +60,9 @@ describe("Element layer", () => {
     expect(body).toBe(shortBody);
     expect(findBody(["Nain"], [shortBody])).toBe(shortBody);
     expect(findBody(["Calque 1"], [shortBody])).toBeUndefined();
+    // A sprite made before the bodies were renamed.
+    const renamed = { ...shortBody, name: "Nain masculin" };
+    expect(findBody(["Corps – Nain"], [renamed])).toBe(renamed);
     const layer = createElementLayer(hair, "x", 2, 2, 1, body);
     expect(layer.getFrameAt(0).getPixel(0, 1)).toBe(red);
   });
