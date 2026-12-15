@@ -6,12 +6,14 @@ import {
   type LibraryElement,
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
+import { DRAWN_PIECES, type DrawnPiece } from "./CharacterLibraryDrawn";
 
 /**
  * The library provided with PixelTools: the pieces of the CosyRPG character
  * creator, cut into elements. The body outline was drawn by hand in
  * PixelTools; the other pieces are drawn here as rows of letters. Only the
  * left half of symmetric pieces is written, the right half is its mirror.
+ * Pieces drawn by hand in PixelTools come from CharacterLibraryDrawn.
  *
  * Letters, in the "role" colors (see CHARACTER_ROLE_COLORS):
  * a outline, u j k skin (base, shade, dark), r cheeks, p mouth, w white,
@@ -469,28 +471,29 @@ const BROWS: Record<string, [number, number][]> = {
     [10, 11]
   ]
 };
+// Row 17, one row lower than at first, where the beards leave room for it.
 const MOUTHS: Record<string, [number, number][]> = {
-  Petite: [[16, 15]],
+  Petite: [[17, 15]],
   Sourire: [
-    [16, 14],
-    [17, 15]
+    [17, 14],
+    [18, 15]
   ],
   "Grand sourire": [
-    [16, 14],
-    [16, 15],
-    [17, 15]
+    [17, 14],
+    [17, 15],
+    [18, 15]
   ],
   Neutre: [
-    [16, 14],
-    [16, 15]
-  ],
-  Surprise: [
-    [16, 15],
+    [17, 14],
     [17, 15]
   ],
+  Surprise: [
+    [17, 15],
+    [18, 15]
+  ],
   Triste: [
-    [16, 15],
-    [17, 14]
+    [17, 15],
+    [18, 14]
   ]
 };
 const EYES = ["Ronds", "Grands", "Points", "Avec cils", "Joyeux", "Fatigués"];
@@ -882,15 +885,64 @@ const buildDefaults = (): LibraryElement[] => [
   )
 ];
 
+const drawnElement = (piece: DrawnPiece): LibraryElement =>
+  element(
+    piece.category,
+    piece.name,
+    piece.frames.map(({ y, r }) => {
+      const g = emptyGrid();
+      r.forEach((line, i) => {
+        [...line].forEach((c, x) => {
+          g[y + i][x] = c;
+        });
+      });
+      return g;
+    })
+  );
+
+/**
+ * The generated elements, with the drawn ones in their place (keeping the
+ * generated anchors), or after the last element of their category.
+ */
+const withDrawn = (generated: LibraryElement[]): LibraryElement[] => {
+  const drawn = DRAWN_PIECES.map(drawnElement);
+  const result = generated.map((el) => {
+    const own = drawn.find((d) => d.id === el.id);
+    return own ? { ...el, legend: own.legend, frames: own.frames } : el;
+  });
+  drawn
+    .filter((d) => !generated.some((el) => el.id === d.id))
+    .forEach((d) => {
+      const last = result.map((el) => el.category).lastIndexOf(d.category);
+      result.splice(last + 1, 0, d);
+    });
+  return result;
+};
+
 let defaults: LibraryElement[] | null = null;
 
 /** The provided elements, built once. */
 export const getDefaultElements = (): LibraryElement[] => {
   if (!defaults) {
-    defaults = buildDefaults();
+    defaults = withDrawn(buildDefaults());
   }
   return defaults;
 };
+
+/**
+ * The drawn pieces, by the id they had in the browser library where they
+ * were drawn: their id now, and how many rows they went down since.
+ */
+export const getDrawnOrigins = (): {
+  from: string;
+  id: string;
+  shift: number;
+}[] =>
+  DRAWN_PIECES.map((piece) => ({
+    from: piece.from,
+    id: CharacterLibrary.elementId(piece.category, piece.name),
+    shift: piece.shift
+  }));
 
 /** What a face piece is shown on when opened: a dressed body with a face. */
 export const REFERENCE_PARTS: string[] = [

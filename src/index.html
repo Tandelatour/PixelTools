@@ -32,6 +32,8 @@
       <span style="top:45%">Loading PixelTools ...</span>
   </div>
   @@include('templates/debug-header.html', {})
+  <button type="button" class="studio-home-button header-home" data-test-id="studio-home-button">Home</button>
+  @@include('templates/studio.html', {})
 
   <!-- the comment below indicates the beginning of markup reused by the editor integrated in piskelapp.com -->
   <!-- do not delete, do not move :) -->
@@ -45,6 +47,9 @@
     </button>
     <button type="button" class="mobile-toolbar-button" data-mobile-action="redo" aria-label="Redo">
       <span class="mobile-toolbar-glyph">&#8631;</span>
+    </button>
+    <button type="button" class="mobile-toolbar-button studio-home-button" aria-label="Home">
+      <span class="mobile-toolbar-glyph">&#8962;</span><span class="mobile-toolbar-label">Home</span>
     </button>
     <span class="mobile-toolbar-spacer"></span>
     <button type="button" class="mobile-toolbar-button pwa-install-button" data-pwa-install aria-label="Install PixelTools as an app" title="Install PixelTools as an app">

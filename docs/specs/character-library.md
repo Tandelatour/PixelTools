@@ -21,6 +21,12 @@ one file. A character editor can later build characters from it.
   blink), eyebrows, mouths, noses, cheeks, glasses and underwear. They are
   drawn with the "Character – roles" palette, which the palettes list
   offers.
+- `character-library.drawn` The pieces drawn or retouched by hand in
+  PixelTools for CosyRPG are part of the provided library (hair, beards,
+  ears, eyes, mouths, underwear). The copy of such a piece still kept in
+  the browser is dropped when it is the same drawing, so it is not listed
+  twice. Mouths sit a row lower than at first, where the beards leave room
+  for them.
 
 ### Retouching an element
 

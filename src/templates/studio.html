@@ -1,0 +1,142 @@
+<div id="studio" class="studio" data-test-id="studio" hidden>
+  <section
+    class="studio-home"
+    data-studio-screen="home"
+    aria-labelledby="studio-home-title"
+  >
+    <header class="studio-home-head">
+      <h1 class="studio-title" id="studio-home-title">PixelTools</h1>
+      <p class="studio-subtitle">The workshop of the game's images.</p>
+    </header>
+    <div class="studio-tiles">
+      <button
+        type="button"
+        class="studio-tile"
+        data-studio-action="draw"
+        data-studio-focus
+        data-test-id="studio-draw"
+      >
+        <span
+          class="studio-tile-art studio-tile-art-draw"
+          aria-hidden="true"
+        ></span>
+        <span class="studio-tile-title">Draw</span>
+        <span class="studio-tile-text"
+          >The editor: layers, frames and tools.</span
+        >
+      </button>
+      <button
+        type="button"
+        class="studio-tile"
+        data-studio-action="creator"
+        data-test-id="studio-creator"
+      >
+        <span class="studio-tile-art" aria-hidden="true">
+          <canvas class="studio-tile-preview" width="32" height="48"></canvas>
+        </span>
+        <span class="studio-tile-title">Create a character</span>
+        <span class="studio-tile-text"
+          >Pick a body, a face and hair, then open it in the editor.</span
+        >
+      </button>
+      <button
+        type="button"
+        class="studio-tile"
+        data-studio-action="library"
+        data-test-id="studio-library"
+      >
+        <span
+          class="studio-tile-art studio-tile-art-library"
+          aria-hidden="true"
+        ></span>
+        <span class="studio-tile-title">Library</span>
+        <span class="studio-tile-text"
+          >The pieces characters are made of, to retouch and grow.</span
+        >
+      </button>
+    </div>
+  </section>
+
+  <section
+    class="studio-creator"
+    data-studio-screen="creator"
+    aria-labelledby="studio-creator-title"
+    hidden
+  >
+    <header class="studio-bar">
+      <button
+        type="button"
+        class="studio-button studio-button-ghost"
+        data-studio-action="home"
+        data-studio-focus
+      >
+        &larr; Home
+      </button>
+      <h2 class="studio-bar-title" id="studio-creator-title">
+        Character creator
+      </h2>
+      <div class="studio-bar-actions">
+        <button
+          type="button"
+          class="studio-button studio-button-ghost"
+          data-studio-action="random"
+        >
+          Random
+        </button>
+        <button
+          type="button"
+          class="studio-button studio-button-ghost"
+          data-studio-action="reset"
+        >
+          Start again
+        </button>
+        <button
+          type="button"
+          class="studio-button"
+          data-studio-action="open"
+          data-test-id="studio-open"
+        >
+          Open in the editor
+        </button>
+      </div>
+    </header>
+    <div class="studio-creator-body">
+      <div class="studio-stage">
+        <div class="studio-scene studio-bg-grass">
+          <canvas
+            class="studio-big"
+            width="32"
+            height="48"
+            aria-label="Animated preview of the character"
+          ></canvas>
+        </div>
+        <div class="studio-stage-row">
+          <button
+            type="button"
+            class="studio-button studio-button-ghost studio-play"
+            data-studio-action="play"
+            aria-pressed="true"
+          >
+            Pause
+          </button>
+          <div class="studio-choice-row" aria-label="Background">
+            <button type="button" class="studio-chip" data-background="grass">
+              Grass
+            </button>
+            <button type="button" class="studio-chip" data-background="check">
+              Checkerboard
+            </button>
+            <button type="button" class="studio-chip" data-background="night">
+              Night
+            </button>
+          </div>
+        </div>
+        <div class="studio-strip"></div>
+        <p class="studio-note">
+          Colors used: <span class="studio-color-count"></span>
+        </p>
+      </div>
+      <div class="studio-options" aria-label="Character choices"></div>
+    </div>
+  </section>
+</div>

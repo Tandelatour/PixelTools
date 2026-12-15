@@ -35,6 +35,7 @@ reviewing a change, or writing a test.
 | [undo-redo.md](undo-redo.md) | History behavior |
 | [editor.md](editor.md) | Startup and new sprite, dialogs, notifications, progress bar |
 | [character-library.md](character-library.md) | Library of character pieces: browse, retouch, add a layer, reset, delete, export, import |
+| [studio.md](studio.md) | Home screen and character creator: build a character from the library, open it in the editor |
 
 ## Claim ids
 

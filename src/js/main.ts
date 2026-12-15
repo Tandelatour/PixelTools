@@ -20,6 +20,7 @@ import { ProgressBarController } from "./controller/ProgressBarController";
 import { ToolController } from "./controller/ToolController";
 import { TransformationsController } from "./controller/TransformationsController";
 import { CharacterLibraryPanelController } from "./controller/CharacterLibraryPanelController";
+import { StudioController } from "./controller/StudioController";
 import { UserWarningController } from "./controller/UserWarningController";
 import { DialogsController } from "./controller/dialogs/DialogsController";
 import { PiskelController } from "./controller/piskel/PiskelController";
@@ -242,6 +243,13 @@ function init(): void {
   );
   app.characterLibraryPanelController = characterLibraryPanelController;
   characterLibraryPanelController.init();
+
+  // The home screen, shown over the editor at start.
+  const studioController = new StudioController(
+    piskelController,
+    app.characterLibraryService
+  );
+  studioController.init();
 
   const progressBarController = new ProgressBarController();
   app.progressBarController = progressBarController;

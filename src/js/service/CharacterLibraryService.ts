@@ -8,10 +8,12 @@ import {
   LIBRARY_VERSION,
   type LibraryElement,
   type LibraryEntry,
-  type LibraryExport
+  type LibraryExport,
+  TRANSPARENT_CHAR
 } from "@/model/library/CharacterLibrary";
 import {
   getDefaultElements,
+  getDrawnOrigins,
   OLD_ROLE_COLORS
 } from "@/model/library/CharacterLibraryDefaults";
 
@@ -64,6 +66,33 @@ export class CharacterLibraryService {
         await this.database.delete(el.id);
       } else {
         await this.database.put(recolored);
+      }
+    }
+    await this.dropProvidedCopies_();
+  }
+
+  /**
+   * Drop the stored elements the provided library now holds: the same
+   * drawing under the same id, or a piece drawn in the browser and since
+   * taken into the provided library (maybe renamed, or moved down).
+   */
+  async dropProvidedCopies_(): Promise<void> {
+    const defaults = getDefaultElements();
+    const origins = getDrawnOrigins();
+    for (const el of await this.database.list()) {
+      const same = defaults.find((d) => d.id === el.id);
+      if (same && CharacterLibrary.isSameDrawing(same, el)) {
+        await this.database.delete(el.id);
+        continue;
+      }
+      const origin = origins.find((o) => o.from === el.id);
+      const provided = origin && defaults.find((d) => d.id === origin.id);
+      if (
+        origin &&
+        provided &&
+        CharacterLibrary.isSameDrawing(provided, shiftDown(el, origin.shift))
+      ) {
+        await this.database.delete(el.id);
       }
     }
   }
@@ -204,6 +233,15 @@ export class CharacterLibraryService {
     return elements.length;
   }
 }
+
+/** The element moved down `rows` rows, its bottom rows dropped. */
+const shiftDown = (element: LibraryElement, rows: number): LibraryElement => ({
+  ...element,
+  frames: element.frames.map((lines) => [
+    ...Array<string>(rows).fill(TRANSPARENT_CHAR.repeat(element.width)),
+    ...lines.slice(0, lines.length - rows)
+  ])
+});
 
 const stripStatus = (
   element: LibraryElement | LibraryEntry
