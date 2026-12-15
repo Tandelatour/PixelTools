@@ -27,8 +27,10 @@ one file. A character editor can later build characters from it.
   the browser is dropped when it is the same drawing, so it is not listed
   twice, also when it went down a row or got the outline since. Mouths
   and beards sit a row lower than at first, so the goblin's nose does not
-  touch the mouth. Hair and beards, drawn or not, get the outline on their
-  outer edge.
+  touch the mouth; the short noses then came down a row too, to just above
+  the mouth. Hair and beards, drawn or not, get the outline on their outer
+  edge. In the Studio creator, a beard follows the chest under the chin, so
+  it ends at the same place on every body (a goblin's head sits lower).
 
 ### Retouching an element
 

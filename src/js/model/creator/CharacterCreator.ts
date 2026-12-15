@@ -147,6 +147,8 @@ const ROLE_OF_COLOR: Record<string, string> = (() => {
 /* ---------- Library ---------- */
 
 /** Piece categories, in drawing order, and the label of their empty choice. */
+/** The first row under the chin, on the normal body. */
+const BEARD_CHIN = 23;
 const FACE_BEFORE_EYES = ["cheveux", "barbe", "oreilles", "sourcils"];
 // The nose comes after the mouth: a witch's nose goes over it.
 const FACE_AFTER_EYES = ["joues", "bouche", "nez", "lunettes"];
@@ -796,12 +798,12 @@ export const buildFrame = function (
     px,
     py
   );
+  // On a short body, the chest has two rows less (27 and 28).
+  const cy = body.chest;
+  const chest: Shift =
+    cy === py ? cy : (y) => (y < 27 ? cy : y < 29 ? null : py);
   // Any body can have a chest.
   if (state.poitrine !== "0") {
-    // On a short body, the chest has two rows less (27 and 28).
-    const cy = body.chest;
-    const chest: Shift =
-      cy === py ? cy : (y) => (y < 27 ? cy : y < 29 ? null : py);
     paint(
       g,
       pieceOf(library, `${UNDERWEAR}/brassiere-${state.poitrine}${large}`),
@@ -826,8 +828,29 @@ export const buildFrame = function (
     }
   }
 
+  // Under the chin, a beard follows the chest: it ends at the same place on
+  // every body, even where the head sits lower (goblins) or the body is
+  // shorter.
+  const beard: Shift =
+    hy === cy && cy === py
+      ? hy
+      : (y) =>
+          y < BEARD_CHIN
+            ? hy
+            : y < BEARD_CHIN + hy - cy
+              ? null
+              : typeof chest === "number"
+                ? chest
+                : chest(y);
   const face = (slug: string, frameIndex = 0) =>
-    paint(g, pieceOf(library, state[slug] ?? NONE), slug, frameIndex, hx, hy);
+    paint(
+      g,
+      pieceOf(library, state[slug] ?? NONE),
+      slug,
+      frameIndex,
+      hx,
+      slug === "barbe" ? beard : hy
+    );
   FACE_BEFORE_EYES.forEach((slug) => face(slug));
   const eyes = pieceOf(library, state.yeux ?? NONE);
   const closed = !walk && (f === 5 || f === 6);

@@ -711,9 +711,10 @@ const MOUTHS: Record<string, [number, number][]> = {
 };
 /**
  * Noses, each dot [row, column, letter] on the left half (column 15 is the
- * middle), in skin shades. They stop on row 15, a row above the mouth,
- * except the hanging ones, whose tip comes down to the mouth, and the
- * witch ones, which go over the mouth (the nose is drawn above it).
+ * middle), in skin shades, written a row higher than they are drawn (see
+ * noseGrid): they stop just above the mouth, except the hanging ones, whose
+ * tip comes down to the mouth, and the witch ones, which go over the mouth
+ * (the nose is drawn above it).
  * Goblin noses are the ones named "Gobelin...".
  */
 // A long bridge and a heavy, outlined tip hanging down to the mouth.
@@ -1071,9 +1072,11 @@ const dotsGrid = (dots: [number, number][], c: string): Grid => {
   return g;
 };
 
+/** Noses come down a row, to the mouth, except the ones already reaching it. */
 const noseGrid = (dots: [number, number, string][]): Grid => {
   const g = emptyGrid();
-  dots.forEach(([y, x, c]) => both(g, y, x, c));
+  const down = dots.some(([y]) => y > 15) ? 0 : 1;
+  dots.forEach(([y, x, c]) => both(g, y + down, x, c));
   return g;
 };
 

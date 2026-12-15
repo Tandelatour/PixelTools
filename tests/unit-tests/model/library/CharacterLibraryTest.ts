@@ -69,7 +69,8 @@ describe("Character library", () => {
       const rows = nose.frames[0];
       const last =
         rows.length - 1 - [...rows].reverse().findIndex((r) => /[^.]/.test(r));
-      expect(last).toBeLessThanOrEqual(/pendant/i.test(nose.name) ? 16 : 15);
+      // The mouth is on row 17.
+      expect(last).toBeLessThanOrEqual(16);
     });
   });
 
