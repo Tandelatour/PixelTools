@@ -35,6 +35,10 @@ character library.
   open to every body: no piece depends on the shoulders. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
+- `studio.creator-tabs` The choices are sorted in tabs: Body, Face, Hair,
+  Extras (glasses and the categories the user added) and Animation. Only
+  the choices of one tab show; they scroll beside the preview. On a phone
+  the preview sits small at the top, without the frames.
 - `studio.creator-animation` The character is shown on 8 frames of 32×48:
   idle (breathing, and a blink on frames 6 and 7) or a walk seen from the
   front, where each foot lifts a pixel, shows its sole at the top of the

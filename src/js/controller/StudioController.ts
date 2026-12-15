@@ -46,6 +46,25 @@ const cropOf = (category: string): [number, number, number, number] =>
       ? [7, 7, 18, 14]
       : [0, 0, 32, 48];
 
+/**
+ * The tabs of the creator, with the groups each one shows. A group in none
+ * of them (a category the user added to the library) goes in the last but
+ * one, with the glasses.
+ */
+const TABS: [string, string, string[]][] = [
+  ["corps", "Body", ["race", "epaules", "taille", "poitrine", "peau", "linge"]],
+  [
+    "visage",
+    "Face",
+    ["yeux", "sourcils", "bouche", "nez", "joues", "oreilles"]
+  ],
+  ["cheveux", "Hair", ["cheveux", "couleur", "barbe"]],
+  ["extras", "Extras", ["lunettes"]],
+  ["animation", "Animation", ["anim", "respiration"]]
+];
+const tabOf = (key: string): string =>
+  TABS.find(([, , keys]) => keys.includes(key))?.[0] ?? "extras";
+
 type Screen = "home" | "creator";
 
 /**
@@ -61,6 +80,7 @@ export class StudioController {
   state_: CreatorState = { ...DEFAULT_STATE };
   frames_: LayeredGrid[] = [];
   current_ = 0;
+  tab_: string = TABS[0][0];
   playing_ = true;
   timer_: number | undefined;
 
@@ -171,6 +191,11 @@ export class StudioController {
       this.onAction_(action.dataset.studioAction ?? "");
       return;
     }
+    const tab = target.closest<HTMLElement>("[data-tab]");
+    if (tab) {
+      this.showTab_(tab.dataset.tab ?? TABS[0][0]);
+      return;
+    }
     const choice = target.closest<HTMLElement>("[data-key]");
     if (choice?.dataset.key !== undefined) {
       this.choose_(choice.dataset.key, choice.dataset.value ?? NONE);
@@ -242,8 +267,12 @@ export class StudioController {
     this.rebuild_();
   }
 
-  /** The choice buttons, with the thumbnails of the library pieces. */
+  /** The tabs, and the choice buttons with the thumbnails of the pieces. */
   renderOptions_(): void {
+    const tabs = TABS.map(
+      ([tab, label]) =>
+        `<button type="button" class="studio-tab" role="tab" data-tab="${tab}">${escapeHtml(I18n.t(label))}</button>`
+    ).join("");
     const html = this.groups_
       .map((group) => {
         const title = `<h3 class="studio-group-title">${escapeHtml(I18n.t(group.label))}</h3>`;
@@ -263,10 +292,27 @@ export class StudioController {
           .join("");
         const list =
           group.kind === "pieces" ? "studio-pieces" : "studio-choice-row";
-        return `<div class="studio-group">${title}<div class="${list}">${buttons}</div></div>`;
+        return `<div class="studio-group" data-group-tab="${tabOf(group.key)}">${title}<div class="${list}">${buttons}</div></div>`;
       })
       .join("");
-    this.el_(".studio-options").innerHTML = html;
+    this.el_(".studio-options").innerHTML =
+      `<div class="studio-tabs" role="tablist">${tabs}</div><div class="studio-panel">${html}</div>`;
+    this.showTab_(this.tab_);
+  }
+
+  /** Show the groups of one tab. */
+  showTab_(tab: string): void {
+    this.tab_ = tab;
+    this.root()
+      .querySelectorAll<HTMLElement>("[data-tab]")
+      .forEach((button) =>
+        button.setAttribute("aria-selected", String(button.dataset.tab === tab))
+      );
+    this.root()
+      .querySelectorAll<HTMLElement>("[data-group-tab]")
+      .forEach((group) => {
+        group.hidden = group.dataset.groupTab !== tab;
+      });
   }
 
   /** Rebuild the 8 frames, the thumbnails and the pressed buttons. */

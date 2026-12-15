@@ -432,6 +432,8 @@ const french: Record<string, string> = {
   Beige: "Beige",
   White: "Blanc",
   Animation: "Animation",
+  Face: "Visage",
+  Extras: "Accessoires",
   Idle: "Attente",
   "Walk (front)": "Marche (de face)",
   "Breathing (idle)": "Respiration (attente)",
