@@ -15,7 +15,8 @@ import {
  *
  * Letters, in the "role" colors (see CHARACTER_ROLE_COLORS):
  * a outline, u j k skin (base, shade, dark), r cheeks, p mouth, w white,
- * s z cloth (base, shade), H h o hair (base, shade, dark).
+ * s z cloth (base, shade), H h o hair (base, shade, dark). Hair and beards
+ * get the outline on their outer edge (see outlined).
  */
 
 /**
@@ -423,14 +424,15 @@ const GLASSES: Record<string, Mask> = {
   }
 };
 
+// The skin of the ears runs into the head: no outline where they meet.
 const GOBLIN_EARS: Mask = {
   y: 9,
   r: [
     ".aa.............",
     ".ajaa...........",
     "..ajuaaa........",
-    "..akjuua........",
-    "...akjua........",
+    "..akjuuuu.......",
+    "...akjuuu.......",
     "....aaaa........"
   ]
 };
@@ -516,6 +518,40 @@ const paint = (g: Grid, mask: Mask): Grid => {
         g[mask.y + i][x] = row[x];
       }
     }
+  });
+  return g;
+};
+
+/**
+ * Hair and beards worn on the normal body: their pixels on the edge of the
+ * character (next to an empty pixel) become outline, so they get the same
+ * dark contour as the body. The dark hair line over the face stays brown.
+ */
+const outlined = (g: Grid): Grid => {
+  const body = bodyGrid(false, false);
+  const empty = (y: number, x: number) =>
+    y < 0 ||
+    y >= LIBRARY_HEIGHT ||
+    x < 0 ||
+    x >= LIBRARY_WIDTH ||
+    (g[y][x] === TRANSPARENT_CHAR && body[y][x] === TRANSPARENT_CHAR);
+  const edge: [number, number][] = [];
+  g.forEach((row, y) =>
+    row.forEach((c, x) => {
+      if (
+        c !== TRANSPARENT_CHAR &&
+        c !== "s" &&
+        (empty(y - 1, x) ||
+          empty(y + 1, x) ||
+          empty(y, x - 1) ||
+          empty(y, x + 1))
+      ) {
+        edge.push([y, x]);
+      }
+    })
+  );
+  edge.forEach(([y, x]) => {
+    g[y][x] = "a";
   });
   return g;
 };
@@ -791,10 +827,10 @@ const buildDefaults = (): LibraryElement[] => [
   body("Gobeline", true, false, true),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
-    element("Cheveux", name, [paint(emptyGrid(), HAIR[name])])
+    element("Cheveux", name, [outlined(paint(emptyGrid(), HAIR[name]))])
   ),
   ...Object.keys(BEARD).map((name) =>
-    element("Barbe", name, [paint(emptyGrid(), BEARD[name])])
+    element("Barbe", name, [outlined(paint(emptyGrid(), BEARD[name]))])
   ),
   ...EYES.map((name) =>
     element("Yeux", name, [eyesGrid(name, false), eyesGrid(name, true)])
