@@ -1,0 +1,22 @@
+# Toujours LF dans le dépôt et à l'extraction, quel que soit core.autocrlf
+# (Biome exige lineEnding "lf" : sinon le pre-commit échoue sous Windows).
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion de fins de ligne
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.ai binary
+*.pdn binary
+*.psd binary
+*.evb binary
+*.eot binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.pdf binary
