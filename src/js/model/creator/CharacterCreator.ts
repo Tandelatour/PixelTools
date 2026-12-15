@@ -417,11 +417,17 @@ export const randomState = function (
   next.peau = pick(
     Object.keys(SKINS).filter((skin) => GREEN_SKINS.includes(skin) === goblin)
   );
-  const goblinEars = (groups.find((g) => g.key === "oreilles")?.choices ?? [])
-    .map((choice) => choice.value)
-    .filter(isGoblinPiece);
+  const pieces = (key: string) =>
+    (groups.find((g) => g.key === key)?.choices ?? [])
+      .map((choice) => choice.value)
+      .filter((value) => value !== NONE);
+  const goblinEars = pieces("oreilles").filter(isGoblinPiece);
   next.oreilles = goblin && goblinEars.length ? pick(goblinEars) : NONE;
-  next.nez = goblin ? "nez/gobelin" : pick([NONE, "nez/petit"]);
+  const goblinNoses = pieces("nez").filter(isGoblinPiece);
+  next.nez =
+    goblin && goblinNoses.length
+      ? pick(goblinNoses)
+      : pick([NONE, ...pieces("nez").filter((id) => !isGoblinPiece(id))]);
   if (next.sexe === "f" || random() < 0.5) {
     next.barbe = NONE;
   }

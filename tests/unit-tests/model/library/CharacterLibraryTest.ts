@@ -60,6 +60,17 @@ describe("Character library", () => {
     expect(rows.some((r) => r.includes("o"))).toBe(true);
   });
 
+  it("keeps every nose a row above the mouth", () => {
+    const noses = getDefaultElements().filter((el) => el.category === "Nez");
+    expect(noses.length).toBeGreaterThan(5);
+    noses.forEach((nose) => {
+      const rows = nose.frames[0];
+      const last =
+        rows.length - 1 - [...rows].reverse().findIndex((r) => /[^.]/.test(r));
+      expect(last).toBeLessThanOrEqual(15);
+    });
+  });
+
   it("turns frames into rows and back", () => {
     const element = byId("cheveux/courts");
     const frame = CharacterLibrary.toFrame(element);

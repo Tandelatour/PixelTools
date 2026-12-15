@@ -497,6 +497,55 @@ const MOUTHS: Record<string, [number, number][]> = {
     [18, 14]
   ]
 };
+/**
+ * Noses, each dot [row, column, letter] on the left half (column 15 is the
+ * middle), in skin shades. They stop on row 15, a row above the mouth.
+ * Goblin noses are the ones named "Gobelin...".
+ */
+const NOSES: Record<string, [number, number, string][]> = {
+  Petit: [[14, 15, "j"]],
+  Rond: [
+    [13, 15, "j"],
+    [14, 14, "j"],
+    [14, 15, "j"]
+  ],
+  Pointu: [
+    [12, 15, "j"],
+    [13, 15, "j"],
+    [14, 15, "k"]
+  ],
+  Retroussé: [
+    [13, 15, "j"],
+    [14, 14, "k"],
+    [14, 15, "j"]
+  ],
+  Gros: [
+    [13, 15, "j"],
+    [14, 14, "j"],
+    [14, 15, "j"],
+    [15, 14, "k"],
+    [15, 15, "j"]
+  ],
+  Gobelin: [
+    [13, 15, "j"],
+    [14, 15, "j"],
+    [15, 15, "k"]
+  ],
+  "Gobelin crochu": [
+    [12, 15, "j"],
+    [13, 15, "j"],
+    [14, 15, "j"],
+    [15, 14, "k"],
+    [15, 15, "j"]
+  ],
+  "Gobelin rond": [
+    [13, 15, "j"],
+    [14, 14, "j"],
+    [14, 15, "j"],
+    [15, 15, "k"]
+  ]
+};
+
 const EYES = ["Ronds", "Grands", "Points", "Avec cils", "Joyeux", "Fatigués"];
 
 const mirror = (half: string): string => half + [...half].reverse().join("");
@@ -770,6 +819,12 @@ const dotsGrid = (dots: [number, number][], c: string): Grid => {
   return g;
 };
 
+const noseGrid = (dots: [number, number, string][]): Grid => {
+  const g = emptyGrid();
+  dots.forEach(([y, x, c]) => both(g, y, x, c));
+  return g;
+};
+
 /** Rows of letters, with a legend holding only the letters used. */
 const element = function (
   category: string,
@@ -850,20 +905,9 @@ const buildDefaults = (): LibraryElement[] => [
   ...Object.keys(MOUTHS).map((name) =>
     element("Bouche", name, [dotsGrid(MOUTHS[name], "p")])
   ),
-  element("Nez", "Petit", [dotsGrid([[14, 15]], "j")]),
-  element("Nez", "Gobelin", [
-    (() => {
-      const g = dotsGrid(
-        [
-          [13, 15],
-          [14, 15]
-        ],
-        "j"
-      );
-      both(g, 15, 15, "k");
-      return g;
-    })()
-  ]),
+  ...Object.keys(NOSES).map((name) =>
+    element("Nez", name, [noseGrid(NOSES[name])])
+  ),
   element("Joues", "Légères", [dotsGrid([[14, 10]], "r")]),
   element("Joues", "Marquées", [
     dotsGrid(

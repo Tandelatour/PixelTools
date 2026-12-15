@@ -10,7 +10,8 @@ import {
   indexLibrary,
   layerColors,
   mergedColors,
-  NONE
+  NONE,
+  randomState
 } from "@/model/creator/CharacterCreator";
 import { createCharacterPiskel } from "@/model/creator/CharacterPiskel";
 import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
@@ -87,6 +88,22 @@ describe("Character creator", () => {
     const human = chooseInState(goblin, groups, "race", "humain");
     expect(human.peau).toBe("peche");
     expect(human.oreilles).toBe(NONE);
+  });
+
+  it("picks a goblin nose for a random goblin, another for the others", () => {
+    for (let seed = 0; seed < 20; seed++) {
+      let n = seed;
+      const random = () => {
+        n = (n * 9301 + 49297) % 233280;
+        return n / 233280;
+      };
+      const s = randomState(state, groups, random);
+      if (s.race === "gobelin") {
+        expect(s.nez).toMatch(/^nez\/gobelin/);
+      } else {
+        expect(s.nez).not.toMatch(/gobelin/);
+      }
+    }
   });
 
   it("brings back a choice missing from the library", () => {
