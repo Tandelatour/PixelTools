@@ -61,7 +61,9 @@ export const OLD_ROLE_COLORS: Record<string, string> = {
 type Grid = string[][];
 type Mask = { y: number; r: string[] };
 
-// The body outline drawn in PixelTools, 32×48, "a" is the outline.
+// The body outline drawn in PixelTools, 32×48, "a" is the outline. The legs
+// stand a little apart, each with its own outline, and the feet are seen from
+// the front: one pixel wider than the leg on each side.
 const BASE = [
   "................................",
   "................................",
@@ -98,18 +100,18 @@ const BASE = [
   "......a..aa..........aa..a......",
   ".....a...aa..........aa...a.....",
   ".....a...aa..........aa...a.....",
-  "......aaaaa....aa....aaaaa......",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "..........a....aa....a..........",
-  "........aa.....aa.....aa........",
-  "........a......aa......a........",
-  "........aaaaaaaaaaaaaaaa........",
+  "......aaaaa...aaaa...aaaaa......",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  "..........a...a..a...a..........",
+  ".........a....a..a....a.........",
+  ".........a....a..a....a.........",
+  ".........aaaaaa..aaaaaa.........",
   "................................"
 ];
 // Narrower shoulders of the female body, rows 21 to 24.
