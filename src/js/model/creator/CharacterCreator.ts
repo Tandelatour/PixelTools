@@ -792,10 +792,11 @@ export const buildFrame = function (
   const large = body.wide ? "-large" : "";
   const pants = pieceOf(library, `${UNDERWEAR}/calecon${large}`);
   paint(g, pants, UNDERWEAR, 0, px, py);
-  // On a short body, the chest has two rows less (27 and 28).
+  // A short body lost two belly rows (30 and 31): the chest above them sits
+  // lower than the hips under them.
   const cy = body.chest;
   const chest: Shift =
-    cy === py ? cy : (y) => (y < 27 ? cy : y < 29 ? null : py);
+    cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
   // Any body can have a chest.
   if (state.poitrine !== "0") {
     paint(

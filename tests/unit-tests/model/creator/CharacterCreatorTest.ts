@@ -130,6 +130,29 @@ describe("Character creator", () => {
     }
   });
 
+  it("keeps the whole chest on short bodies", () => {
+    const rows = (taille: string, poitrine: string) => {
+      const s = fixState(
+        { ...state, taille, poitrine, epaules: "etroites" },
+        groups
+      );
+      const chest = fixState({ ...s, poitrine: "0" }, groups);
+      const under = (st: typeof state) =>
+        layerColors(
+          buildFrame(st, library, 0),
+          "sous-vetements",
+          creatorPalette(st)
+        );
+      const flat = under(chest);
+      return under(s).filter((row, y) =>
+        row.some((color, x) => color && color !== flat[y][x])
+      ).length;
+    };
+    for (const size of ["1", "2", "3"]) {
+      expect(rows("petit", size)).toBe(rows("normal", size));
+    }
+  });
+
   it("stops a long beard with the underwear, above the legs", () => {
     for (const [race, taille] of [
       ["humain", "normal"],
