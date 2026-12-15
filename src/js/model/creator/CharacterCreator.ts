@@ -147,7 +147,8 @@ const ROLE_OF_COLOR: Record<string, string> = (() => {
 
 /** Piece categories, in drawing order, and the label of their empty choice. */
 const FACE_BEFORE_EYES = ["cheveux", "barbe", "oreilles", "sourcils"];
-const FACE_AFTER_EYES = ["nez", "joues", "bouche", "lunettes"];
+// The nose comes after the mouth: a witch's nose goes over it.
+const FACE_AFTER_EYES = ["joues", "bouche", "nez", "lunettes"];
 const UNDERWEAR = "sous-vetements";
 const BODY = CharacterLibrary.slug(BODY_CATEGORY);
 const KNOWN_CATEGORIES = [

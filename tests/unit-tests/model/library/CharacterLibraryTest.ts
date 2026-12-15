@@ -60,8 +60,10 @@ describe("Character library", () => {
     expect(rows.some((r) => r.includes("o"))).toBe(true);
   });
 
-  it("keeps every nose above the mouth", () => {
-    const noses = getDefaultElements().filter((el) => el.category === "Nez");
+  it("keeps every nose above the mouth, but the witch noses", () => {
+    const noses = getDefaultElements().filter(
+      (el) => el.category === "Nez" && !/sorcière/i.test(el.name)
+    );
     expect(noses.length).toBeGreaterThan(5);
     noses.forEach((nose) => {
       const rows = nose.frames[0];

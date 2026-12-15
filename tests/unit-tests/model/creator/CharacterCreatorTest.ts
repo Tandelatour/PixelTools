@@ -106,6 +106,28 @@ describe("Character creator", () => {
     }
   });
 
+  it("draws a witch's nose over the mouth and the beard", () => {
+    const s = fixState(
+      {
+        ...state,
+        nez: "nez/sorciere",
+        bouche: "bouche/petite",
+        barbe: "barbe/courte"
+      },
+      groups
+    );
+    const cells = buildFrame(s, library, 0).flat();
+    for (const under of ["bouche", "barbe"]) {
+      const shared = cells.filter(
+        (cell) =>
+          cell.some((p) => p.layer === "nez") &&
+          cell.some((p) => p.layer === under)
+      );
+      expect(shared.length).toBeGreaterThan(0);
+      shared.forEach((cell) => expect(cell[cell.length - 1].layer).toBe("nez"));
+    }
+  });
+
   it("brings back a choice missing from the library", () => {
     const fixed = fixState({ ...state, cheveux: "cheveux/disparus" }, groups);
     expect(fixed.cheveux).toBe(NONE);
