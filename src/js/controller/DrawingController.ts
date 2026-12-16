@@ -120,6 +120,8 @@ export class DrawingController {
    * most drawing apps for tablets.
    */
   penMode = false;
+  /** Set by the "move" button of the zoom controls: one finger pans. */
+  handMode = false;
   guidesRenderer: GuidesRenderer;
   touchLoupe: TouchLoupe | null = null;
 
@@ -422,7 +424,7 @@ export class DrawingController {
       return;
     }
 
-    if (this.penMode) {
+    if (this.penMode || this.handMode) {
       this.startPan_(newTouch);
       return;
     }
@@ -1160,6 +1162,28 @@ export class DrawingController {
   setOffset(x: number, y: number): void {
     this.compositeRenderer.setOffset(x, y);
     $.publish(Events.ZOOM_CHANGED);
+  }
+
+  /** Zooms in (1) or out (-1) around the middle of the drawing area. */
+  zoomAtCenter(direction: number): void {
+    const off = this.getOffset();
+    const zoom = this.renderer.getZoom();
+    this.updateZoom_(direction * 3, {
+      x: off.x + this.getContainerWidth_() / zoom / 2,
+      y: off.y + this.getContainerHeight_() / zoom / 2
+    });
+  }
+
+  /** Turns the "move" mode on or off: one finger then pans instead of drawing. */
+  setHandMode(enabled: boolean): void {
+    this.handMode = enabled;
+    this.container.classList.toggle("hand-mode", enabled);
+  }
+
+  /** Fits the whole drawing in the drawing area, centered. */
+  fitToScreen(): void {
+    this.resetZoom_();
+    this.setOffset(0, 0);
   }
 
   resetZoom_(): void {

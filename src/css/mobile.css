@@ -564,3 +564,70 @@
 .mobile-layout.mobile-tools-open .mobile-color-strip {
   visibility: hidden;
 }
+
+/* Zoom controls on the right edge of the drawing: +, -, move, fit. */
+
+.mobile-zoom-controls {
+  display: none;
+}
+
+.mobile-layout .mobile-zoom-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: fixed;
+  right: 6px;
+  top: calc(
+    (
+      var(--mobile-top-bar) +
+      var(--safe-top) +
+      100vh -
+      var(--mobile-bottom-bar) -
+      var(--safe-bottom)
+    ) /
+    2
+  );
+  transform: translateY(-50%);
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(20, 22, 29, 0.82);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  z-index: 1030;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mobile-zoom-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #232734;
+  color: #e3e6ed;
+  font:
+    bold 26px / 1 Arial,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-zoom-button:active {
+  background: #303546;
+}
+
+.mobile-zoom-button.active {
+  background: var(--highlight-color);
+  color: #0b0c10;
+}
+
+/* Hidden while the tools grid or a drawer covers the screen. */
+.mobile-layout.mobile-tools-open .mobile-zoom-controls,
+.mobile-layout.mobile-frames-open .mobile-zoom-controls,
+.mobile-layout.mobile-panels-open .mobile-zoom-controls,
+.mobile-layout.mobile-settings-open .mobile-zoom-controls {
+  display: none;
+}

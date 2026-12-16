@@ -70,9 +70,56 @@ export class MobileLayoutController {
     );
 
     this.initToolsToggle_();
+    this.initZoomControls_();
     this.initPenSizeCycle_();
     this.initColorStrip_();
     this.initTip_();
+  }
+
+  /**
+   * Buttons on the right edge of the drawing: zoom in, zoom out, move (one
+   * finger then pans instead of drawing) and fit the drawing to the screen.
+   * Holding + or - keeps zooming.
+   */
+  initZoomControls_(): void {
+    const controls = Dom.getElement<HTMLElement>("#mobile-zoom-controls");
+    const drawing = () =>
+      assertInitialized(app.drawingController, "drawingController");
+    let repeatTimer: number | undefined;
+    const stopRepeat = () => {
+      window.clearTimeout(repeatTimer);
+      repeatTimer = undefined;
+    };
+    const repeatZoom = (direction: number, delay: number) => {
+      drawing().zoomAtCenter(direction);
+      repeatTimer = window.setTimeout(() => repeatZoom(direction, 90), delay);
+    };
+    controls.addEventListener("pointerdown", (evt) => {
+      const button = (evt.target as HTMLElement).closest<HTMLElement>(
+        "[data-zoom-action]"
+      );
+      if (!button) {
+        return;
+      }
+      evt.preventDefault();
+      const action = button.dataset.zoomAction;
+      if (action === "in" || action === "out") {
+        stopRepeat();
+        repeatZoom(action === "in" ? 1 : -1, 400);
+      } else if (action === "hand") {
+        const enabled = !drawing().handMode;
+        drawing().setHandMode(enabled);
+        button.classList.toggle("active", enabled);
+        button.setAttribute("aria-pressed", String(enabled));
+      } else if (action === "fit") {
+        drawing().fitToScreen();
+      }
+    });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+      controls.addEventListener(type, stopRepeat);
+    }
+    // No double-tap zoom of the page or long-press menu on the buttons.
+    controls.addEventListener("contextmenu", (evt) => evt.preventDefault());
   }
 
   /** The dotted button at the end of the tools row opens every tool as a grid. */

@@ -210,6 +210,10 @@ const french: Record<string, string> = {
   "Tap with two fingers: undo. With three: redo.":
     "Toucher avec deux doigts : annuler. Avec trois : rétablir.",
   "Got it": "Compris",
+  "Zoom in": "Zoomer",
+  "Zoom out": "Dézoomer",
+  "Move the drawing": "Déplacer le dessin",
+  "Fit to screen": "Ajuster à l'écran",
   "Your sprite will be downloaded as a .piskel file.":
     "Votre sprite sera téléchargé en fichier .piskel.",
   "Your sprite will be saved as a .piskel file.":
