@@ -264,3 +264,31 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Backup of the library outside the browser. */
+.character-library-panel-backup {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.character-library-panel.edit-mode .character-library-panel-backup,
+.character-library-panel-backup.needs-user {
+  display: flex;
+}
+
+.character-library-panel-backup-status {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #9aa0b4;
+  overflow-wrap: anywhere;
+}
+
+.character-library-panel-backup.warning .character-library-panel-backup-status {
+  color: #f0a35e;
+}
+
+.character-library-panel-backup .button[hidden] {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import { Events } from "@/Events";
+import { markLibraryBackedUp } from "@/service/LibraryBackupService";
 import { app } from "@/app";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { I18n } from "@/i18n/I18n";
@@ -259,6 +260,7 @@ export class CharacterLibraryController extends AbstractDialogController {
       new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
       LIBRARY_FILE_NAME
     );
+    markLibraryBackedUp();
   }
 
   onImportFile_(evt: Event): void {

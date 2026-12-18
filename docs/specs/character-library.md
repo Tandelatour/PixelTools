@@ -56,6 +56,16 @@ one file. A character editor can later build characters from it.
   confirmation. Original elements cannot be deleted.
 - `character-library.kept` Added and retouched elements are kept in the
   browser between sessions.
+- `character-library.backup` Where the browser can write files (Chrome or
+  Edge on a computer), "Automatic backup…" of the panel asks once for a
+  file, by default `bibliotheque-personnage-sauvegarde.json`, and writes the
+  added and retouched elements in it, in the export format, a second after
+  each change. When the browser asks again for the right to write (a new
+  visit), the panel shows "Automatic backup paused" with "Resume the
+  backup". "Stop" forgets the file and leaves it as it is. Elsewhere, the
+  panel shows the date of the last export with "Export now". The backup
+  line shows in "Edit" mode, and in "Use" mode too, in orange, when the
+  backup is paused or the library changed and was not saved for 7 days.
 
 ### Sharing
 

@@ -24,6 +24,10 @@ import {
 import type { Frame } from "@/model/Frame";
 import type { Layer } from "@/model/Layer";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
+import {
+  LibraryBackupService,
+  markLibraryBackedUp
+} from "@/service/LibraryBackupService";
 import { layoutLibrarySheet } from "@/model/library/LibrarySheet";
 import { HistoryService } from "@/service/HistoryService";
 import { CanvasUtils } from "@/utils/CanvasUtils";
@@ -241,6 +245,7 @@ export class CharacterLibraryPanelController {
   loaded = false;
   mode: PanelMode = "use";
   selectedId: string | null = null;
+  backup: LibraryBackupService | null = null;
 
   constructor(piskelController: PublicPiskelController) {
     this.piskelController = piskelController;
@@ -308,6 +313,20 @@ export class CharacterLibraryPanelController {
         this.refresh_();
       }
     });
+    this.el_(".character-library-panel-backup-action").addEventListener(
+      "click",
+      () => void this.onBackupAction_()
+    );
+    this.el_(".character-library-panel-backup-stop").addEventListener(
+      "click",
+      () => void this.backup_().stop()
+    );
+    $.subscribe(Events.CHARACTER_LIBRARY_BACKUP_CHANGED, () =>
+      this.updateBackup_()
+    );
+    void this.backup_()
+      .init()
+      .then(() => this.updateBackup_());
     this.updateMode_();
     this.updateEditing_();
     // IndexedDB is only opened once the panel is shown.
@@ -352,6 +371,83 @@ export class CharacterLibraryPanelController {
         button.setAttribute("aria-selected", String(selected));
       });
     this.updateHelp_();
+  }
+
+  backup_(): LibraryBackupService {
+    if (!this.backup) {
+      this.backup = new LibraryBackupService(this.service_());
+    }
+    return this.backup;
+  }
+
+  async onBackupAction_(): Promise<void> {
+    const backup = this.backup_();
+    const state = backup.status().state;
+    if (state === "unsupported") {
+      await this.onExport_();
+    } else if (state === "paused") {
+      if (!(await backup.resume())) {
+        notify(I18n.t("The browser did not allow writing the backup file."));
+      }
+    } else if (await backup.chooseFile()) {
+      notify(I18n.t("The library will be backed up after each change."));
+    }
+    this.updateBackup_();
+  }
+
+  /**
+   * Where the library is backed up. Shown in Edit mode, and in Use mode only
+   * when it needs the user (backup paused, or nothing saved for a while).
+   */
+  updateBackup_(): void {
+    if (!this.container || !this.backup) {
+      return;
+    }
+    const status = this.backup.status();
+    const when = (date: Date | null) =>
+      date
+        ? date.toLocaleString(I18n.getLocale(), {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : I18n.t("never");
+    let text: string;
+    let action: string | null;
+    switch (status.state) {
+      case "on":
+        text = I18n.t("Backed up in ") + status.fileName;
+        if (status.lastBackup) {
+          text += ", " + when(status.lastBackup);
+        }
+        action = null;
+        break;
+      case "paused":
+        text = I18n.t("Automatic backup paused: ") + status.fileName;
+        action = "Resume the backup";
+        break;
+      case "off":
+        text = I18n.t("Last backup: ") + when(status.lastBackup);
+        action = "Automatic backup…";
+        break;
+      default:
+        text = I18n.t("Last export: ") + when(status.lastBackup);
+        action = "Export now";
+    }
+    if (status.error && status.state === "on") {
+      text = I18n.t("The last backup failed: ") + status.error;
+    }
+    const block = this.el_(".character-library-panel-backup");
+    const needsUser = status.state === "paused" || status.overdue;
+    block.classList.toggle("warning", needsUser || !!status.error);
+    block.classList.toggle("needs-user", needsUser);
+    this.el_(".character-library-panel-backup-status").textContent = text;
+    const button = this.el_(".character-library-panel-backup-action");
+    button.hidden = action === null;
+    button.textContent = action ? I18n.t(action) : "";
+    this.el_(".character-library-panel-backup-stop").hidden =
+      status.state !== "on" && status.state !== "paused";
   }
 
   updateHelp_(): void {
@@ -635,6 +731,7 @@ export class CharacterLibraryPanelController {
     });
     zip.file(SHEET_INDEX_NAME, JSON.stringify(sheet, null, 2));
     FileUtils.downloadAsFile(zip.generate({ type: "blob" }), EXPORT_ZIP_NAME);
+    markLibraryBackedUp();
   }
 
   /** Add the element as a new layer above the current one, and select it. */

@@ -328,6 +328,22 @@ const french: Record<string, string> = {
   "Save the element you are editing to the library":
     "Enregistrer dans la bibliothèque l'élément en cours de retouche",
   "Export the whole library": "Exporter toute la bibliothèque",
+  "Stop the automatic backup (the file stays)":
+    "Arrêter la sauvegarde automatique (le fichier reste)",
+  Stop: "Arrêter",
+  never: "jamais",
+  "Backed up in ": "Sauvegardée dans ",
+  "Automatic backup paused: ": "Sauvegarde automatique en pause : ",
+  "Resume the backup": "Reprendre la sauvegarde",
+  "Last backup: ": "Dernière sauvegarde : ",
+  "Automatic backup…": "Sauvegarde automatique…",
+  "Last export: ": "Dernier export : ",
+  "Export now": "Exporter maintenant",
+  "The last backup failed: ": "La dernière sauvegarde a échoué : ",
+  "The browser did not allow writing the backup file.":
+    "Le navigateur n'a pas permis d'écrire le fichier de sauvegarde.",
+  "The library will be backed up after each change.":
+    "La bibliothèque sera sauvegardée après chaque changement.",
   "Saved to the library: ": "Enregistré dans la bibliothèque : ",
   "Export library": "Exporter la bibliothèque",
   "Import library": "Importer une bibliothèque",
