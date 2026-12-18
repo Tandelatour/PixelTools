@@ -25,7 +25,7 @@ export const FunctionUtils = {
     let last: number;
     let timer: number | undefined;
     return function () {
-      const now = Date.now();
+      const now = performance.now();
       if (last && now < last + interval) {
         window.clearTimeout(timer);
         timer = window.setTimeout(function () {

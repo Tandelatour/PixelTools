@@ -131,7 +131,7 @@ export class PreviewController {
       );
       this.renderer.render(frame);
       this.renderFlag = false;
-      this.lastRenderTime = Date.now();
+      this.lastRenderTime = performance.now();
 
       this.popupPreviewController.render(frame);
     }
@@ -232,7 +232,7 @@ export class PreviewController {
   shouldRender_(): boolean {
     return (
       (this.renderFlag || this.popupPreviewController.renderFlag) &&
-      Date.now() - this.lastRenderTime > RENDER_MINIMUM_DELAY
+      performance.now() - this.lastRenderTime > RENDER_MINIMUM_DELAY
     );
   }
 }

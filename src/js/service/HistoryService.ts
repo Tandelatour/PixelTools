@@ -168,7 +168,8 @@ export class HistoryService {
 
   isLoadStateAllowed_(index: number): boolean {
     const timeOk =
-      Date.now() - this.lastLoadState > HistoryService.LOAD_STATE_INTERVAL;
+      performance.now() - this.lastLoadState >
+      HistoryService.LOAD_STATE_INTERVAL;
     const indexInRange = index >= 0 && index < this.stateQueue.length;
     return timeOk && indexInRange;
   }
@@ -190,7 +191,7 @@ export class HistoryService {
   loadState(index: number): void {
     try {
       if (this.isLoadStateAllowed_(index)) {
-        this.lastLoadState = Date.now();
+        this.lastLoadState = performance.now();
 
         const snapshotIndex = this.getPreviousSnapshotIndex_(index);
         if (snapshotIndex < 0) {

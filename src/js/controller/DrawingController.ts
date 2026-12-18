@@ -746,7 +746,7 @@ export class DrawingController {
     this._clientX = point.x;
     this._clientY = point.y;
 
-    const currentTime = new Date().getTime();
+    const currentTime = performance.now();
     // Throttling of the mousemove event:
 
     if (
