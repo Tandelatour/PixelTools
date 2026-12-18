@@ -16,6 +16,8 @@ import {
   TRANSPARENT_CHAR
 } from "@/model/library/CharacterLibrary";
 import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
+import { indexLibrary, pieceInView } from "@/model/creator/CharacterCreator";
+import { viewId, viewOf } from "@/model/creator/CharacterViews";
 import {
   createElementLayer,
   elementLayerName,
@@ -292,6 +294,16 @@ export class CharacterLibraryPanelController {
         }
       }
     );
+    this.container
+      ?.querySelectorAll<HTMLElement>(".character-library-panel-view")
+      .forEach((button) =>
+        button.addEventListener("click", () => {
+          const entry = this.selectedEntry_();
+          if (entry) {
+            this.onView_(entry, button.dataset.view === "dos" ? "dos" : "cote");
+          }
+        })
+      );
     this.el_(".character-library-panel-export").addEventListener("click", () =>
       this.onExport_()
     );
@@ -462,6 +474,9 @@ export class CharacterLibraryPanelController {
     this.el_(".character-library-panel-selection-name").textContent = entry
       ? entry.name
       : "";
+    // The back and side views are made from an element seen from the front.
+    this.el_(".character-library-panel-views").hidden =
+      !entry || viewOf(entry) !== "face";
     this.updateComparison_();
   }
 
@@ -558,6 +573,33 @@ export class CharacterLibraryPanelController {
       this.piskelController,
       this.service_(),
       copy,
+      this.entries
+    );
+  }
+
+  /**
+   * Open the element seen from the back or the side: the one already in the
+   * library, or a new one made from it, to retouch.
+   */
+  async onView_(entry: LibraryEntry, view: "dos" | "cote"): Promise<void> {
+    const id = viewId(entry, view);
+    let element: LibraryElement | undefined = this.entries.find(
+      (other) => other.id === id
+    );
+    if (!element) {
+      element = pieceInView(indexLibrary(this.entries), entry, view);
+      if (!element) {
+        notify(I18n.t("This element is not seen from there."));
+        return;
+      }
+      await this.service_().save(element);
+      await this.refresh_();
+    }
+    this.selectedId = null;
+    openElementInEditor(
+      this.piskelController,
+      this.service_(),
+      element,
       this.entries
     );
   }

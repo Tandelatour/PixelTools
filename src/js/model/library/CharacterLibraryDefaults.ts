@@ -120,6 +120,68 @@ const BASE = [
   ".........aaaaaa..aaaaaa.........",
   "................................"
 ];
+// The body seen from the side, facing right (the left side is its mirror):
+// the same head, the ear in its middle, the nose on the right, one arm in
+// front of the torso, and the near leg hiding the far one.
+const SIDE_BASE = [
+  "................................",
+  "................................",
+  "................................",
+  "............aaaaaaaa............",
+  "..........aa.......aa...........",
+  ".........aa..........a..........",
+  "........aa............a.........",
+  "........a.............aa........",
+  ".......aa..............a........",
+  ".......a...............a........",
+  ".......a...............a........",
+  ".......a...............a........",
+  ".......a...............a........",
+  ".......a................a.......",
+  ".......a................a.......",
+  ".......a...............aa.......",
+  ".......aa..............a........",
+  "........a.............a.........",
+  "........aa...........aa.........",
+  "..........aa.....aaaaa..........",
+  "...........a....a...............",
+  "..........aa....aaaa............",
+  ".........a....aaa...a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  ".........a...a...a..a...........",
+  "..........a...aaa..a............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a......a.............",
+  "...........a.......aaa..........",
+  "...........a..........a.........",
+  "...........aaaaaaaaaaaa.........",
+  "................................"
+];
+// Skin pixels of the ear, on the side of the head: [y, x, role].
+const SIDE_EAR: [number, number, string][] = [
+  [12, 11, "j"],
+  [13, 10, "j"],
+  [13, 12, "k"],
+  [14, 10, "j"],
+  [14, 12, "k"],
+  [15, 11, "j"]
+];
 // Narrower shoulders of the female body, rows 21 to 24.
 const FEMALE_SHOULDERS = [
   "..........aa.aaaaaa.aa..........",
@@ -875,18 +937,8 @@ const both = (g: Grid, y: number, x: number, c: string): void => {
 /** Torso columns between the arms: wider on a wide body. */
 const torso = (wide: boolean): [number, number] => (wide ? [9, 22] : [11, 20]);
 
-/** The outline filled with skin, shaded along its edges. */
-const bodyGrid = function (female: boolean, wide: boolean): Grid {
-  const rows = BASE.slice();
-  if (female) {
-    rows.splice(21, 4, ...FEMALE_SHOULDERS);
-  }
-  if (wide) {
-    for (let y = 21; y <= 46; y++) {
-      rows[y] = widen(rows[y]);
-    }
-    rows[21] = female ? WIDE_ROW_21.female : WIDE_ROW_21.male;
-  }
+/** An outline filled with skin, shaded along its edges. */
+const fillOutline = function (rows: string[]): Grid {
   const g = rows.map((r) => [...r]);
 
   // Outside = flood fill from the edges; inside becomes skin.
@@ -936,6 +988,22 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
   shaded.forEach(([y, x]) => {
     g[y][x] = "j";
   });
+  return g;
+};
+
+/** The outline filled with skin, shaded along its edges. */
+const bodyGrid = function (female: boolean, wide: boolean): Grid {
+  const rows = BASE.slice();
+  if (female) {
+    rows.splice(21, 4, ...FEMALE_SHOULDERS);
+  }
+  if (wide) {
+    for (let y = 21; y <= 46; y++) {
+      rows[y] = widen(rows[y]);
+    }
+    rows[21] = female ? WIDE_ROW_21.female : WIDE_ROW_21.male;
+  }
+  const g = fillOutline(rows);
   // Shadow under the chin.
   for (let x = 12; x <= 19; x++) {
     if (g[20][x] !== "a") {
@@ -947,6 +1015,52 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
     g[26][x0 + 1] = "k";
     g[26][x1 - 1] = "k";
   }
+  return g;
+};
+
+/**
+ * A wider side body: the back goes one pixel back, the belly two pixels
+ * forward, and the legs one pixel wider on each side.
+ */
+const widenSide = (rows: string[]): string[] =>
+  rows.map((r, y) => {
+    if (y < 21 || y > 46) {
+      return r;
+    }
+    if (y <= 35) {
+      const w =
+        r.slice(2, 12) +
+        r[11] +
+        r.slice(12, 19) +
+        r[18] +
+        r[18] +
+        r.slice(19, 31);
+      // The hips close on the wider legs.
+      return y === 35 ? w.slice(0, 9) + "aa" + w.slice(11) : w;
+    }
+    return r.slice(1, 13) + r[12] + r.slice(13, 18) + r[17] + r.slice(18, 31);
+  });
+
+/** The body seen from the side, facing right. */
+const sideBodyGrid = function (wide: boolean): Grid {
+  const g = fillOutline(wide ? widenSide(SIDE_BASE) : SIDE_BASE);
+  SIDE_EAR.forEach(([y, x, c]) => {
+    g[y][x] = c;
+  });
+  // Shadow under the jaw, on the front of the neck.
+  g[20][15] = "k";
+  return g;
+};
+
+/** The short side body with the goblin's head, two rows lower, without a neck. */
+const goblinSideGrid = function (): Grid {
+  const g = shorten(sideBodyGrid(false));
+  const head = g.slice(7, 24).map((r) => r.slice());
+  head.forEach((r, i) => {
+    g[9 + i] = r;
+  });
+  g[7] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
+  g[8] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
   return g;
 };
 
@@ -1139,6 +1253,37 @@ const goblinBody = (name: string, narrow: boolean) => {
   return element("Corps", name, [g], { anchors: GOBLIN_ANCHORS });
 };
 
+/** The name of an element seen from the side: "Courts (côté)". */
+export const SIDE_SUFFIX = " (côté)";
+/** The name of an element seen from the back: "Courts (dos)". */
+export const BACK_SUFFIX = " (dos)";
+
+/** Every body seen from the side. Chests come from the underwear. */
+const sideBodies = (): LibraryElement[] => {
+  const side = (name: string, wide: boolean, short: boolean) => {
+    const g = sideBodyGrid(wide);
+    return element("Corps", name + SIDE_SUFFIX, [short ? shorten(g) : g], {
+      anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
+    });
+  };
+  const goblin = (name: string) =>
+    element("Corps", name + SIDE_SUFFIX, [goblinSideGrid()], {
+      anchors: GOBLIN_ANCHORS
+    });
+  return [
+    side("Normal masculin", false, false),
+    side("Petit masculin", false, true),
+    side("Gros masculin", true, false),
+    side("Normal féminin", false, false),
+    side("Petit féminin", false, true),
+    side("Gros féminin", true, false),
+    side("Nain masculin", true, true),
+    side("Nain féminin", true, true),
+    goblin("Gobelin masculin"),
+    goblin("Gobelin féminin")
+  ];
+};
+
 const buildDefaults = (): LibraryElement[] => [
   body("Normal masculin", false, false, false),
   body("Petit masculin", false, false, true),
@@ -1150,6 +1295,7 @@ const buildDefaults = (): LibraryElement[] => [
   body("Nain féminin", true, true, true),
   goblinBody("Gobelin masculin", false),
   goblinBody("Gobelin féminin", true),
+  ...sideBodies(),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
     element("Cheveux", name, [outlined(paint(emptyGrid(), HAIR[name]))])

@@ -40,9 +40,18 @@ character library.
   the choices of one tab show; they scroll beside the preview. On a phone
   the preview sits small at the top, without the frames.
 - `studio.creator-animation` The character is shown on 8 frames of 32×48:
-  idle (breathing, and a blink on frames 6 and 7) or a walk seen from the
-  front, where each foot lifts a pixel, shows its sole at the top of the
-  step, and the body goes up a pixel.
+  idle (breathing, and a blink on frames 6 and 7) or a walk. From the
+  front or the back, each foot lifts a pixel, shows its sole at the top of
+  the step, and the body goes up a pixel; from the side, the legs lean
+  forward and back from the hip.
+- `studio.creator-directions` The Animation tab turns the character to the
+  front, the back, the left or the right. Pieces drawn for the back or the
+  side ("Courts (dos)", "Courts (côté)") are used there; the others are
+  made from the front piece: hair covers the back of the head, face pieces
+  are not seen from the back, and from the side the face shows its right
+  half, the nose sticks out and the ears go behind the head. Every body
+  has a side view in the library. The left side is the mirror of the
+  right one. The piece thumbnails always show the front.
 - `studio.creator-preview` The animated preview plays at 6 frames per
   second, 10 for the walk. Clicking a frame of the strip stops on it. The
   background can be grass, a checkerboard or night.
@@ -56,7 +65,9 @@ character library.
   narrow shoulders, and its chest if it was a woman.
 - `studio.creator-open` "Open in the editor", after the same confirmation
   as a new sprite, replaces the sprite with the character: 8 frames of
-  32×48, one layer per piece, named like "Corps – Normal masculin" or
-  "Yeux – Ronds", bottom first. A piece hidden by another keeps all its
+  32×48 in the chosen direction, or 32 with "The 4 directions" (front,
+  left, right, back: the rows of a game's sprite sheet), one layer per
+  piece, named like "Corps – Normal masculin" or "Yeux – Ronds", bottom
+  first. A piece hidden by another keeps all its
   pixels on its own layer. Empty pieces get no layer. The character grid
   is turned on.

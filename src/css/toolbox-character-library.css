@@ -43,6 +43,10 @@
   gap: 4px;
 }
 
+.character-library-panel-row[hidden] {
+  display: none;
+}
+
 .character-library-panel-row .button,
 .character-library-panel-export {
   flex: 1 1 0;

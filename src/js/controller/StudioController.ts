@@ -60,7 +60,7 @@ const TABS: [string, string, string[]][] = [
   ],
   ["cheveux", "Hair", ["cheveux", "couleur", "barbe"]],
   ["extras", "Extras", ["lunettes"]],
-  ["animation", "Animation", ["anim", "respiration"]]
+  ["animation", "Animation", ["direction", "anim", "respiration", "envoi"]]
 ];
 const tabOf = (key: string): string =>
   TABS.find(([, , keys]) => keys.includes(key))?.[0] ?? "extras";
@@ -353,7 +353,12 @@ export class StudioController {
   }
 
   drawThumbnails_(palette: Record<string, string>): void {
-    const base: CreatorState = { ...this.state_, anim: "attente" };
+    // Pieces are shown from the front.
+    const base: CreatorState = {
+      ...this.state_,
+      anim: "attente",
+      direction: "face"
+    };
     this.root()
       .querySelectorAll<HTMLElement>(".studio-piece")
       .forEach((button) => {
@@ -440,7 +445,10 @@ export class StudioController {
     }
     const library = indexLibrary(await this.libraryService.list());
     const state = fixState(this.state_, creatorGroups(library));
-    const frame = buildFrames({ ...state, anim: "attente" }, library)[0];
+    const frame = buildFrames(
+      { ...state, anim: "attente", direction: "face" },
+      library
+    )[0];
     Dom.getContext2d(canvas).clearRect(0, 0, canvas.width, canvas.height);
     drawColors(canvas, mergedColors(frame, creatorPalette(state)), 0, 0);
   }

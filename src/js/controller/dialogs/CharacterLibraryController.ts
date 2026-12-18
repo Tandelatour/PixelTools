@@ -12,6 +12,8 @@ import {
   REFERENCE_PARTS
 } from "@/model/library/CharacterLibraryDefaults";
 import { createElementPiskel } from "@/model/library/ElementPiskel";
+import { indexLibrary, pieceInView } from "@/model/creator/CharacterCreator";
+import { viewOf } from "@/model/creator/CharacterViews";
 import { SpritePresets } from "@/model/piskel/SpritePresets";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { CHARACTER_ROLES_PALETTE_ID } from "@/service/palette/CharacterRolesPalette";
@@ -73,11 +75,21 @@ export const openElementInEditor = function (
   ) {
     return false;
   }
-  const references = REFERENCE_PARTS.map(
+  const front = REFERENCE_PARTS.map(
     (id) =>
       entries.find((el) => el.id === id) ??
       getDefaultElements().find((el) => el.id === id)
   ).filter((el): el is LibraryElement => Boolean(el));
+  // An element seen from the back or the side is shown on a character seen
+  // from there.
+  const view = viewOf(entry);
+  const library = view === "face" ? null : indexLibrary(entries);
+  const references =
+    view === "face" || !library
+      ? front
+      : front
+          .map((el) => pieceInView(library, el, view))
+          .filter((el): el is LibraryElement => Boolean(el));
   piskelController.setPiskel(createElementPiskel(entry, references));
   // The element's layer, above the reference.
   piskelController.setCurrentLayerIndex(1);

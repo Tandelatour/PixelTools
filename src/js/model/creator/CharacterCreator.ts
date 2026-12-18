@@ -7,14 +7,24 @@ import {
 import {
   CHARACTER_ROLE_COLORS,
   GOBLIN_HEAD_DROP,
+  getDefaultElements,
   OLD_ROLE_COLORS
 } from "@/model/library/CharacterLibraryDefaults";
+import {
+  derivePiece,
+  outlineRows,
+  type View,
+  viewId,
+  viewName,
+  viewOf
+} from "./CharacterViews";
 
 /**
  * The character creator: a character is built from the pieces of the
  * character library (body, hair, eyes...), recolored with the chosen skin,
  * hair and cloth colors, and animated on 8 frames of 32×48 (breathing and
- * blinking, or a walk seen from the front, P180 of CosyRPG).
+ * blinking, or a walk, P180 of CosyRPG), seen from the front, the back, the
+ * left or the right (see CharacterViews).
  *
  * Every pixel remembers the layer it comes from, so the character can be
  * opened in the editor with one layer per piece.
@@ -41,6 +51,8 @@ export type CreatorCategory = {
   slug: string;
   name: string;
   pieces: CreatorPiece[];
+  /** Pieces drawn for the back or the side, by id ("cheveux/courts-dos"). */
+  views: Map<string, LibraryElement>;
 };
 /** The library, by category slug. */
 export type CreatorLibrary = Map<string, CreatorCategory>;
@@ -171,10 +183,14 @@ export const indexLibrary = function (
     const slug = CharacterLibrary.slug(element.category);
     let category = library.get(slug);
     if (!category) {
-      category = { slug, name: element.category, pieces: [] };
+      category = { slug, name: element.category, pieces: [], views: new Map() };
       library.set(slug, category);
     }
-    category.pieces.push({ id: element.id, name: element.name, element });
+    if (viewOf(element) === "face") {
+      category.pieces.push({ id: element.id, name: element.name, element });
+    } else {
+      category.views.set(element.id, element);
+    }
   }
   return library;
 };
@@ -188,6 +204,116 @@ const pieceOf = function (
   }
   const slug = id.split("/")[0];
   return library.get(slug)?.pieces.find((piece) => piece.id === id)?.element;
+};
+
+/* ---------- Views ---------- */
+
+/** The view of a direction: the left side is the mirror of the right one. */
+export const viewOfDirection = (direction: string | undefined): View =>
+  direction === "dos"
+    ? "dos"
+    : direction === "gauche" || direction === "droite"
+      ? "cote"
+      : "face";
+
+/** Directions in the order of a game's sprite sheet: down, left, right, up. */
+export const DIRECTIONS: string[] = ["face", "gauche", "droite", "dos"];
+
+const NORMAL_BODY = BODY + "/normal-masculin";
+
+/** The piece drawn for a view, from the library, or none. */
+const ownView = (
+  library: CreatorLibrary,
+  element: LibraryElement,
+  view: Exclude<View, "face">
+): LibraryElement | undefined =>
+  library
+    .get(CharacterLibrary.slug(element.category))
+    ?.views.get(viewId(element, view)) ??
+  getDefaultElements().find((el) => el.id === viewId(element, view));
+
+/** The normal body, outline only, from the front and in a view. */
+const normalBodies = function (
+  library: CreatorLibrary,
+  view: Exclude<View, "face">
+): { body: string[]; face: string[] } | undefined {
+  const front =
+    pieceOf(library, NORMAL_BODY) ??
+    getDefaultElements().find((el) => el.id === NORMAL_BODY);
+  if (!front) {
+    return undefined;
+  }
+  const seen = view === "dos" ? front : ownView(library, front, view);
+  if (!seen) {
+    return undefined;
+  }
+  return { body: outlineRows(seen), face: outlineRows(front) };
+};
+
+const derived = new WeakMap<
+  LibraryElement,
+  Map<string, LibraryElement | null>
+>();
+
+/**
+ * A piece seen in a view: the one the library has for that view, or one
+ * made from the front piece. Undefined when the piece is not seen.
+ */
+const inView = function (
+  library: CreatorLibrary,
+  element: LibraryElement | undefined,
+  view: View
+): LibraryElement | undefined {
+  if (!element || view === "face") {
+    return element;
+  }
+  const own = ownView(library, element, view);
+  if (own) {
+    return own;
+  }
+  const bodies = normalBodies(library, view);
+  // The bodies are part of the key: a retouched normal body changes them.
+  const key = view + (bodies ? bodies.body.join("") : "");
+  let cache = derived.get(element);
+  if (!cache) {
+    cache = new Map();
+    derived.set(element, cache);
+  }
+  if (!cache.has(key)) {
+    cache.set(
+      key,
+      bodies
+        ? (derivePiece(element, view, bodies.body, bodies.face) ?? null)
+        : null
+    );
+  }
+  return cache.get(key) ?? undefined;
+};
+
+/**
+ * An element seen from the back or the side, to retouch it in the library:
+ * the one drawn for that view, or one made from it. A body of the user's
+ * starts from the normal body seen from the side. Undefined when the element
+ * is not seen from there (eyes from the back).
+ */
+export const pieceInView = function (
+  library: CreatorLibrary,
+  element: LibraryElement,
+  view: Exclude<View, "face">
+): LibraryElement | undefined {
+  const seen = inView(library, element, view);
+  if (seen || CharacterLibrary.slug(element.category) !== BODY) {
+    return seen;
+  }
+  const normal = inView(library, pieceOf(library, NORMAL_BODY), view);
+  return normal
+    ? {
+        ...normal,
+        id: viewId(element, view),
+        name: viewName(element.name, view),
+        anchors: element.anchors
+      }
+    : undefined;
 };
 
 /** Categories the user added to the library: each becomes one more layer. */
@@ -305,12 +431,23 @@ export const creatorGroups = function (
       choices: swatches(CLOTHS, CLOTH_LABELS)
     },
     {
+      key: "direction",
+      label: "Facing",
+      kind: "chips",
+      choices: chips([
+        ["face", "Front"],
+        ["dos", "Back"],
+        ["gauche", "Left"],
+        ["droite", "Right"]
+      ])
+    },
+    {
       key: "anim",
       label: "Animation",
       kind: "chips",
       choices: chips([
         ["attente", "Idle"],
-        ["marche", "Walk (front)"]
+        ["marche", "Walk"]
       ])
     },
     {
@@ -321,6 +458,15 @@ export const creatorGroups = function (
         ["aucune", "None"],
         ["douce", "Soft"],
         ["marquee", "Strong"]
+      ])
+    },
+    {
+      key: "envoi",
+      label: "Send to the editor",
+      kind: "chips",
+      choices: chips([
+        ["une", "This direction"],
+        ["toutes", "The 4 directions"]
       ])
     }
   ];
@@ -343,8 +489,10 @@ export const DEFAULT_STATE: CreatorState = {
   joues: "joues/legeres",
   lunettes: NONE,
   linge: "bleu",
+  direction: "face",
   anim: "attente",
-  respiration: "douce"
+  respiration: "douce",
+  envoi: "une"
 };
 
 /**
@@ -421,6 +569,9 @@ export const chooseInState = function (
   return fixState(next, groups);
 };
 
+/** Choices a random character keeps. */
+const RANDOM_KEEPS = ["direction", "anim", "respiration", "envoi"];
+
 /** A random character. `random` returns a number in [0, 1). */
 export const randomState = function (
   state: CreatorState,
@@ -430,7 +581,7 @@ export const randomState = function (
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)];
   const next = { ...state };
   for (const group of groups) {
-    if (["anim", "respiration"].includes(group.key)) {
+    if (RANDOM_KEEPS.includes(group.key)) {
       continue;
     }
     next[group.key] = pick(group.choices).value;
@@ -696,6 +847,161 @@ const swing = function (g: LayeredGrid, wide: boolean, leftUp: boolean): void {
   }
 };
 
+/* ---------- Seen from the side ---------- */
+
+/** Rows of the briefs on the normal body, waistband first. */
+const BRIEFS_ROWS: [number, number] = [32, 37];
+/** First row of the legs that move when walking, on the normal body. */
+const LEG_TOP = 36;
+
+/** Add a pixel of a layer on top of a spot. */
+const putOn = (
+  g: LayeredGrid,
+  y: number,
+  x: number,
+  c: string,
+  layer: string
+) => {
+  if (y < 0 || y >= CREATOR_HEIGHT || x < 0 || x >= CREATOR_WIDTH) {
+    return;
+  }
+  g[y][x] = [...g[y][x].filter((p) => p.layer !== layer), { c, layer }];
+};
+
+/**
+ * The spots of the torso (and legs) between rows y0 and y1, inside its
+ * outline: the arm in front of it has its own outline and stays out.
+ */
+const torsoCells = function (
+  g: LayeredGrid,
+  y0: number,
+  y1: number
+): [number, number][] {
+  const inside = (y: number, x: number) =>
+    y >= y0 &&
+    y <= y1 &&
+    x >= 0 &&
+    x < CREATOR_WIDTH &&
+    !"a.".includes(top(g[y][x]));
+  // The torso behind the arm and in front of it: from its back and front
+  // outlines, on its middle row.
+  const ys = Math.floor((y0 + y1) / 2);
+  const row = g[ys].map(top);
+  const back = row.indexOf("a");
+  const front = row.lastIndexOf("a");
+  if (back < 0) {
+    return [];
+  }
+  const seen = new Set<number>();
+  const cells: [number, number][] = [];
+  const stack: [number, number][] = [
+    [ys, back + 1],
+    [ys, front - 1]
+  ];
+  while (stack.length) {
+    const [y, x] = stack.pop() as [number, number];
+    if (!inside(y, x) || seen.has(y * CREATOR_WIDTH + x)) {
+      continue;
+    }
+    seen.add(y * CREATOR_WIDTH + x);
+    cells.push([y, x]);
+    stack.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+  }
+  return cells;
+};
+
+/** Briefs on a body seen from the side, behind its arm. */
+const sideBriefs = function (g: LayeredGrid, py: number): void {
+  const [y0, y1] = BRIEFS_ROWS;
+  for (const [y, x] of torsoCells(g, y0 + py, y1 + py)) {
+    const shaded = y === y0 + py || "jk".includes(top(g[y][x]));
+    putOn(g, y, x, shaded ? "z" : "s", UNDERWEAR);
+  }
+};
+
+/**
+ * A bra on a body seen from the side: a band around the torso, behind the
+ * arm, and the chest in front, one pixel deeper for each size.
+ */
+const sideBra = function (g: LayeredGrid, size: number, cy: number): void {
+  const [b0, b1] = size === 3 ? [24, 28] : [25, 27];
+  const [c0, c1] = size === 3 ? [23, 29] : size === 2 ? [24, 28] : [b0, b1];
+  const cells = torsoCells(g, c0 + cy, c1 + cy);
+  const front: Record<number, number> = {};
+  for (const [y, x] of cells) {
+    front[y] = Math.max(front[y] ?? 0, x);
+  }
+  for (const [y, x] of cells) {
+    const band = y >= b0 + cy && y <= b1 + cy;
+    const cup = size > 1 && x >= front[y] - 1;
+    if (band || cup) {
+      putOn(g, y, x, y === c1 + cy || y === b1 + cy ? "z" : "s", UNDERWEAR);
+    }
+  }
+  const depth = size - 1;
+  for (let y = c0 + cy; y <= c1 + cy && depth > 0; y++) {
+    const edge = front[y];
+    if (edge === undefined) {
+      continue;
+    }
+    // The first and last rows of the chest are rounder.
+    const d = y === c0 + cy || y === c1 + cy ? depth - 1 : depth;
+    for (let k = 1; k <= d; k++) {
+      putOn(g, y, edge + k, y === c1 + cy ? "z" : "s", UNDERWEAR);
+    }
+    putOn(g, y, edge + d + 1, "a", UNDERWEAR);
+    if (y === c0 + cy || y === c1 + cy) {
+      for (let k = 1; k <= depth; k++) {
+        putOn(g, y === c0 + cy ? y - 1 : y + 1, edge + k, "a", UNDERWEAR);
+      }
+    }
+  }
+};
+
+/** Body colors one shade darker: the far leg, in the shade of the near one. */
+const DARKER: Record<string, string> = { u: "j", j: "k", s: "z" };
+
+/**
+ * A walk seen from the side, on 8 frames: the near leg goes back while its
+ * foot is on the ground and the far leg comes forward, then the other way
+ * round. Each leg leans from the hip; the body goes up halfway.
+ */
+const sideWalk = function (
+  g: LayeredGrid,
+  f: number,
+  legTop: number,
+  soles: number
+): void {
+  const n = soles - legTop;
+  if (n < 2) {
+    return;
+  }
+  const legs = g.slice(legTop, soles + 1).map((row) => row.slice());
+  for (let y = legTop; y <= soles; y++) {
+    g[y] = emptyRow();
+  }
+  const stride = Math.max(1, Math.round(n / 2.5));
+  const phase = [1, 0.5, 0, -0.5, -1, -0.5, 0, 0.5][f];
+  const near = Math.sign(phase) * Math.round(Math.abs(phase) * stride);
+  const draw = (dx: number, far: boolean) => {
+    for (let i = 0; i <= n; i++) {
+      const y = legTop + i;
+      const shift = Math.round((dx * i) / n);
+      legs[i].forEach((cell, x) => {
+        const X = x + shift;
+        if (!cell.length || X < 0 || X >= CREATOR_WIDTH) {
+          return;
+        }
+        g[y][X] = far
+          ? cell.map((p) => ({ ...p, c: DARKER[p.c] ?? p.c }))
+          : cell;
+      });
+    }
+  };
+  draw(-near, true);
+  draw(near, false);
+};
+
 /** Frames where the character breathes in, for each breathing choice. */
 const BREATHING: Record<string, number[]> = {
   aucune: [],
@@ -732,15 +1038,23 @@ const BODY_IDS: Record<string, string> = {
 
 const bodyOf = function (
   state: CreatorState,
-  library: CreatorLibrary
+  library: CreatorLibrary,
+  view: View = "face"
 ): Body | undefined {
   const human = state.race === "humain";
   const key = human
     ? `humain-${state.epaules}-${state.taille}`
     : `${state.race}-${state.epaules}`;
-  const element =
+  const front =
     pieceOf(library, BODY + "/" + (BODY_IDS[key] ?? "")) ??
     library.get(BODY)?.pieces[0]?.element;
+  // A body of the user's without a side view: the normal one from the side.
+  const element =
+    view === "cote"
+      ? (inView(library, front, view) ??
+        inView(library, pieceOf(library, NORMAL_BODY), view) ??
+        front)
+      : inView(library, front, view);
   if (!element) {
     return undefined;
   }
@@ -779,19 +1093,26 @@ export const buildFrame = function (
   f: number
 ): LayeredGrid {
   const g = blank();
-  const body = bodyOf(state, library);
+  const view = viewOfDirection(state.direction);
+  const side = view === "cote";
+  const body = bodyOf(state, library, view);
   if (!body) {
     return g;
   }
+  const piece = (id: string) => inView(library, pieceOf(library, id), view);
   const walk = state.anim === "marche";
   const [hx, hy] = body.head;
   const [px, py] = body.hips;
 
   paint(g, body.element, BODY, 0, 0, 0);
-  const soles = feet(g);
+  const soles = side ? bottomRow(g) : feet(g);
   const large = body.wide ? "-large" : "";
-  const pants = pieceOf(library, `${UNDERWEAR}/calecon${large}`);
-  paint(g, pants, UNDERWEAR, 0, px, py);
+  const pants = piece(`${UNDERWEAR}/calecon${large}`);
+  if (side && !pants) {
+    sideBriefs(g, py);
+  } else {
+    paint(g, pants, UNDERWEAR, 0, px, py);
+  }
   // A short body lost two belly rows (30 and 31): the chest above them sits
   // lower than the hips under them.
   const cy = body.chest;
@@ -799,17 +1120,17 @@ export const buildFrame = function (
     cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
   // Any body can have a chest.
   if (state.poitrine !== "0") {
-    paint(
-      g,
-      pieceOf(library, `${UNDERWEAR}/brassiere-${state.poitrine}${large}`),
-      UNDERWEAR,
-      0,
-      hx,
-      chest
-    );
+    const bra = piece(`${UNDERWEAR}/brassiere-${state.poitrine}${large}`);
+    if (side && !bra) {
+      sideBra(g, Number(state.poitrine), cy);
+    } else {
+      paint(g, bra, UNDERWEAR, 0, hx, chest);
+    }
   }
 
-  if (walk) {
+  if (walk && side) {
+    sideWalk(g, f, LEG_TOP + py, soles);
+  } else if (walk) {
     // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
     // top of the step, then comes down (P180).
     const lift = [0, 1, 2, 1, 0, 1, 2, 1][f];
@@ -827,7 +1148,9 @@ export const buildFrame = function (
   // longer beard loses rows in its middle, so that only the end of its tip
   // comes over the waistband: it is plainly in front of the underwear, and
   // the legs stay clear of it.
-  const waist = py + (pants?.frames[0] ?? []).findIndex((r) => /[^.]/.test(r));
+  const waist =
+    py +
+    (pants ? pants.frames[0].findIndex((r) => /[^.]/.test(r)) : BRIEFS_ROWS[0]);
   const onChest = (y: number): number | null =>
     y < BEARD_CHIN
       ? hy
@@ -836,7 +1159,7 @@ export const buildFrame = function (
         : typeof chest === "number"
           ? chest
           : chest(y);
-  const beardRows = pieceOf(library, state.barbe ?? NONE)?.frames[0] ?? [];
+  const beardRows = piece(state.barbe ?? NONE)?.frames[0] ?? [];
   let tip = -1;
   beardRows.forEach((r, y) => {
     const dy = onChest(y);
@@ -859,24 +1182,24 @@ export const buildFrame = function (
   const face = (slug: string, frameIndex = 0) =>
     paint(
       g,
-      pieceOf(library, state[slug] ?? NONE),
+      piece(state[slug] ?? NONE),
       slug,
       frameIndex,
       hx,
       slug === "barbe" ? beard : hy
     );
   FACE_BEFORE_EYES.forEach((slug) => face(slug));
-  const eyes = pieceOf(library, state.yeux ?? NONE);
+  const eyes = piece(state.yeux ?? NONE);
   const closed = !walk && (f === 5 || f === 6);
   if (closed && eyes && eyes.frames.length < 2) {
     // Eyes drawn without a closed image blink like the round ones.
-    paint(g, pieceOf(library, "yeux/ronds") ?? eyes, "yeux", 1, hx, hy);
+    paint(g, piece("yeux/ronds") ?? eyes, "yeux", 1, hx, hy);
   } else {
     face("yeux", closed ? 1 : 0);
   }
   FACE_AFTER_EYES.forEach((slug) => face(slug));
   for (const slug of extraCategories(library)) {
-    const element = pieceOf(library, state[slug] ?? NONE);
+    const element = piece(state[slug] ?? NONE);
     const hips = element && CharacterLibrary.anchorOf(element) === "hips";
     paint(g, element, slug, 0, hips ? px : hx, hips ? py : hy);
   }
@@ -893,6 +1216,11 @@ export const buildFrame = function (
       // A belly row goes away: the top of the body comes down a pixel.
       g.splice(30 + py, 1);
       g.unshift(emptyRow());
+    }
+  }
+  if (state.direction === "gauche") {
+    for (const row of g) {
+      row.reverse();
     }
   }
   return g;

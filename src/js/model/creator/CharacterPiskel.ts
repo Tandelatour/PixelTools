@@ -4,6 +4,7 @@ import { Piskel } from "@/model/Piskel";
 import { Descriptor } from "@/model/piskel/Descriptor";
 import {
   buildFrames,
+  DIRECTIONS,
   CREATOR_HEIGHT,
   CREATOR_WIDTH,
   type CreatorLibrary,
@@ -21,13 +22,20 @@ const IDLE_FPS = 6;
 /**
  * The character as a sprite of 8 frames of 32×48, with one layer per piece
  * (body, underwear, hair, eyes...), bottom first. Empty pieces get no layer.
+ * With "the 4 directions", 32 frames: front, left, right, then back, the
+ * order of a game's sprite sheet (down, left, right, up), 8 by 8.
  */
 export const createCharacterPiskel = function (
   state: CreatorState,
   library: CreatorLibrary,
   name: string
 ): Piskel {
-  const frames = buildFrames(state, library);
+  const frames =
+    state.envoi === "toutes"
+      ? DIRECTIONS.flatMap((direction) =>
+          buildFrames({ ...state, direction }, library)
+        )
+      : buildFrames(state, library);
   const palette = creatorPalette(state);
   const piskel = new Piskel(
     CREATOR_WIDTH,

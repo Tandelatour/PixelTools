@@ -11,6 +11,7 @@ import {
   layerColors,
   mergedColors,
   NONE,
+  pieceInView,
   randomState,
   upgradeState
 } from "@/model/creator/CharacterCreator";
@@ -221,5 +222,75 @@ describe("Character creator", () => {
       .forEach((layer) =>
         expect(layer.getFrames().length).toBe(CREATOR_FRAMES)
       );
+  });
+
+  it("turns the character to the back, the left and the right", () => {
+    const face = fixState({ ...state, direction: "face" }, groups);
+    const palette = creatorPalette(face);
+    const eyes = (direction: string) =>
+      layerColors(
+        buildFrame({ ...face, direction }, library, 0),
+        "yeux",
+        palette
+      );
+    expect(filled(eyes("face"))).toBeGreaterThan(0);
+    // No face seen from the back.
+    expect(filled(eyes("dos"))).toBe(0);
+    // One eye from the side.
+    expect(filled(eyes("droite"))).toBeGreaterThan(0);
+    expect(filled(eyes("droite"))).toBeLessThan(filled(eyes("face")));
+    // The left side is the mirror of the right one.
+    const right = mergedColors(
+      buildFrame({ ...face, direction: "droite" }, library, 3),
+      palette
+    );
+    const left = mergedColors(
+      buildFrame({ ...face, direction: "gauche" }, library, 3),
+      palette
+    );
+    expect(left).toEqual(right.map((row) => row.slice().reverse()));
+  });
+
+  it("covers the back of the head with hair seen from the back", () => {
+    const s = fixState(
+      { ...state, cheveux: "cheveux/courts", direction: "dos" },
+      groups
+    );
+    const hair = layerColors(buildFrame(s, library, 0), "cheveux", {});
+    // The middle of the face, row 14, is hair from the back.
+    expect(hair[14][15]).not.toBe("");
+  });
+
+  it("walks from the side on every body", () => {
+    for (const taille of ["normal", "petit", "gros", "trapu"]) {
+      const s = fixState(
+        { ...state, taille, anim: "marche", direction: "droite" },
+        groups
+      );
+      const frames = buildFrames(s, library);
+      const legs = frames.map((g) =>
+        JSON.stringify(mergedColors(g, creatorPalette(s)).slice(38))
+      );
+      expect(new Set(legs).size).toBeGreaterThan(2);
+    }
+  });
+
+  it("opens the 4 directions in the editor, 8 frames each", () => {
+    const s = fixState({ ...state, envoi: "toutes" }, groups);
+    const piskel = createCharacterPiskel(s, library, "Test");
+    expect(piskel.getLayerAt(0).size()).toBe(CREATOR_FRAMES * 4);
+  });
+
+  it("makes an element seen from the back or the side, to retouch", () => {
+    const hair = getDefaultElements().find((el) => el.id === "cheveux/courts");
+    const eyes = getDefaultElements().find((el) => el.id === "yeux/ronds");
+    if (!hair || !eyes) {
+      throw new Error("missing element");
+    }
+    const back = pieceInView(library, hair, "dos");
+    expect(back?.id).toBe("cheveux/courts-dos");
+    expect(back?.name).toBe("Courts (dos)");
+    expect(pieceInView(library, eyes, "dos")).toBeUndefined();
+    expect(pieceInView(library, eyes, "cote")?.name).toBe("Ronds (côté)");
   });
 });

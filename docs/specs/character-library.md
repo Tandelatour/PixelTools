@@ -88,6 +88,11 @@ one file. A character editor can later build characters from it.
   being edited, the picked one is also shown beside it ("Being edited" /
   its name), at the same zoom and crop, over a faded body, and the edited
   side follows the drawing.
+- `character-library.panel-views` In "Edit" mode, an element seen from
+  the front also gets "Back view" and "Side view": they open the element
+  drawn for that side ("<name> (dos)", "<name> (côté)", facing right), or
+  first save a new one made from it, over a body seen from that side. An
+  element not seen from there (eyes from the back) says so.
 - `character-library.panel-save` While an opened element's layer is in the
   sprite, a banner on top of the panel names it ("Category – Name") with
   "Save", which saves it back to the library keeping its category, name and
