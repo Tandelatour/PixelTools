@@ -458,6 +458,26 @@ const sideHair = function (
         }
       }
     }
+    // The top of the head keeps its volume at the front, as it has from the
+    // front: the hair does not slope back from the forehead to the crown.
+    const lastOf = (y: number) =>
+      g[y].reduce((last, c, x) => (c === TRANSPARENT_CHAR ? last : x), -1);
+    // Buns and spikes above the skull keep their shape.
+    const crown = Math.max(top, body.findIndex((r) => r.includes("a")) - 1);
+    let front = -1;
+    let reached = crown;
+    for (let y = crown; y <= Math.min(NAPE, crown + 8); y++) {
+      if (lastOf(y) > front) {
+        front = lastOf(y);
+        reached = y;
+      }
+    }
+    for (let y = crown; y < reached; y++) {
+      const until = front - Math.max(0, 2 - (y - crown));
+      for (let x = lastOf(y) + 1; x <= until; x++) {
+        g[y][x] = fill;
+      }
+    }
     return outline(g, body, letterFor(legend, "a"));
   });
   return withFrames(element, "cote", legend, frames);
