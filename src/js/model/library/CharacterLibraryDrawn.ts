@@ -108,6 +108,70 @@ export const DRAWN_PIECES: DrawnPiece[] = [
     ]
   },
   {
+    from: "cheveux/courts-cote",
+    category: "Cheveux",
+    name: "Courts (côté)",
+    shift: 0,
+    frames: [
+      {
+        y: 2,
+        r: [
+          "...........aaaaaaaaa",
+          ".........aahHHHHHHHha",
+          "........aHHHhhHHHHHHHa",
+          ".......ahhHHHHHHhHHHHHa",
+          ".......aHHHhHHHHHhHhHHa",
+          ".......aHHHHhhhHHHHHhHa",
+          "......ahHHHHHHHhaaaaaaa",
+          "......aHhhHHHHhah",
+          "......aHHhhHHhhh",
+          "......ahHHhhhhh",
+          "......ahhHHhaaH",
+          "......ahhhha..H",
+          "......ahhhha..H",
+          ".......ahhha",
+          ".......aahha",
+          "........aahhaa",
+          ".........aahhh",
+          "..........aah",
+          "...........a"
+        ]
+      }
+    ]
+  },
+  {
+    from: "cheveux/courts-dos",
+    category: "Cheveux",
+    name: "Courts (dos)",
+    shift: 0,
+    frames: [
+      {
+        y: 2,
+        r: [
+          "............aaaaaaaa",
+          "..........aahHHHHHHhaa",
+          ".........ahHhHHHHHHhHha",
+          "........ahHHHHHHHHHHHHha",
+          "........aHhHHHHHHHHHHhHa",
+          "........aHHhHHHHHHHHhHHa",
+          ".......ahHHhhHHHHHHhhHHha",
+          ".......ahhHHHhHHHHhHHHhha",
+          ".......ahhHHHHhHHhHHHHhha",
+          ".......ahhhHHHhHHhHHHhhha",
+          ".......aahhhHHHhhHHHhhhaa",
+          ".........ahhHHHHHHHHhha",
+          ".........ahhhhHHHHhhhha",
+          ".........ahhHhHHHHhHhha",
+          ".........ahhhhhHHhhhhha",
+          ".........aahhhhhhhhhhaa",
+          "..........aahhhhhhhhaa",
+          "...........aahhhhhhaa",
+          "............a..HH..a"
+        ]
+      }
+    ]
+  },
+  {
     from: "cheveux/longs",
     category: "Cheveux",
     name: "Longs",

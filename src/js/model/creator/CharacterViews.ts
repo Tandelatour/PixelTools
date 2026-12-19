@@ -187,12 +187,14 @@ const BACK_LOCKS: [number, number][] = [
 ];
 const range = (from: number, to: number): number[] =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+/** The row above the ears on the body from the front. */
+const BACK_EAR_TOP = 11;
 /** Hair tied on the sides: seen from the back, the strands stay apart. */
 const TIED_HAIR = ["couettes", "tresses", "macarons"];
 
 /**
  * The body from the back: no shadow under the chin nor on the chest, but
- * shoulder blades, and heels instead of toes.
+ * shoulder blades, a spine, and heels instead of toes.
  */
 const backBody = function (element: LibraryElement): LibraryElement {
   const legend = { ...element.legend };
@@ -227,10 +229,21 @@ const backBody = function (element: LibraryElement): LibraryElement {
       while (x1 < W - 1 && g[y][x1] !== ink) {
         x1++;
       }
-      // Shoulder blades: a shadow under each.
-      for (const dx of [2, 3]) {
-        mark(shoulders + 4, x0 + dx);
-        mark(shoulders + 4, x1 - dx);
+      // Shoulder blades, and the spine down the middle of the back.
+      for (const [dy, dx] of [
+        [4, 3],
+        [5, 1],
+        [5, 2],
+        [5, 3],
+        [6, 1],
+        [6, 2]
+      ]) {
+        mark(shoulders + dy, x0 + dx);
+        mark(shoulders + dy, x1 - dx);
+      }
+      for (let dy = 7; dy <= 10; dy++) {
+        mark(shoulders + dy, mid - 1);
+        mark(shoulders + dy, mid);
       }
     }
     // Heels: the feet as wide as the legs, shaded at the bottom.
@@ -351,9 +364,9 @@ const backHair = function (
     const ink = letterFor(legend, "a");
     const forced: [number, number][] = [];
     // Ears that the hair leaves free from the front stay out from the back.
-    const sideL = (body[EAR.top - 1] ?? "").indexOf("a");
-    const sideR = (body[EAR.top - 1] ?? "").lastIndexOf("a");
-    for (let y = EAR.top - 1; y <= NAPE && sideL > 0; y++) {
+    const sideL = (body[BACK_EAR_TOP] ?? "").indexOf("a");
+    const sideR = (body[BACK_EAR_TOP] ?? "").lastIndexOf("a");
+    for (let y = BACK_EAR_TOP; y <= NAPE && sideL > 0; y++) {
       const row = body[y] ?? "";
       const free = (xs: number[]) =>
         xs.every(
@@ -436,7 +449,7 @@ const backHair = function (
 /** Where a pixel of the right half of a face goes, seen from the side. */
 const FACE_FRONT = 38;
 /** The ear, on the side of the head: hair stops above and behind it. */
-const EAR = { top: 12, bottom: 16, left: 10 };
+const EAR = { top: 13, bottom: 16, left: 12 };
 
 /** The right half of a face piece, turned: its middle is the profile's front. */
 const sideFace = function (element: LibraryElement): LibraryElement {
@@ -610,7 +623,7 @@ const sideHair = function (
         continue;
       }
       const aroundEar = !long && y >= EAR.top - 1 && y <= EAR.bottom;
-      const ends = y === EAR.top - 1 || y === EAR.bottom;
+      const ends = y === EAR.top - 1;
       const until = aroundEar ? EAR.left - (ends ? 1 : 2) : EAR.left + 2;
       // The hair stands out a pixel behind the skull.
       const puff =
