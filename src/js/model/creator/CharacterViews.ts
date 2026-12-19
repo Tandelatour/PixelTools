@@ -165,18 +165,94 @@ const withFrames = (
 
 /** The last row of the back of the head, on the normal body. */
 const NAPE = 17;
+/** Locks of hair from the back, [row under the top, columns off the
+ * middle], on the left; the right ones are their mirror. */
+const BACK_LOCKS: [number, number][] = [
+  [2, 0],
+  [3, 1],
+  [4, 2],
+  [5, 2],
+  [6, 3],
+  [7, 3],
+  [8, 3],
+  [9, 4],
+  [10, 4],
+  [5, 0],
+  [6, 0],
+  [7, 1],
+  [8, 1],
+  [9, 1],
+  [10, 1]
+];
+const range = (from: number, to: number): number[] =>
+  Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 /** Hair tied on the sides: seen from the back, the strands stay apart. */
 const TIED_HAIR = ["couettes", "tresses", "macarons"];
 
-/** The body from the back: no shadow under the chin nor on the chest. */
+/**
+ * The body from the back: no shadow under the chin nor on the chest, but
+ * shoulder blades, and heels instead of toes.
+ */
 const backBody = function (element: LibraryElement): LibraryElement {
   const legend = { ...element.legend };
+  const skin = letterFor(legend, "u");
   const shade = letterFor(legend, "j");
-  const frames = element.frames.map((rows) =>
-    toGrid(rows).map((r) =>
-      r.map((c) => (roleIn(legend, c) === "k" ? shade : c))
-    )
-  );
+  const ink = letterFor(legend, "a");
+  const frames = element.frames.map((rows) => {
+    const g = toGrid(rows).map((r) =>
+      r.map((c) => (roleIn(legend, c) === "k" ? skin : c))
+    );
+    const W = g[0]?.length ?? 0;
+    const mid = W / 2;
+    const isSkin = (y: number, x: number) =>
+      ["u", "j"].includes(roleIn(legend, g[y]?.[x] ?? TRANSPARENT_CHAR));
+    const mark = (y: number, x: number) => {
+      if (isSkin(y, x)) {
+        g[y][x] = shade;
+      }
+    };
+    // The shoulders: the first row under the head as wide as them.
+    const shoulders = g.findIndex(
+      (r, y) => y > NAPE && r.filter((c) => c === ink).length >= 10
+    );
+    if (shoulders > 0) {
+      // The torso's sides, on the chest.
+      const y = shoulders + 5;
+      let x0 = mid - 1;
+      while (x0 > 0 && g[y][x0] !== ink) {
+        x0--;
+      }
+      let x1 = mid;
+      while (x1 < W - 1 && g[y][x1] !== ink) {
+        x1++;
+      }
+      // Shoulder blades: a shadow under each.
+      for (const dx of [2, 3]) {
+        mark(shoulders + 4, x0 + dx);
+        mark(shoulders + 4, x1 - dx);
+      }
+    }
+    // Heels: the feet as wide as the legs, shaded at the bottom.
+    const bottom = g.reduce(
+      (last, r, y) => (r.some((c) => c !== TRANSPARENT_CHAR) ? y : last),
+      0
+    );
+    const leg = g[bottom - 3];
+    if (leg) {
+      for (let y = bottom - 2; y <= bottom; y++) {
+        g[y] = leg.map((c) =>
+          c === TRANSPARENT_CHAR
+            ? c
+            : y === bottom
+              ? ink
+              : y === bottom - 1 && c !== ink
+                ? shade
+                : c
+        );
+      }
+    }
+    return g;
+  });
   return withFrames(element, "dos", legend, frames);
 };
 
@@ -271,6 +347,42 @@ const backHair = function (
         g[y][x] = fill;
       }
     });
+    const ink = letterFor(legend, "a");
+    const forced: [number, number][] = [];
+    // Ears that the hair leaves free from the front stay out from the back.
+    const sideL = (body[EAR.top - 1] ?? "").indexOf("a");
+    const sideR = (body[EAR.top - 1] ?? "").lastIndexOf("a");
+    for (let y = EAR.top - 1; y <= NAPE && sideL > 0; y++) {
+      const row = body[y] ?? "";
+      const free = (xs: number[]) =>
+        xs.every(
+          (x) => (rows[y]?.[x] ?? TRANSPARENT_CHAR) === TRANSPARENT_CHAR
+        );
+      const left = row.indexOf("a");
+      if (left >= 0 && left < sideL && free(range(0, sideL))) {
+        for (let x = 0; x <= sideL; x++) {
+          g[y][x] = TRANSPARENT_CHAR;
+        }
+        forced.push([y, sideL + 1]);
+      }
+      const right = row.lastIndexOf("a");
+      if (right > sideR && free(range(sideR, row.length - 1))) {
+        for (let x = sideR; x < row.length; x++) {
+          g[y][x] = TRANSPARENT_CHAR;
+        }
+        forced.push([y, sideR - 1]);
+      }
+    }
+    // The nape: the hair ends narrower than the head.
+    const nape = g[NAPE] ?? [];
+    const xs = nape.flatMap((c, x) => (c === TRANSPARENT_CHAR ? [] : [x]));
+    if (!tied && xs.length && rows.slice(NAPE).every((r) => !/[^.]/.test(r))) {
+      for (const x of xs) {
+        if (x < xs[0] + 2 || x > xs[xs.length - 1] - 2) {
+          nape[x] = TRANSPARENT_CHAR;
+        }
+      }
+    }
     // Shaded inside its sides and at its ends, like the body.
     const bottom = g.reduce(
       (last, r, y) => (r.some((c) => c !== TRANSPARENT_CHAR) ? y : last),
@@ -298,7 +410,22 @@ const backHair = function (
     shaded.forEach(([y, x]) => {
       g[y][x] = shade;
     });
-    return outline(g, body, letterFor(legend, "a"));
+    // Locks parting from the crown, down to the nape.
+    const mid = (g[0]?.length ?? 0) / 2;
+    for (const [dy, dx] of BACK_LOCKS) {
+      for (const x of [mid - 1 - dx, mid + dx]) {
+        if (g[top + dy]?.[x] === fill) {
+          g[top + dy][x] = shade;
+        }
+      }
+    }
+    const done = outline(g, body, ink);
+    forced.forEach(([y, x]) => {
+      if (done[y][x] !== TRANSPARENT_CHAR) {
+        done[y][x] = ink;
+      }
+    });
+    return done;
   });
   return withFrames(element, "dos", legend, frames);
 };
