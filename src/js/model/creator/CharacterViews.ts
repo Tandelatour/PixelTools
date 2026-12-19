@@ -168,21 +168,22 @@ const NAPE = 17;
 /** Locks of hair from the back, [row under the top, columns off the
  * middle], on the left; the right ones are their mirror. */
 const BACK_LOCKS: [number, number][] = [
-  [2, 0],
-  [3, 1],
-  [4, 2],
-  [5, 2],
+  [3, 5],
+  [4, 5],
+  [5, 4],
   [6, 3],
   [7, 3],
-  [8, 3],
-  [9, 4],
-  [10, 4],
-  [5, 0],
-  [6, 0],
-  [7, 1],
-  [8, 1],
+  [8, 2],
   [9, 1],
-  [10, 1]
+  [10, 0],
+  [7, 6],
+  [8, 6],
+  [9, 5],
+  [10, 4],
+  [11, 3],
+  [12, 2],
+  [13, 1],
+  [14, 0]
 ];
 const range = (from: number, to: number): number[] =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -410,7 +411,7 @@ const backHair = function (
     shaded.forEach(([y, x]) => {
       g[y][x] = shade;
     });
-    // Locks parting from the crown, down to the nape.
+    // Locks meeting down the middle, towards the nape.
     const mid = (g[0]?.length ?? 0) / 2;
     for (const [dy, dx] of BACK_LOCKS) {
       for (const x of [mid - 1 - dx, mid + dx]) {
@@ -435,7 +436,7 @@ const backHair = function (
 /** Where a pixel of the right half of a face goes, seen from the side. */
 const FACE_FRONT = 38;
 /** The ear, on the side of the head: hair stops above and behind it. */
-const EAR = { top: 12, bottom: 15, left: 10 };
+const EAR = { top: 12, bottom: 16, left: 10 };
 
 /** The right half of a face piece, turned: its middle is the profile's front. */
 const sideFace = function (element: LibraryElement): LibraryElement {
@@ -609,8 +610,13 @@ const sideHair = function (
         continue;
       }
       const aroundEar = !long && y >= EAR.top - 1 && y <= EAR.bottom;
-      const until = aroundEar ? EAR.left - 1 : EAR.left + 2;
-      for (let x = back; x <= until; x++) {
+      const ends = y === EAR.top - 1 || y === EAR.bottom;
+      const until = aroundEar ? EAR.left - (ends ? 1 : 2) : EAR.left + 2;
+      // The hair stands out a pixel behind the skull.
+      const puff =
+        y > top + 3 && y < NAPE - 4 ? 2 : y > top + 2 && y < NAPE - 3 ? 1 : 0;
+      const from = back - puff;
+      for (let x = from; x <= until; x++) {
         if (g[y][x] === TRANSPARENT_CHAR) {
           g[y][x] = fill;
         }

@@ -173,14 +173,28 @@ const SIDE_BASE = [
   "...........aaaaaaaaaa...........",
   "................................"
 ];
-// Skin pixels of the ear, on the side of the head: [y, x, role].
+// The ear, on the side of the head, with its outline: [y, x, role].
 const SIDE_EAR: [number, number, string][] = [
+  [11, 10, "a"],
+  [11, 11, "a"],
+  [12, 9, "a"],
+  [12, 10, "u"],
   [12, 11, "j"],
-  [13, 10, "j"],
-  [13, 12, "k"],
-  [14, 10, "j"],
-  [14, 12, "k"],
-  [15, 11, "j"]
+  [12, 12, "a"],
+  [13, 9, "a"],
+  [13, 10, "u"],
+  [13, 11, "k"],
+  [13, 12, "j"],
+  [14, 9, "a"],
+  [14, 10, "u"],
+  [14, 11, "k"],
+  [14, 12, "j"],
+  [15, 9, "a"],
+  [15, 10, "j"],
+  [15, 11, "j"],
+  [15, 12, "a"],
+  [16, 10, "a"],
+  [16, 11, "a"]
 ];
 // Narrower shoulders of the female body, rows 21 to 24.
 const FEMALE_SHOULDERS = [
