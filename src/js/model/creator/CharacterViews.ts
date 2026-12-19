@@ -199,6 +199,37 @@ const backBra = function (element: LibraryElement): LibraryElement {
 };
 
 /**
+ * Pants from the back: no fly, but a seam down the middle, from under the
+ * waistband to the crotch.
+ */
+const backPants = function (element: LibraryElement): LibraryElement {
+  const legend = { ...element.legend };
+  const frames = element.frames.map((rows) => {
+    const g = toGrid(rows);
+    const top = rows.findIndex((r) => /[^.]/.test(r));
+    const mid = (rows[0]?.length ?? 0) / 2;
+    const seam = rows[top]?.[mid];
+    rows.forEach((r, y) => {
+      if (
+        y <= top ||
+        r[mid - 1] === TRANSPARENT_CHAR ||
+        r[mid] === TRANSPARENT_CHAR
+      ) {
+        return;
+      }
+      const left = r.search(/[^.]/);
+      const right = r.length - 1 - [...r].reverse().join("").search(/[^.]/);
+      const cloth = r[left + 1];
+      for (let x = left + 1; x < right; x++) {
+        g[y][x] = x === mid - 1 || x === mid ? seam : cloth;
+      }
+    });
+    return g;
+  });
+  return withFrames(element, "dos", legend, frames);
+};
+
+/**
  * Hair from the back: the same outline as from the front, and the whole
  * back of the head covered down to the nape. Long hair falls between its
  * strands.
@@ -518,8 +549,8 @@ export const derivePiece = function (
     if (slug === "cheveux") {
       return backHair(element, body);
     }
-    if (slug === "sous-vetements" && element.anchor !== "hips") {
-      return backBra(element);
+    if (slug === "sous-vetements") {
+      return element.anchor === "hips" ? backPants(element) : backBra(element);
     }
     return withFrames(
       element,
