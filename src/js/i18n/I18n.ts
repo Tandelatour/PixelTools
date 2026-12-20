@@ -308,6 +308,26 @@ const french: Record<string, string> = {
   "GIF ready: tap to share": "GIF prêt : touchez pour partager",
   "Character library…": "Bibliothèque de personnage…",
   "Character library": "Bibliothèque de personnage",
+  "Decor library…": "Bibliothèque des décors…",
+  "Decor library": "Bibliothèque des décors",
+  Decors: "Décors",
+  "Every decor of the game, to redraw at 32 px.":
+    "Tous les décors du jeu, à redessiner en 32 px.",
+  "Save the drawing": "Enregistrer le dessin",
+  "Pick a decor": "Choisissez un décor",
+  "Back to the model": "Revenir au modèle",
+  "Download the PNG": "Télécharger le PNG",
+  "To redraw": "À refaire",
+  Redrawn: "Refait",
+  "Redrawn: ": "Refaits : ",
+  "In the editor: ": "Dans l'éditeur : ",
+  "Drawing saved: ": "Dessin enregistré : ",
+  "The decor library could not be opened.":
+    "La bibliothèque des décors n'a pas pu s'ouvrir.",
+  "The sprite in the editor is not this decor: open it again.":
+    "Le sprite de l'éditeur n'est pas ce décor : ouvrez-le à nouveau.",
+  "Forget the drawing of this decor? It will be to redraw again.":
+    "Oublier le dessin de ce décor ? Il sera de nouveau à refaire.",
   Library: "Bibliothèque",
   "Show or hide the library": "Afficher ou masquer la bibliothèque",
   "Added as a layer: ": "Ajouté en calque : ",

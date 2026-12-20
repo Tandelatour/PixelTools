@@ -1,0 +1,106 @@
+#dialog-container.decor-library {
+  width: 760px;
+  height: 620px;
+  top: 50%;
+  left: 50%;
+  position: absolute;
+  margin-left: -380px;
+}
+
+.show #dialog-container.decor-library {
+  margin-top: -310px;
+}
+
+.decor-library {
+  position: absolute;
+  top: 45px;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 1.2em;
+}
+
+.decor-library-toolbar,
+.decor-library-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.decor-library-progress {
+  color: gold;
+}
+
+.decor-library-opened,
+.decor-library-selection {
+  flex: 1;
+  color: #aaa;
+}
+
+.decor-library-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.decor-library-category-title {
+  margin: 10px 0 6px;
+  color: gold;
+}
+
+.decor-library-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.decor-library-item {
+  width: 96px;
+  padding: 4px;
+  border: 2px solid #444;
+  border-radius: 3px;
+  background: #2a2a2a;
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  font-size: 0.8em;
+}
+
+.decor-library-item:hover {
+  border-color: #888;
+}
+
+.decor-library-item.selected {
+  border-color: gold;
+}
+
+.decor-library-item img {
+  display: block;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 4px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #e8e2d6;
+}
+
+.decor-library-item-size {
+  display: block;
+  color: #888;
+  font-size: 0.85em;
+}
+
+.decor-library-status {
+  display: block;
+  font-size: 0.85em;
+  color: #f9b45c;
+}
+
+.decor-library-status.done {
+  color: #9c9;
+}

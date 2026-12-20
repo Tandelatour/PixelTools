@@ -1,0 +1,61 @@
+{
+  "about": "Les décors que CosyRPG utilise (scène Tutoriel, liste faite par Assets/Editor/ExportDecorList.cs le 2026-12-20). Chemins depuis cosyrpg/Assets/Art/. rect = [x, y, largeur, hauteur], y depuis le haut. ppu = pixels par case dans le jeu aujourd'hui.",
+  "elements": [
+    { "category": "Eau", "name": "Bords de l'eau (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/WaterSheet.png"] },
+    { "category": "Eau", "name": "Eau unie", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/WaterAnim_Plain.png"] },
+    { "category": "Eau", "name": "Ondulations", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/WaterAnim_A_{0-7}.png" },
+    { "category": "Eau", "name": "Reflets", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/WaterAnim_B_{0-13}.png" },
+
+    { "category": "Sols", "name": "Herbe", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Ground.png"] },
+    { "category": "Sols", "name": "Herbe (case de la carte)", "ppu": 16, "frames": ["Bibliothèque Cute Fantasy/Planches/Sol/Herbe/Grass_1_Middle.png"] },
+    { "category": "Sols", "name": "Bords de l'herbe (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/GrassBlob.png"] },
+    { "category": "Sols", "name": "Sable", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/SandPlain.png"] },
+    { "category": "Sols", "name": "Plage", "ppu": 16, "frames": ["Bibliothèque Cute Fantasy/Planches/Sol/Plage/Beach_Tiles.png"], "rect": [16, 16, 16, 16] },
+    { "category": "Sols", "name": "Chemin de terre (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/DirtBlob.png"] },
+    { "category": "Sols", "name": "Bords du chemin (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/PathEdges.png"] },
+    { "category": "Sols", "name": "Pavés (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Terrain_Cobble_Road_2.png"] },
+    { "category": "Sols", "name": "Terre labourée (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/FarmSheet.png"] },
+    { "category": "Sols", "name": "Champ", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Farmland.png"] },
+
+    { "category": "Falaises", "name": "Falaise de pierre (planche)", "ppu": 16, "frames": ["Bibliothèque Cute Fantasy/Planches/Sol/Falaise/Stone_Cliff_1_Tile.png"], "rect": [16, 16, 80, 80] },
+    { "category": "Falaises", "name": "Pont de bois (planche)", "ppu": 16, "frames": ["Bibliothèque Cute Fantasy/Planches/Sol/Pont/Bridge_Wood.png"], "rect": [48, 16, 48, 48] },
+
+    { "category": "Arbres", "name": "Arbre aux feuillages", "ppu": 16, "frames": ["Essai 16px/Chene16.png"] },
+    { "category": "Arbres", "name": "Grand chêne", "ppu": 32, "frames": ["Essai 32px/Chene.png"] },
+    { "category": "Arbres", "name": "Souche", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/SmallStump.png"] },
+
+    { "category": "Plantes", "name": "Herbe haute 1", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_1.png"] },
+    { "category": "Plantes", "name": "Herbe haute 2", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_2.png"] },
+    { "category": "Plantes", "name": "Herbe haute 3", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_3.png"] },
+    { "category": "Plantes", "name": "Herbe haute 4", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_4.png"] },
+    { "category": "Plantes", "name": "Herbe haute 5", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_5.png"] },
+    { "category": "Plantes", "name": "Herbe haute 6", "ppu": 24, "frames": ["Utilisé par le jeu/Touffes/Touffe_6.png"] },
+    { "category": "Plantes", "name": "Fleur 1", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Flower_1.png"] },
+    { "category": "Plantes", "name": "Fleur 2", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Flower_2.png"] },
+    { "category": "Plantes", "name": "Fleur 3", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Flower_3.png"] },
+    { "category": "Plantes", "name": "Champignon", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Mushroom.png"] },
+    { "category": "Plantes", "name": "Pousse", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Sprout.png"] },
+    { "category": "Plantes", "name": "Carotte (3 stades)", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/Carrot_{1-3}.png" },
+    { "category": "Plantes", "name": "Blé (3 stades)", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/Wheat_{1-3}.png" },
+
+    { "category": "Rochers", "name": "Rocher", "ppu": 24, "frames": ["Utilisé par le jeu/Dessins ChatGPT/Rocher.png"] },
+    { "category": "Rochers", "name": "Pierre plate", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Stone_Flat.png"] },
+    { "category": "Rochers", "name": "Pierre gravée", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Stone_Engraved.png"] },
+
+    { "category": "Campement", "name": "Tente", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Tent.png"] },
+    { "category": "Campement", "name": "Intérieur de la tente", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/TentInside.png"] },
+    { "category": "Campement", "name": "Couchage", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Bedroll.png"] },
+    { "category": "Campement", "name": "Toile", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Cloth.png"] },
+    { "category": "Campement", "name": "Feu de camp", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Firepit.png"] },
+    { "category": "Campement", "name": "Flammes", "ppu": 16, "frames": "Utilisé par le jeu/Ninja Adventure/Fire_{0-5}.png" },
+    { "category": "Campement", "name": "Lanterne", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Lamp.png"] },
+    { "category": "Campement", "name": "Établi", "ppu": 24, "frames": ["Utilisé par le jeu/Dessins ChatGPT/Etabli.png"] },
+
+    { "category": "Objets du monde", "name": "Coffre", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Chest.png"] },
+    { "category": "Objets du monde", "name": "Vieux coffre fermé", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/OldChest_Closed.png"] },
+    { "category": "Objets du monde", "name": "Vieux coffre ouvert", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/OldChest_Open.png"] },
+    { "category": "Objets du monde", "name": "Mannequin", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Dummy.png"] },
+    { "category": "Objets du monde", "name": "Panneau", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Sign.png"] },
+    { "category": "Objets du monde", "name": "Ombre", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Shadow.png"] }
+  ]
+}
