@@ -7,7 +7,7 @@ import {
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
 import { DRAWN_PIECES, type DrawnPiece } from "./CharacterLibraryDrawn";
-import { SIDE_WALK } from "./CharacterSideWalk";
+import { SIDE_WALK, SIDE_WALK_ARMS } from "./CharacterSideWalk";
 
 /**
  * The library provided with PixelTools: the pieces of the CosyRPG character
@@ -1028,10 +1028,14 @@ const widenSide = (rows: string[]): string[] =>
 const sideBodyGrid = (wide: boolean, rows: string[] = SIDE_BASE): Grid =>
   (wide ? widenSide(rows) : rows).map((r) => [...r]);
 
-/** The still body from the side, then its 8 walk frames. */
+/**
+ * The still body from the side, then its 8 walk frames without the near
+ * arm, then that arm alone on each of them.
+ */
 const sideBodyFrames = (wide: boolean): Grid[] => [
   sideBodyGrid(wide),
-  ...SIDE_WALK.map((rows) => sideBodyGrid(wide, rows))
+  ...SIDE_WALK.map((rows) => sideBodyGrid(wide, rows)),
+  ...SIDE_WALK_ARMS.map((rows) => sideBodyGrid(wide, rows))
 ];
 
 /** The short side body with the goblin's head, two rows lower, without a neck. */

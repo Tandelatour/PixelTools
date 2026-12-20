@@ -1110,8 +1110,10 @@ export const buildFrame = function (
   const [hx, hy] = body.head;
   const [px, py] = body.hips;
 
-  // A side body drawn walking: one frame of the body for each frame.
-  const drawnWalk = walk && side && body.element.frames.length > CREATOR_FRAMES;
+  // A side body drawn walking: one frame of the body without its near arm
+  // for each frame, then that arm alone, painted over the underwear.
+  const drawnWalk =
+    walk && side && body.element.frames.length > 2 * CREATOR_FRAMES;
   paint(g, body.element, BODY, drawnWalk ? f + 1 : 0, 0, 0);
   const soles = side ? bottomRow(g) : feet(g);
   const large = body.wide ? "-large" : "";
@@ -1137,7 +1139,8 @@ export const buildFrame = function (
   }
 
   if (drawnWalk) {
-    // The legs are in the drawing.
+    // The legs are in the drawing; the arm swings over the underwear.
+    paint(g, body.element, BODY, 1 + CREATOR_FRAMES + f, 0, 0);
   } else if (walk && side) {
     sideWalk(g, f, LEG_TOP + py, soles);
   } else if (walk) {
