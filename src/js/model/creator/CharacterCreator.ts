@@ -848,6 +848,116 @@ const swing = function (g: LayeredGrid, wide: boolean, leftUp: boolean): void {
   }
 };
 
+/* ---------- Walking, seen from the back ---------- */
+
+/**
+ * The walk seen from the back, pose by pose (contact, down, passing, up,
+ * then the other leg), validated by Tan as a silhouette: how many pixels
+ * each foot leaves the ground (the leg going away looks shorter), how much
+ * longer each arm gets (swinging back towards us; shorter going away), the
+ * bob (down is positive) and the sway of the upper body over the leg that
+ * carries the weight.
+ */
+const BACK_WALK: {
+  lift: [number, number];
+  arm: [number, number];
+  bob: number;
+  sway: number;
+}[] = [
+  { lift: [1, 0], arm: [-2, 1], bob: 0, sway: 0 },
+  { lift: [2, 0], arm: [-1, 1], bob: 1, sway: 1 },
+  { lift: [3, 0], arm: [0, 0], bob: 0, sway: 1 },
+  { lift: [2, 1], arm: [1, -2], bob: -1, sway: 0 },
+  { lift: [0, 1], arm: [1, -2], bob: 0, sway: 0 },
+  { lift: [0, 2], arm: [1, -1], bob: 1, sway: -1 },
+  { lift: [0, 3], arm: [0, 0], bob: 0, sway: -1 },
+  { lift: [1, 2], arm: [-2, 1], bob: -1, sway: 0 }
+];
+
+/** Columns of one half of the grid. */
+const halfColumns = (left: boolean): number[] =>
+  Array.from({ length: CREATOR_WIDTH / 2 }, (_, i) =>
+    left ? i : CREATOR_WIDTH - 1 - i
+  );
+
+/**
+ * Stretch (n > 0) or squeeze (n < 0) the columns xs between rows y0 and
+ * y1: rows at y0 are copied or dropped, what is under them moves down or
+ * up, and row y1 stays the last one touched.
+ */
+const stretch = function (
+  g: LayeredGrid,
+  xs: number[],
+  y0: number,
+  y1: number,
+  n: number
+): void {
+  for (let k = 0; k < Math.abs(n); k++) {
+    for (const x of xs) {
+      if (n > 0) {
+        for (let y = y1; y > y0; y--) {
+          g[y][x] = g[y - 1][x];
+        }
+      } else {
+        for (let y = y0; y < y1; y++) {
+          g[y][x] = g[y + 1][x];
+        }
+        g[y1][x] = [];
+      }
+    }
+  }
+};
+
+/**
+ * One frame of the walk seen from the back, on the whole character (clothes
+ * follow): feet leave the ground, arms swing, the upper body sways over the
+ * leg that carries the weight, and the body bobs.
+ */
+const backWalk = function (
+  g: LayeredGrid,
+  f: number,
+  py: number,
+  wide: boolean
+): void {
+  const pose = BACK_WALK[f];
+  const legTop = LEG_TOP + py;
+  const sole = bottomRow(g);
+  const armLimit = wide ? 7 : 9;
+  [true, false].forEach((left, i) => {
+    // The arm: rows go in its middle, the hand moves with them.
+    const xs = halfColumns(left).slice(0, armLimit + 1);
+    let hand = legTop + 4;
+    while (hand > 20 && !xs.some((x) => g[hand][x].length)) {
+      hand--;
+    }
+    stretch(g, xs, hand - 6, hand + 2, pose.arm[i]);
+    // The leg: the bob is taken back, so that a foot on the ground stays
+    // on it; a lifted foot loses rows of the leg above it.
+    const n = -(pose.lift[i] + pose.bob);
+    stretch(g, halfColumns(left), legTop + 5, sole + 1, n);
+  });
+  if (pose.sway) {
+    // Down to the knees: the feet stay where they are, the legs lean.
+    for (let y = 0; y < legTop + 5; y++) {
+      const row = g[y];
+      if (pose.sway > 0) {
+        row.pop();
+        row.unshift([]);
+      } else {
+        row.shift();
+        row.push([]);
+      }
+    }
+  }
+  if (pose.bob > 0) {
+    g.pop();
+    g.unshift(emptyRow());
+  } else if (pose.bob < 0) {
+    g.shift();
+    g.push(emptyRow());
+  }
+};
+
 /* ---------- Seen from the side ---------- */
 
 /** Rows of the briefs on the normal body, waistband first. */
@@ -1143,6 +1253,8 @@ export const buildFrame = function (
     paint(g, body.element, BODY, 1 + CREATOR_FRAMES + f, 0, 0);
   } else if (walk && side) {
     sideWalk(g, f, LEG_TOP + py, soles);
+  } else if (walk && view === "dos") {
+    // Seen from the back, the walk moves the whole character, at the end.
   } else if (walk) {
     // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
     // top of the step, then comes down (P180).
@@ -1226,6 +1338,8 @@ export const buildFrame = function (
       g.shift();
       g.push(emptyRow());
     }
+  } else if (walk && view === "dos") {
+    backWalk(g, f, py, body.wide);
   } else if (walk) {
     // The body goes up a pixel at the top of each step.
     if (f === 2 || f === 6) {
