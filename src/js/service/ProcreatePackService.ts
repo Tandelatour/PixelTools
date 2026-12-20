@@ -1,6 +1,9 @@
 import type { LibraryElement } from "@/model/library/CharacterLibrary";
 import { CHARACTER_ROLE_COLORS } from "@/model/library/CharacterLibraryDefaults";
 import {
+  type DecorInput,
+  type DecorSheet,
+  layoutDecorSheets,
   type PackImage,
   type PackSheet,
   PROCREATE_PALETTE_SIZE,
@@ -9,7 +12,11 @@ import {
   procreateSwatches
 } from "@/model/library/ProcreatePack";
 import { COSYRPG_V2_COLORS } from "@/service/palette/CosyRpgPaletteV2";
+import { DecorLibrary, type DecorEntry } from "@/model/library/DecorLibrary";
+import type { Frame } from "@/model/Frame";
+import { loadFrames } from "@/service/DecorLibraryService";
 import { CanvasUtils } from "@/utils/CanvasUtils";
+import { FrameUtils } from "@/utils/FrameUtils";
 import { Dom } from "@/utils/Dom";
 import { FileUtils } from "@/utils/FileUtils";
 
@@ -24,6 +31,11 @@ palettes/
        PixelTools – Bibliothèque : les 12 couleurs que le créateur recolore
        (peau, cheveux, vêtements). Retouchez avec celles-là.
        CosyRPG V2 1 à 4 : toute la palette du jeu, 30 couleurs par palette.
+decors/
+       Un fichier par catégorie de décors, à 32 px la case. Le calque
+       « Modèle du jeu » montre l'image actuelle du jeu en transparence ;
+       chaque image de chaque décor a son calque « (dessin) », avec ton
+       dessin s'il est déjà fait, vide sinon.
 planche-index.json
        La place de chaque case, pour remettre les retouches dans le créateur.
 
@@ -66,8 +78,87 @@ const imageData = (image: PackImage) => ({
   data: image.data
 });
 
-const psdOf = async function (sheet: PackSheet): Promise<Uint8Array> {
+const frameImage = function (frame: Frame): PackImage {
+  const canvas = FrameUtils.toImage(frame);
+  const data = Dom.getContext2d(canvas).getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+  return { width: data.width, height: data.height, data: data.data };
+};
+
+/** The decors with their game images enlarged and their drawings, as pixels. */
+const decorInputs = (entries: DecorEntry[]): Promise<DecorInput[]> =>
+  Promise.all(
+    entries.map(async (entry) => {
+      const { width, height } = DecorLibrary.targetSize(entry);
+      const models = (await loadFrames(entry.frames)).map((frame) =>
+        frameImage(DecorLibrary.enlarge(frame, width, height))
+      );
+      const drawings = entry.drawing
+        ? (await loadFrames(entry.drawing.frames)).map(frameImage)
+        : null;
+      return {
+        id: entry.id,
+        category: entry.category,
+        name: entry.name,
+        width,
+        height,
+        models,
+        drawings
+      };
+    })
+  );
+
+type Psd = {
+  width: number;
+  height: number;
+  /** Bottom to top. */
+  children: {
+    name: string;
+    top: number;
+    left: number;
+    opacity?: number;
+    imageData: { width: number; height: number; data: Uint8ClampedArray };
+  }[];
+  imageData: { width: number; height: number; data: Uint8ClampedArray };
+};
+
+const writePsd = async function (psd: Psd): Promise<Uint8Array> {
   const { writePsdUint8Array } = await import("ag-psd");
+  return writePsdUint8Array(psd, { generateThumbnail: false });
+};
+
+const decorPsdOf = function (sheet: DecorSheet): Promise<Uint8Array> {
+  const full = (name: string, image: PackImage, opacity = 1) => ({
+    name,
+    top: 0,
+    left: 0,
+    opacity,
+    imageData: imageData(image)
+  });
+  const composite = new Uint8ClampedArray(sheet.models.data);
+  return writePsd({
+    width: sheet.width,
+    height: sheet.height,
+    children: [
+      full("Grille (à masquer avant export)", sheet.grid),
+      full("Modèle du jeu (à masquer)", sheet.models, 0.35),
+      ...sheet.layers.map((layer) => ({
+        name: layer.name,
+        top: layer.y,
+        left: layer.x,
+        imageData: imageData(layer.image)
+      })),
+      full("Étiquettes (à masquer)", sheet.labels)
+    ],
+    imageData: { width: sheet.width, height: sheet.height, data: composite }
+  });
+};
+
+const psdOf = async function (sheet: PackSheet): Promise<Uint8Array> {
   const full = (name: string, image: PackImage, opacity = 1) => ({
     name,
     top: 0,
@@ -94,15 +185,12 @@ const psdOf = async function (sheet: PackSheet): Promise<Uint8Array> {
     data: new Uint8ClampedArray(sheet.width * sheet.height * 4)
   };
   composite.data.set(sheet.elements.data);
-  return writePsdUint8Array(
-    {
-      width: sheet.width,
-      height: sheet.height,
-      children,
-      imageData: composite
-    },
-    { generateThumbnail: false }
-  );
+  return writePsd({
+    width: sheet.width,
+    height: sheet.height,
+    children,
+    imageData: composite
+  });
 };
 
 const fileName = (name: string): string =>
@@ -150,15 +238,36 @@ export const downloadProcreatePalette = function (
 
 /** A zip to retouch the library in Procreate: PSD and PNG per category, palettes. */
 export const buildProcreatePack = async function (
-  elements: LibraryElement[]
+  elements: LibraryElement[],
+  decors: DecorEntry[] = []
 ): Promise<Blob> {
   const sheets = layoutProcreateSheets(elements);
+  const decorSheets = layoutDecorSheets(await decorInputs(decors));
   const zip = new window.JSZip();
   zip.file("LISEZMOI.txt", README);
   zip.file(
     "planche-index.json",
-    JSON.stringify(procreateSheetIndex(sheets), null, 1)
+    JSON.stringify(
+      {
+        ...procreateSheetIndex(sheets),
+        decors: decorSheets.map((sheet) => ({
+          file: sheet.file + ".psd",
+          category: sheet.category,
+          width: sheet.width,
+          height: sheet.height,
+          cells: sheet.cells
+        }))
+      },
+      null,
+      1
+    )
   );
+  const decorFolder = zip.folder("decors");
+  for (const sheet of decorSheets) {
+    decorFolder.file(sheet.file + ".psd", toBase64(await decorPsdOf(sheet)), {
+      base64: true
+    });
+  }
   const psd = zip.folder("psd");
   const png = zip.folder("png");
   for (const sheet of sheets) {

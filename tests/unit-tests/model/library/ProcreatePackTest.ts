@@ -1,5 +1,7 @@
 import { getDefaultElements } from "@/model/library/CharacterLibraryDefaults";
 import {
+  DECOR_GAP,
+  layoutDecorSheets,
   PACK_LABEL_CELLS,
   layoutProcreateSheets,
   procreateSwatches
@@ -51,5 +53,46 @@ describe("ProcreatePack", () => {
       colorSpace: 0
     });
     expect(palette.swatches[1].brightness).toBe(0);
+  });
+
+  it("puts each decor on its own row, its images side by side", () => {
+    const image = (w: number, h: number) => ({
+      width: w,
+      height: h,
+      data: new Uint8ClampedArray(w * h * 4).fill(255)
+    });
+    const [water] = layoutDecorSheets([
+      {
+        id: "eau/ondulations",
+        category: "Eau",
+        name: "Ondulations",
+        width: 32,
+        height: 32,
+        models: [image(32, 32), image(32, 32)],
+        drawings: [image(32, 32)]
+      },
+      {
+        id: "eau/eau-unie",
+        category: "Eau",
+        name: "Eau unie",
+        width: 32,
+        height: 64,
+        models: [image(32, 64)],
+        drawings: null
+      }
+    ]);
+    expect(water.file).toBe("01-decors-eau");
+    expect(water.layers.map((layer) => layer.name)).toEqual([
+      "Ondulations – image 1 (dessin)",
+      "Ondulations – image 2 (dessin)",
+      "Eau unie (dessin)"
+    ]);
+    const [first, second, third] = water.cells;
+    expect(second.x).toBe(first.x + 32 + DECOR_GAP);
+    expect(second.y).toBe(first.y);
+    expect(first.drawn).toBe(true);
+    expect(second.drawn).toBe(false);
+    expect(third.y).toBe(first.y + 32 + 2 * DECOR_GAP);
+    expect(water.height).toBe(third.y + 64 + DECOR_GAP);
   });
 });

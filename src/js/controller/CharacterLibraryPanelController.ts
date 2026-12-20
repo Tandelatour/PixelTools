@@ -691,7 +691,8 @@ export class CharacterLibraryPanelController {
   async onProcreate_(): Promise<void> {
     notify(I18n.t("Preparing the Procreate pack…"));
     const data = await this.service_().exportLibrary();
-    const blob = await buildProcreatePack(data.elements);
+    const decors = (await app.decorLibraryService?.list()) ?? [];
+    const blob = await buildProcreatePack(data.elements, decors);
     FileUtils.downloadAsFile(blob, PROCREATE_PACK_NAME);
   }
 

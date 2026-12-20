@@ -436,3 +436,198 @@ export const procreateSwatches = (name: string, colors: string[]): string =>
       swatches: colors.slice(0, PROCREATE_PALETTE_SIZE).map(hsb)
     }
   ]);
+
+/* ---------- Decors ---------- */
+
+/** Space around and between the decors, and the height of their names. */
+export const DECOR_GAP = 8;
+
+export type DecorInput = {
+  id: string;
+  category: string;
+  name: string;
+  /** Size once redrawn (32 px a tile). */
+  width: number;
+  height: number;
+  /** The game images, enlarged to that size. */
+  models: PackImage[];
+  /** The user's drawing, one image per frame, or none yet. */
+  drawings: PackImage[] | null;
+};
+
+export type DecorCell = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  id: string;
+  name: string;
+  category: string;
+  frame: number;
+  drawn: boolean;
+};
+
+export type DecorSheet = {
+  file: string;
+  category: string;
+  width: number;
+  height: number;
+  grid: PackImage;
+  /** The game images, to draw over. */
+  models: PackImage;
+  labels: PackImage;
+  /** One layer per image of each decor: the drawing so far, or empty. */
+  layers: PackLayer[];
+  cells: DecorCell[];
+};
+
+const copyInto = function (
+  from: PackImage,
+  to: PackImage,
+  x0: number,
+  y0: number
+) {
+  for (let y = 0; y < from.height; y++) {
+    for (let x = 0; x < from.width; x++) {
+      const i = (y * from.width + x) * 4;
+      if (from.data[i + 3]) {
+        setPixel(
+          to,
+          x0 + x,
+          y0 + y,
+          [from.data[i], from.data[i + 1], from.data[i + 2]],
+          from.data[i + 3]
+        );
+      }
+    }
+  }
+};
+
+/** One line of 3×5 capitals, cut at the right edge of the sheet. */
+const line = function (
+  image: PackImage,
+  x0: number,
+  y0: number,
+  text: string,
+  color: [number, number, number]
+) {
+  [...plain(text)].forEach((char, i) => {
+    const glyph = FONT[char];
+    if (!glyph) {
+      return;
+    }
+    for (let k = 0; k < 15; k++) {
+      if (glyph[k] === "1") {
+        setPixel(image, x0 + i * 4 + (k % 3), y0 + Math.floor(k / 3), color);
+      }
+    }
+  });
+};
+
+/**
+ * Lay out the decors on one sheet per category: each decor on its own row,
+ * its images side by side at their redrawn size, its name above them.
+ */
+export const layoutDecorSheets = function (
+  decors: DecorInput[],
+  firstNumber = 1
+): DecorSheet[] {
+  const categories = [...new Set(decors.map((decor) => decor.category))];
+  return categories.map((category, index) => {
+    const rows = decors
+      .filter((decor) => decor.category === category)
+      .map((decor) => ({
+        decor,
+        count: Math.max(decor.models.length, decor.drawings?.length ?? 0)
+      }));
+    const width = Math.max(
+      ...rows.map(
+        ({ decor, count }) => DECOR_GAP + count * (decor.width + DECOR_GAP)
+      ),
+      DECOR_GAP * 2 + 4 * category.length
+    );
+    const height =
+      DECOR_GAP * 2 +
+      rows.reduce(
+        (sum, { decor }) => sum + DECOR_GAP + decor.height + DECOR_GAP,
+        0
+      );
+    const grid = newImage(width, height);
+    fillRect(grid, 0, 0, width, height, [236, 232, 224]);
+    const models = newImage(width, height);
+    const labels = newImage(width, height);
+    line(labels, DECOR_GAP, 2, category, TITLE);
+    const layers: PackLayer[] = [];
+    const cells: DecorCell[] = [];
+    let y = DECOR_GAP * 2;
+    for (const { decor, count } of rows) {
+      line(
+        labels,
+        DECOR_GAP,
+        y + 1,
+        decor.name + " " + decor.width + "X" + decor.height,
+        INK
+      );
+      y += DECOR_GAP;
+      for (let i = 0; i < count; i++) {
+        const x = DECOR_GAP + i * (decor.width + DECOR_GAP);
+        // A tile-sized checker shows the 32 px grid.
+        for (let ty = 0; ty < decor.height; ty += LIBRARY_WIDTH) {
+          for (let tx = 0; tx < decor.width; tx += LIBRARY_WIDTH) {
+            const even = (tx / LIBRARY_WIDTH + ty / LIBRARY_WIDTH) % 2 === 0;
+            fillRect(
+              grid,
+              x + tx,
+              y + ty,
+              Math.min(LIBRARY_WIDTH, decor.width - tx),
+              Math.min(LIBRARY_WIDTH, decor.height - ty),
+              even ? [250, 248, 244] : [232, 236, 242]
+            );
+          }
+        }
+        const model = decor.models[Math.min(i, decor.models.length - 1)];
+        if (model) {
+          copyInto(model, models, x, y);
+        }
+        const drawn = decor.drawings?.[i];
+        const usable =
+          drawn && drawn.width === decor.width && drawn.height === decor.height;
+        const image = newImage(decor.width, decor.height);
+        if (usable) {
+          copyInto(drawn, image, 0, 0);
+        }
+        layers.push({
+          name:
+            decor.name + (count > 1 ? " – image " + (i + 1) : "") + " (dessin)",
+          x,
+          y,
+          image
+        });
+        cells.push({
+          x,
+          y,
+          width: decor.width,
+          height: decor.height,
+          id: decor.id,
+          name: decor.name,
+          category,
+          frame: i,
+          drawn: Boolean(usable)
+        });
+      }
+      y += decor.height + DECOR_GAP;
+    }
+    const number = String(firstNumber + index).padStart(2, "0");
+    return {
+      file: number + "-decors-" + CharacterLibrary.slug(category),
+      category,
+      width,
+      height,
+      grid,
+      models,
+      labels,
+      layers,
+      cells
+    };
+  });
+};
