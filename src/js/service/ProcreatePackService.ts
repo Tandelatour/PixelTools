@@ -1,0 +1,155 @@
+import type { LibraryElement } from "@/model/library/CharacterLibrary";
+import { CHARACTER_ROLE_COLORS } from "@/model/library/CharacterLibraryDefaults";
+import {
+  type PackImage,
+  type PackSheet,
+  PROCREATE_PALETTE_SIZE,
+  layoutProcreateSheets,
+  procreateSheetIndex,
+  procreateSwatches
+} from "@/model/library/ProcreatePack";
+import { COSYRPG_V2_COLORS } from "@/service/palette/CosyRpgPaletteV2";
+import { CanvasUtils } from "@/utils/CanvasUtils";
+import { Dom } from "@/utils/Dom";
+
+export const PROCREATE_PACK_NAME = "pack-procreate-bibliotheque.zip";
+
+const README = `Pack Procreate de la bibliothèque du créateur PixelTools
+
+psd/   Un fichier par catégorie. Chaque élément dans chaque vue est un calque
+       (« Courts – Côté »…). Calques d'aide : Grille, Repère corps, Étiquettes.
+png/   Les mêmes planches à plat, éléments seuls sur fond transparent.
+palettes/
+       PixelTools – Bibliothèque : les 12 couleurs que le créateur recolore
+       (peau, cheveux, vêtements). Retouchez avec celles-là.
+       CosyRPG V2 1 à 4 : toute la palette du jeu, 30 couleurs par palette.
+planche-index.json
+       La place de chaque case, pour remettre les retouches dans le créateur.
+
+Dans Procreate : Galerie > Importer > le .psd. Palettes : touchez le fichier
+.swatches dans Fichiers. Une case = 32×48 pixels : ne redimensionnez pas la
+toile, utilisez un pinceau dur de 1 px et l'interpolation « Au plus proche ».
+Pour renvoyer : masquez Grille, Repère corps et Étiquettes, puis Partager > PNG.
+`;
+
+const ROLE_ORDER = ["a", "w", "u", "j", "k", "r", "p", "H", "h", "o", "s", "z"];
+
+const toCanvas = function (image: PackImage): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const context = Dom.getContext2d(canvas);
+  const data = context.createImageData(image.width, image.height);
+  data.data.set(image.data);
+  context.putImageData(data, 0, 0);
+  return canvas;
+};
+
+const toBase64 = function (bytes: Uint8Array): string {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(text);
+};
+
+const swatchesFile = function (name: string, colors: string[]): string {
+  const zip = new window.JSZip();
+  zip.file("Swatches.json", procreateSwatches(name, colors));
+  return zip.generate({ type: "base64" });
+};
+
+const imageData = (image: PackImage) => ({
+  width: image.width,
+  height: image.height,
+  data: image.data
+});
+
+const psdOf = async function (sheet: PackSheet): Promise<Uint8Array> {
+  const { writePsdUint8Array } = await import("ag-psd");
+  const full = (name: string, image: PackImage, opacity = 1) => ({
+    name,
+    top: 0,
+    left: 0,
+    opacity,
+    imageData: imageData(image)
+  });
+  const children = [
+    full("Grille (à masquer avant export)", sheet.grid),
+    ...(sheet.reference
+      ? [full("Repère corps (à masquer)", sheet.reference, 0.3)]
+      : []),
+    ...sheet.layers.map((layer) => ({
+      name: layer.name,
+      top: layer.y,
+      left: layer.x,
+      imageData: imageData(layer.image)
+    })),
+    full("Étiquettes (à masquer)", sheet.labels)
+  ];
+  const composite = {
+    width: sheet.width,
+    height: sheet.height,
+    data: new Uint8ClampedArray(sheet.width * sheet.height * 4)
+  };
+  composite.data.set(sheet.elements.data);
+  return writePsdUint8Array(
+    {
+      width: sheet.width,
+      height: sheet.height,
+      children,
+      imageData: composite
+    },
+    { generateThumbnail: false }
+  );
+};
+
+/** A zip to retouch the library in Procreate: PSD and PNG per category, palettes. */
+export const buildProcreatePack = async function (
+  elements: LibraryElement[]
+): Promise<Blob> {
+  const sheets = layoutProcreateSheets(elements);
+  const zip = new window.JSZip();
+  zip.file("LISEZMOI.txt", README);
+  zip.file(
+    "planche-index.json",
+    JSON.stringify(procreateSheetIndex(sheets), null, 1)
+  );
+  const psd = zip.folder("psd");
+  const png = zip.folder("png");
+  for (const sheet of sheets) {
+    psd.file(sheet.file + ".psd", toBase64(await psdOf(sheet)), {
+      base64: true
+    });
+    png.file(
+      sheet.file + ".png",
+      CanvasUtils.getBase64FromCanvas(toCanvas(sheet.elements)),
+      { base64: true }
+    );
+  }
+  const palettes = zip.folder("palettes");
+  palettes.file(
+    "PixelTools - Bibliotheque.swatches",
+    swatchesFile(
+      "PixelTools – Bibliothèque",
+      ROLE_ORDER.map((role) => CHARACTER_ROLE_COLORS[role])
+    ),
+    { base64: true }
+  );
+  const parts = Math.ceil(COSYRPG_V2_COLORS.length / PROCREATE_PALETTE_SIZE);
+  for (let i = 0; i < parts; i++) {
+    const name = `CosyRPG V2 - ${i + 1} sur ${parts}`;
+    palettes.file(
+      name + ".swatches",
+      swatchesFile(
+        name,
+        COSYRPG_V2_COLORS.slice(
+          i * PROCREATE_PALETTE_SIZE,
+          (i + 1) * PROCREATE_PALETTE_SIZE
+        )
+      ),
+      { base64: true }
+    );
+  }
+  return zip.generate({ type: "blob" });
+};

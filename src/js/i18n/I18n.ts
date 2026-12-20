@@ -330,6 +330,10 @@ const french: Record<string, string> = {
   "Export the whole library": "Exporter toute la bibliothèque",
   "Saved to the library: ": "Enregistré dans la bibliothèque : ",
   "Export library": "Exporter la bibliothèque",
+  "Procreate pack": "Pack Procreate",
+  "Download every element and the palettes to retouch them in Procreate":
+    "Télécharger tous les éléments et les palettes pour les retoucher dans Procreate",
+  "Preparing the Procreate pack…": "Préparation du pack Procreate…",
   "Import library": "Importer une bibliothèque",
   "Pick an element": "Choisissez un élément",
   Open: "Ouvrir",

@@ -28,6 +28,10 @@ import type { Layer } from "@/model/Layer";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { layoutLibrarySheet } from "@/model/library/LibrarySheet";
 import { HistoryService } from "@/service/HistoryService";
+import {
+  PROCREATE_PACK_NAME,
+  buildProcreatePack
+} from "@/service/ProcreatePackService";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
 import { FileUtils } from "@/utils/FileUtils";
@@ -306,6 +310,10 @@ export class CharacterLibraryPanelController {
       );
     this.el_(".character-library-panel-export").addEventListener("click", () =>
       this.onExport_()
+    );
+    this.el_(".character-library-panel-procreate").addEventListener(
+      "click",
+      () => this.onProcreate_()
     );
     $.subscribe(Events.PISKEL_RESET, () => {
       this.updateEditing_();
@@ -677,6 +685,14 @@ export class CharacterLibraryPanelController {
     });
     zip.file(SHEET_INDEX_NAME, JSON.stringify(sheet, null, 2));
     FileUtils.downloadAsFile(zip.generate({ type: "blob" }), EXPORT_ZIP_NAME);
+  }
+
+  /** Download the library as Procreate files, with the user's retouches. */
+  async onProcreate_(): Promise<void> {
+    notify(I18n.t("Preparing the Procreate pack…"));
+    const data = await this.service_().exportLibrary();
+    const blob = await buildProcreatePack(data.elements);
+    FileUtils.downloadAsFile(blob, PROCREATE_PACK_NAME);
   }
 
   /** Add the element as a new layer above the current one, and select it. */

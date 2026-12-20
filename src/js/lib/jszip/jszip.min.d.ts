@@ -4,6 +4,7 @@ export type JSZipInstance = {
   file(name: string, data: string, options?: JSZipFileOptions): JSZipInstance;
   folder(name: string): JSZipInstance;
   generate(options: { type: "blob" }): Blob;
+  generate(options: { type: "base64" }): string;
 };
 
 declare global {
