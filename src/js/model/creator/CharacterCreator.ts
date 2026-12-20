@@ -985,13 +985,19 @@ const sideWalk = function (
   for (let y = legTop; y <= soles; y++) {
     g[y] = emptyRow();
   }
-  const stride = Math.max(1, Math.round(n / 2.5));
+  const stride = Math.max(1, Math.round(n / 2));
   const phase = [1, 0.5, 0, -0.5, -1, -0.5, 0, 0.5][f];
   const near = Math.sign(phase) * Math.round(Math.abs(phase) * stride);
+  // The leg coming forward bends its knee and lifts its foot: the far one
+  // on frames 1 to 3, the near one on frames 5 to 7.
+  const lift = [0, 1, 2, 1, 0, 1, 2, 1][f];
+  const knee = Math.floor(n / 2);
   const draw = (dx: number, far: boolean) => {
+    const lifted = far === f < 4 ? lift : 0;
     for (let i = 0; i <= n; i++) {
-      const y = legTop + i;
-      const shift = Math.round((dx * i) / n);
+      const low = i > knee ? lifted : 0;
+      const y = legTop + i - low;
+      const shift = Math.round((dx * i) / n) - low;
       legs[i].forEach((cell, x) => {
         const X = x + shift;
         if (!cell.length || X < 0 || X >= CREATOR_WIDTH) {
@@ -1005,6 +1011,106 @@ const sideWalk = function (
   };
   draw(-near, true);
   draw(near, false);
+};
+
+/**
+ * The arm of the side body, on the normal body: its rows and the columns it
+ * takes, from the shoulder to the bottom of the hand. The last row (the
+ * bottom of the hand) is also the bottom of the hips: it is moved with the
+ * arm but stays on the body too.
+ */
+const SIDE_ARM: [number, number, number][] = [
+  [23, 12, 14],
+  ...[24, 25, 26, 27, 28, 29, 30, 31].map((y): [number, number, number] => [
+    y,
+    11,
+    15
+  ]),
+  ...[32, 33, 34, 35].map((y): [number, number, number] => [y, 11, 16]),
+  [36, 12, 15]
+];
+/** Where the near hand is on each frame, in pixels ahead of the body. */
+const ARM_SWING = [-3, -2, 0, 2, 3, 2, 0, -2];
+
+/**
+ * Arms swinging on a body seen from the side: the near arm turns from the
+ * shoulder, against the near leg, and the far arm, in the shade, the other
+ * way, seen only where it comes out of the body.
+ */
+const sideArm = function (
+  g: LayeredGrid,
+  f: number,
+  wide: boolean,
+  chest: Shift
+): void {
+  const swing = ARM_SWING[f];
+  if (!swing) {
+    return;
+  }
+  // A wider body has its back a pixel further back, and a wider arm.
+  const col = (x: number) => (wide && x <= 12 ? x - 1 : x);
+  const cells: { y: number; x: number; cell: Cell; last: boolean }[] = [];
+  const inArm = new Set<number>();
+  // What is behind the arm on each row: the torso in front of it (skin,
+  // briefs or bra), or behind it.
+  const behind = new Map<number, Cell>();
+  for (const [y0, x0, x1] of SIDE_ARM) {
+    const shift = typeof chest === "number" ? chest : chest(y0);
+    if (shift === null) {
+      continue;
+    }
+    const y = y0 + shift;
+    for (let x = col(x0); x <= x1; x++) {
+      cells.push({ y, x, cell: g[y][x], last: y0 === 36 });
+      inArm.add(y * CREATOR_WIDTH + x);
+    }
+    const front = g[y][x1 + 1] ?? [];
+    const back = g[y][col(x0) - 1] ?? [];
+    behind.set(y, top(front) !== "a" && front.length ? front : back);
+  }
+  if (!cells.length) {
+    return;
+  }
+  const pivot = cells[0].y + 1;
+  const end = cells[cells.length - 1].y;
+  const dx = (y: number) =>
+    y <= pivot ? 0 : Math.round((swing * (y - pivot)) / (end - pivot));
+  // Where the arm was, the body behind it: its lines inside the body go,
+  // the ones on the body's edge stay.
+  const ink = (y: number, x: number) =>
+    !inArm.has(y * CREATOR_WIDTH + x) && top(g[y]?.[x] ?? []) === "a";
+  const cleared = cells
+    .filter(({ y, x, cell, last }) => {
+      if (last || !cell.length) {
+        return false;
+      }
+      return !(
+        top(cell) === "a" &&
+        (ink(y - 1, x) || ink(y + 1, x) || ink(y, x - 1) || ink(y, x + 1))
+      );
+    })
+    .map(({ y, x, cell }) => ({ y, x, cell }));
+  for (const { y, x, cell } of cleared) {
+    const fill = behind.get(y);
+    g[y][x] =
+      fill?.length && top(fill) !== "a"
+        ? fill
+        : [{ c: "u", layer: cell[0].layer }];
+  }
+  // The far arm, behind the body.
+  for (const { y, x, cell } of cells) {
+    const X = x - dx(y);
+    if (cell.length && X >= 0 && X < CREATOR_WIDTH && !g[y][X].length) {
+      g[y][X] = cell.map((p) => ({ ...p, c: DARKER[p.c] ?? p.c }));
+    }
+  }
+  // The near arm, in front.
+  for (const { y, x, cell } of cells) {
+    const X = x + dx(y);
+    if (cell.length && X >= 0 && X < CREATOR_WIDTH) {
+      g[y][X] = cell;
+    }
+  }
 };
 
 /** Frames where the character breathes in, for each breathing choice. */
@@ -1111,6 +1217,11 @@ export const buildFrame = function (
 
   paint(g, body.element, BODY, 0, 0, 0);
   const soles = side ? bottomRow(g) : feet(g);
+  // A short body lost two belly rows (30 and 31): the chest above them sits
+  // lower than the hips under them.
+  const cy = body.chest;
+  const chest: Shift =
+    cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
   const large = body.wide ? "-large" : "";
   const pants = piece(`${UNDERWEAR}/calecon${large}`);
   if (side && !pants) {
@@ -1118,11 +1229,6 @@ export const buildFrame = function (
   } else {
     paint(g, pants, UNDERWEAR, 0, px, py);
   }
-  // A short body lost two belly rows (30 and 31): the chest above them sits
-  // lower than the hips under them.
-  const cy = body.chest;
-  const chest: Shift =
-    cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
   // Any body can have a chest.
   if (state.poitrine !== "0") {
     const bra = piece(`${UNDERWEAR}/brassiere-${state.poitrine}${large}`);
@@ -1134,6 +1240,7 @@ export const buildFrame = function (
   }
 
   if (walk && side) {
+    sideArm(g, f, body.wide, chest);
     sideWalk(g, f, LEG_TOP + py, soles);
   } else if (walk) {
     // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
