@@ -7,6 +7,7 @@ import {
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
 import { DRAWN_PIECES, type DrawnPiece } from "./CharacterLibraryDrawn";
+import { SIDE_WALK } from "./CharacterSideWalk";
 
 /**
  * The library provided with PixelTools: the pieces of the CosyRPG character
@@ -1024,12 +1025,18 @@ const widenSide = (rows: string[]): string[] =>
   );
 
 /** The body seen from the side, facing right. */
-const sideBodyGrid = (wide: boolean): Grid =>
-  (wide ? widenSide(SIDE_BASE) : SIDE_BASE).map((r) => [...r]);
+const sideBodyGrid = (wide: boolean, rows: string[] = SIDE_BASE): Grid =>
+  (wide ? widenSide(rows) : rows).map((r) => [...r]);
+
+/** The still body from the side, then its 8 walk frames. */
+const sideBodyFrames = (wide: boolean): Grid[] => [
+  sideBodyGrid(wide),
+  ...SIDE_WALK.map((rows) => sideBodyGrid(wide, rows))
+];
 
 /** The short side body with the goblin's head, two rows lower, without a neck. */
-const goblinSideGrid = function (): Grid {
-  const g = shorten(sideBodyGrid(false));
+const goblinSideGrid = function (g0: Grid): Grid {
+  const g = shorten(g0);
   const head = g.slice(7, 24).map((r) => r.slice());
   head.forEach((r, i) => {
     g[9 + i] = r;
@@ -1236,15 +1243,25 @@ export const BACK_SUFFIX = " (dos)";
 /** Every body seen from the side. Chests come from the underwear. */
 const sideBodies = (): LibraryElement[] => {
   const side = (name: string, wide: boolean, short: boolean) => {
-    const g = sideBodyGrid(wide);
-    return element("Corps", name + SIDE_SUFFIX, [short ? shorten(g) : g], {
-      anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
-    });
+    const frames = sideBodyFrames(wide);
+    return element(
+      "Corps",
+      name + SIDE_SUFFIX,
+      short ? frames.map(shorten) : frames,
+      {
+        anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
+      }
+    );
   };
   const goblin = (name: string) =>
-    element("Corps", name + SIDE_SUFFIX, [goblinSideGrid()], {
-      anchors: GOBLIN_ANCHORS
-    });
+    element(
+      "Corps",
+      name + SIDE_SUFFIX,
+      sideBodyFrames(false).map(goblinSideGrid),
+      {
+        anchors: GOBLIN_ANCHORS
+      }
+    );
   return [
     side("Normal masculin", false, false),
     side("Petit masculin", false, true),

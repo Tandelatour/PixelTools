@@ -10,6 +10,7 @@ import {
   getDefaultElements,
   OLD_ROLE_COLORS
 } from "@/model/library/CharacterLibraryDefaults";
+import { SIDE_WALK_BOB } from "@/model/library/CharacterSideWalk";
 import {
   derivePiece,
   outlineRows,
@@ -1109,7 +1110,9 @@ export const buildFrame = function (
   const [hx, hy] = body.head;
   const [px, py] = body.hips;
 
-  paint(g, body.element, BODY, 0, 0, 0);
+  // A side body drawn walking: one frame of the body for each frame.
+  const drawnWalk = walk && side && body.element.frames.length > CREATOR_FRAMES;
+  paint(g, body.element, BODY, drawnWalk ? f + 1 : 0, 0, 0);
   const soles = side ? bottomRow(g) : feet(g);
   const large = body.wide ? "-large" : "";
   const pants = piece(`${UNDERWEAR}/calecon${large}`);
@@ -1133,7 +1136,9 @@ export const buildFrame = function (
     }
   }
 
-  if (walk && side) {
+  if (drawnWalk) {
+    // The legs are in the drawing.
+  } else if (walk && side) {
     sideWalk(g, f, LEG_TOP + py, soles);
   } else if (walk) {
     // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
@@ -1209,7 +1214,16 @@ export const buildFrame = function (
     paint(g, element, slug, 0, hips ? px : hx, hips ? py : hy);
   }
 
-  if (walk) {
+  if (drawnWalk) {
+    const bob = SIDE_WALK_BOB[f] ?? 0;
+    if (bob > 0) {
+      g.pop();
+      g.unshift(emptyRow());
+    } else if (bob < 0) {
+      g.shift();
+      g.push(emptyRow());
+    }
+  } else if (walk) {
     // The body goes up a pixel at the top of each step.
     if (f === 2 || f === 6) {
       g.shift();
