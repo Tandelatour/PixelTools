@@ -141,6 +141,17 @@
     #191c24;
 }
 
+/* A tree on grass, by water. */
+.studio-tile-art-decors {
+  background:
+    linear-gradient(#5b3a22, #5b3a22) 46% 62% / 8px 22px no-repeat,
+    radial-gradient(circle, #50b744 0 15px, transparent 16px) 46% 34% / 40px
+    40px no-repeat,
+    linear-gradient(#0b9ad4, #0b9ad4) 100% 100% / 40% 26% no-repeat,
+    linear-gradient(#3c8734, #3c8734) 0 100% / 100% 26% no-repeat,
+    #191c24;
+}
+
 .studio-tile-title {
   font-size: 16px;
   font-weight: 800;

@@ -29,16 +29,16 @@
 }
 
 .palettes-list-button {
-  width: 16.66667%;
+  width: 13%;
 }
 
 .palettes-list-select {
-  width: 52%;
+  width: 48%;
   padding: 0 5px;
 }
 
 .palettes-list-ramp-size {
-  width: 14.66667%;
+  width: 13%;
   padding: 0 2px;
   appearance: none;
   text-align-last: center;

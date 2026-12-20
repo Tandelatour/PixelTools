@@ -14,6 +14,8 @@ import type {
   PaletteService
 } from "@/service/palette/PaletteService";
 import { Dom } from "@/utils/Dom";
+import { downloadProcreatePalette } from "@/service/ProcreatePackService";
+import { I18n } from "@/i18n/I18n";
 import { Template } from "@/utils/Template";
 import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
@@ -90,6 +92,15 @@ export class PalettesListController {
     editPaletteButton_.addEventListener(
       "click",
       this.onEditPaletteClick_.bind(this)
+    );
+    Dom.getElement<HTMLElement>(".procreate-palette-button").addEventListener(
+      "click",
+      () => {
+        const palette = this.getSelectedPalette_();
+        if (palette) {
+          downloadProcreatePalette(I18n.t(palette.name), palette.getColors());
+        }
+      }
     );
 
     $.subscribe(

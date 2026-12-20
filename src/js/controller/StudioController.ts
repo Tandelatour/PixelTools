@@ -222,6 +222,10 @@ export class StudioController {
       case "creator":
         this.show("creator");
         break;
+      case "decors":
+        this.hide();
+        $.publish(Events.DIALOG_SHOW, { dialogId: "decor-library" });
+        break;
       case "library":
         this.hide();
         $.publish(Events.DIALOG_SHOW, { dialogId: "character-library" });

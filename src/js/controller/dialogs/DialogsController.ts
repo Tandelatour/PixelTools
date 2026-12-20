@@ -12,6 +12,7 @@ import { BrowseLocalController } from "./BrowseLocalController";
 import { CharacterLibraryAddController } from "./CharacterLibraryAddController";
 import { CharacterLibraryController } from "./CharacterLibraryController";
 import { CheatsheetController } from "./CheatsheetController";
+import { DecorLibraryController } from "./DecorLibraryController";
 import { CreatePaletteController } from "./CreatePaletteController";
 import { PerformanceInfoController } from "./PerformanceInfoController";
 import { UnsupportedBrowserController } from "./UnsupportedBrowserController";
@@ -63,6 +64,10 @@ const dialogs: Record<string, DialogDefinition> = {
   "character-library-add": {
     template: "templates/dialogs/character-library-add.html",
     controller: CharacterLibraryAddController
+  },
+  "decor-library": {
+    template: "templates/dialogs/decor-library.html",
+    controller: DecorLibraryController
   },
   "browse-backups": {
     template: "templates/dialogs/browse-backups.html",

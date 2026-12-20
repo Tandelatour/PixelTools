@@ -53,6 +53,7 @@ import { createCosyRpgPalette } from "./service/palette/CosyRpgPalette";
 import { createCosyRpgV2Palette } from "./service/palette/CosyRpgPaletteV2";
 import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
+import { DecorLibraryService } from "./service/DecorLibraryService";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
 import { Palette } from "./model/Palette";
 import { PaletteImportService } from "./service/palette/PaletteImportService";
@@ -209,6 +210,7 @@ function init(): void {
 
   // Opened lazily: IndexedDB is only touched when the library is used.
   app.characterLibraryService = new CharacterLibraryService();
+  app.decorLibraryService = new DecorLibraryService();
 
   const dialogsController = new DialogsController(piskelController);
   app.dialogsController = dialogsController;
