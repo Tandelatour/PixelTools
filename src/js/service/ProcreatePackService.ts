@@ -11,6 +11,7 @@ import {
 import { COSYRPG_V2_COLORS } from "@/service/palette/CosyRpgPaletteV2";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
+import { FileUtils } from "@/utils/FileUtils";
 
 export const PROCREATE_PACK_NAME = "pack-procreate-bibliotheque.zip";
 
@@ -101,6 +102,49 @@ const psdOf = async function (sheet: PackSheet): Promise<Uint8Array> {
       imageData: composite
     },
     { generateThumbnail: false }
+  );
+};
+
+const fileName = (name: string): string =>
+  name.replace(/[\\/:*?"<>|]/g, "-").trim() || "Palette";
+
+/**
+ * Download a palette for Procreate: one .swatches file, or a zip of several
+ * when it has more colors than a Procreate palette holds.
+ */
+export const downloadProcreatePalette = function (
+  name: string,
+  colors: string[]
+): void {
+  const base = fileName(name);
+  const parts = Math.ceil(colors.length / PROCREATE_PALETTE_SIZE);
+  if (parts <= 1) {
+    const zip = new window.JSZip();
+    zip.file("Swatches.json", procreateSwatches(name, colors));
+    FileUtils.downloadAsFile(
+      zip.generate({ type: "blob" }),
+      base + ".swatches"
+    );
+    return;
+  }
+  const zip = new window.JSZip();
+  for (let i = 0; i < parts; i++) {
+    const part = `${name} - ${i + 1} sur ${parts}`;
+    zip.file(
+      fileName(part) + ".swatches",
+      swatchesFile(
+        part,
+        colors.slice(
+          i * PROCREATE_PALETTE_SIZE,
+          (i + 1) * PROCREATE_PALETTE_SIZE
+        )
+      ),
+      { base64: true }
+    );
+  }
+  FileUtils.downloadAsFile(
+    zip.generate({ type: "blob" }),
+    base + " - Procreate.zip"
   );
 };
 
