@@ -913,7 +913,12 @@ const torsoCells = function (
 /** Briefs on a body seen from the side, behind its arm. */
 const sideBriefs = function (g: LayeredGrid, py: number): void {
   const [y0, y1] = BRIEFS_ROWS;
-  for (const [y, x] of torsoCells(g, y0 + py, y1 + py)) {
+  // The hips, and the top of the leg under the hand.
+  const cells = [
+    ...torsoCells(g, y0 + py, y1 + py),
+    ...torsoCells(g, y1 + py, y1 + py)
+  ];
+  for (const [y, x] of cells) {
     const shaded = y === y0 + py || "jk".includes(top(g[y][x]));
     putOn(g, y, x, shaded ? "z" : "s", UNDERWEAR);
   }

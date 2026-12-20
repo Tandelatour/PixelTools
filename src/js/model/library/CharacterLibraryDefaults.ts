@@ -121,7 +121,7 @@ const BASE = [
   "................................"
 ];
 // The body seen from the side, facing right (the left side is its mirror),
-// taken from Tan's reference sheet: the ear in the middle of the head, the
+// drawn by Tan, with its colors: the ear in the middle of the head, the
 // nose on the right, the arm hanging at the back of the torso with the
 // chest in front of it, and the near leg hiding the far one.
 const SIDE_BASE = [
@@ -129,59 +129,50 @@ const SIDE_BASE = [
   "................................",
   "................................",
   "............aaaaaaa.............",
-  "..........aa.......aa...........",
-  ".........a...........a..........",
-  "........a.............a.........",
-  "........a.............a.........",
-  ".......a..............a.........",
-  ".......a..............a.........",
-  ".......a..............a.........",
-  ".......a..............a.........",
-  ".......a....aa........a.........",
-  ".......a...a...........a........",
-  ".......a...a...........a........",
-  ".......a...a..........a.........",
-  "........a..a..........a.........",
-  ".........a..aa........a.........",
-  "..........a...........a.........",
-  "...........a.........a..........",
-  "...........a...aaaaaa...........",
-  "...........a....a...............",
-  "..........a......aa.............",
-  "..........a.aaa....a............",
-  ".........a.a...a....a...........",
-  ".........a.a...a....a...........",
-  ".........a.a...a....a...........",
-  ".........a.a...a....a...........",
-  ".........a.a...a....a...........",
-  "..........aa...a....a...........",
-  "..........aa...a....a...........",
-  "..........aa...a....a...........",
-  "..........aa...a....a...........",
-  ".........a.a....a...a...........",
-  ".........a.a....a...a...........",
-  ".........a.a....a...a...........",
-  "..........a.aaaaa...a...........",
-  "...........a........a...........",
-  "...........a.......a............",
-  "...........a.......a............",
-  "...........a.......a............",
-  "...........a.......a............",
-  "...........a.......a............",
-  "...........a.......a............",
-  "...........a.......aa...........",
-  "...........a.........a..........",
-  "...........aaaaaaaaaaa..........",
+  "..........aajuuuuujaa...........",
+  ".........ajuuuuuuuuuja..........",
+  "........ajuuuuuuuuuuuja.........",
+  "........ajuuuuuuuuuuuja.........",
+  ".......ajuuuuuuuuuuuuja.........",
+  ".......ajuuuuuuuuuuuuja.........",
+  ".......ajuuuuuuuuuuuuja.........",
+  ".......ajuuujjuuuuuuuja.........",
+  ".......ajuujaajuuuuuuja.........",
+  ".......ajujauuuuuuuuuuja........",
+  ".......ajujajkuuuuuuuuja........",
+  ".......ajujaukuuuuuuuja.........",
+  "........ajjajjuuuuuuuja.........",
+  ".........ajjaajuuuuuuja.........",
+  "..........ajuuuuuuuuuja.........",
+  "...........ajjjjjjjjja..........",
+  "...........ajujaaaaaa...........",
+  "...........ajuuja...............",
+  "..........ajjjjuja..............",
+  "..........ajaaajuua.............",
+  ".........ajajujajua.............",
+  ".........ajajujajua.............",
+  ".........ajajujajua.............",
+  ".........ajajujajua.............",
+  ".........ajajujajua.............",
+  "..........aajujajua.............",
+  "..........aajujajua.............",
+  "..........aaaajajua.............",
+  ".........ajajuaaaaa.............",
+  ".........ajajuujaja.............",
+  ".........ajajuujaja.............",
+  ".........ajajjjjaja.............",
+  "..........aaaaaaaaa.............",
+  "............auuuua..............",
+  "............auuuua..............",
+  "............auuuua..............",
+  "............auuuua..............",
+  "............auuuua..............",
+  "............auuuua..............",
+  "............auuuuaa.............",
+  "............auuuuuaaa...........",
+  "............ajjjjjjja...........",
+  "............aaaaaaaaa...........",
   "................................"
-];
-// The ear, on the side of the head, with its outline: [y, x, role].
-const SIDE_EAR: [number, number, string][] = [
-  [13, 12, "u"],
-  [13, 13, "u"],
-  [14, 12, "j"],
-  [14, 13, "k"],
-  [15, 12, "u"],
-  [15, 13, "k"]
 ];
 // Narrower shoulders of the female body, rows 21 to 24.
 const FEMALE_SHOULDERS = [
@@ -1027,21 +1018,14 @@ const widenSide = (rows: string[]): string[] =>
   rows.map((r, y) =>
     y < 21 || y > 46
       ? r
-      : r.slice(1, 13) + r[13] + r.slice(13, 17) + r[17] + r.slice(17, 31)
+      : y > 36
+        ? r.slice(1, 13) + r[13] + r.slice(13, 16) + r[16] + r.slice(16, 31)
+        : r.slice(1, 13) + r[13] + r.slice(13, 17) + r[17] + r.slice(17, 31)
   );
 
 /** The body seen from the side, facing right. */
-const sideBodyGrid = function (wide: boolean): Grid {
-  const g = fillOutline(wide ? widenSide(SIDE_BASE) : SIDE_BASE);
-  SIDE_EAR.forEach(([y, x, c]) => {
-    g[y][x] = c;
-  });
-  // Shadow under the jaw.
-  for (let x = 13; x <= 20; x++) {
-    g[19][x] = "j";
-  }
-  return g;
-};
+const sideBodyGrid = (wide: boolean): Grid =>
+  (wide ? widenSide(SIDE_BASE) : SIDE_BASE).map((r) => [...r]);
 
 /** The short side body with the goblin's head, two rows lower, without a neck. */
 const goblinSideGrid = function (): Grid {
