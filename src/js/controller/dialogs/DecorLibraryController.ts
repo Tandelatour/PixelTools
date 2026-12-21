@@ -155,7 +155,7 @@ export class DecorLibraryController extends AbstractDialogController {
     const entry = this.selected;
     (this.el_(".decor-library-open") as HTMLButtonElement).disabled = !entry;
     (this.el_(".decor-library-reset") as HTMLButtonElement).disabled =
-      entry?.status !== "done";
+      !this.isOwnDrawing_(entry);
     (this.el_(".decor-library-download") as HTMLButtonElement).disabled =
       entry?.status !== "done";
     this.el_(".decor-library-selection").textContent = entry
@@ -228,11 +228,16 @@ export class DecorLibraryController extends AbstractDialogController {
     await this.refresh_();
   }
 
+  /** A drawing the user saved, not the one provided with the library. */
+  isOwnDrawing_(entry: DecorEntry | null | undefined): boolean {
+    return !!entry?.drawing && !this.service.provided.includes(entry.drawing);
+  }
+
   async onReset_(): Promise<void> {
     const entry = this.selected;
     if (
       !entry ||
-      entry.status !== "done" ||
+      !this.isOwnDrawing_(entry) ||
       !window.confirm(
         I18n.t("Forget the drawing of this decor? It will be to redraw again.")
       )

@@ -8,7 +8,10 @@ import {
   DRAWING_LAYER_NAME,
   MODEL_LAYER_NAME
 } from "@/model/library/DecorLibrary";
-import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
+import {
+  DECOR_DRAWINGS,
+  DECOR_SOURCES
+} from "@/model/library/DecorLibraryDefaults";
 import { createDecorPiskel } from "@/model/library/DecorPiskel";
 import { DecorLibraryService, loadFrames } from "@/service/DecorLibraryService";
 import { describe, expect, it } from "vitest";
@@ -116,5 +119,30 @@ describe("Decor library", () => {
     expect(back.getPixel(0, 0)).toBe(frame.getPixel(0, 0));
     await service.remove(tent.id);
     expect((await service.get(tent.id))?.status).toBe("todo");
+  });
+
+  it("provides the water already redrawn, under the user's own drawing", async () => {
+    const service = new DecorLibraryService(new MemoryDatabase());
+    const ripples = await service.get("eau/ondulations");
+    expect(ripples?.status).toBe("done");
+    expect(ripples?.drawing?.frames.length).toBe(17);
+    expect((await service.get("eau/eau-unie"))?.drawing?.frames.length).toBe(7);
+    DECOR_DRAWINGS.forEach((drawing) => {
+      const source = DECOR_SOURCES.find((d) => d.id === drawing.id);
+      expect(source && DecorLibrary.targetSize(source)).toEqual({
+        width: drawing.width,
+        height: drawing.height
+      });
+    });
+    const own = new Frame(32, 32);
+    own.setPixel(0, 0, RED);
+    await service.save("eau/ondulations", [own]);
+    expect((await service.get("eau/ondulations"))?.drawing?.frames.length).toBe(
+      1
+    );
+    await service.remove("eau/ondulations");
+    expect((await service.get("eau/ondulations"))?.drawing?.frames.length).toBe(
+      17
+    );
   });
 });

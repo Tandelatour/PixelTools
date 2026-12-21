@@ -6,7 +6,10 @@ import {
   DecorLibrary,
   type DecorSource
 } from "@/model/library/DecorLibrary";
-import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
+import {
+  DECOR_DRAWINGS,
+  DECOR_SOURCES
+} from "@/model/library/DecorLibraryDefaults";
 import { FrameUtils } from "@/utils/FrameUtils";
 
 /** Read PNG data URLs as frames, keeping full transparency only. */
@@ -33,16 +36,20 @@ export const frameToDataUrl = function (frame: Frame): string {
 export class DecorLibraryService {
   database: DecorDatabase;
   sources: DecorSource[];
+  /** Drawings provided with the library, under the user's own. */
+  provided: DecorDrawing[];
   ready_: Promise<void> | null = null;
   /** The decor last opened in the editor, to save the drawing back. */
   opened: string | null = null;
 
   constructor(
     database: DecorDatabase = new DecorDatabase(),
-    sources: DecorSource[] = DECOR_SOURCES
+    sources: DecorSource[] = DECOR_SOURCES,
+    provided: DecorDrawing[] = DECOR_DRAWINGS
   ) {
     this.database = database;
     this.sources = sources;
+    this.provided = provided;
   }
 
   init(): Promise<void> {
@@ -54,7 +61,11 @@ export class DecorLibraryService {
 
   async list(): Promise<DecorEntry[]> {
     await this.init();
-    return DecorLibrary.entries(this.sources, await this.database.list());
+    return DecorLibrary.entries(
+      this.sources,
+      await this.database.list(),
+      this.provided
+    );
   }
 
   async get(id: string): Promise<DecorEntry | undefined> {

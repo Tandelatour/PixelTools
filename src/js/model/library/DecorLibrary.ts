@@ -73,15 +73,25 @@ export const DecorLibrary = {
     };
   },
 
-  /** Each decor, with the user's drawing when there is one, in category order. */
-  entries(sources: DecorSource[], drawings: DecorDrawing[]): DecorEntry[] {
+  /**
+   * Each decor, with the user's drawing when there is one, else the drawing
+   * provided with the library, in category order.
+   */
+  entries(
+    sources: DecorSource[],
+    drawings: DecorDrawing[],
+    provided: DecorDrawing[] = []
+  ): DecorEntry[] {
     const order = (category: string) => {
       const index = DECOR_CATEGORIES.indexOf(category);
       return index < 0 ? DECOR_CATEGORIES.length : index;
     };
     return sources
       .map((source, index) => {
-        const drawing = drawings.find((d) => d.id === source.id) ?? null;
+        const drawing =
+          drawings.find((d) => d.id === source.id) ??
+          provided.find((d) => d.id === source.id) ??
+          null;
         const entry: DecorEntry = {
           ...source,
           status: drawing ? "done" : "todo",
