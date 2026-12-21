@@ -13,15 +13,26 @@
         <li>crashes</li>
       </ul>
       <p>If you ignore this warning, please save often!</p>
-      <p>To fix the issue, try adjusting your sprite settings:</p>
-       <ul>
-        <li>sprite resolution <sup title="recommended: lower than 512x512" rel="tooltip" data-placement="top">?</sup></li>
-        <li>number of layers <sup title="recommended: less than 10" rel="tooltip" data-placement="top">?</sup></li>
-        <li>number of frames <sup title="recommended: less than 50" rel="tooltip" data-placement="top">?</sup></li>
-        <li>number of colors <sup title="recommended: less than 256" rel="tooltip" data-placement="top">?</sup></li>
+      <p>Your sprite, compared with the recommended limits:</p>
+      <ul class="performance-factors">
+        <li data-factor="resolution">
+          <span>sprite resolution</span>
+          <span class="performance-factor-value"></span>
+        </li>
+        <li data-factor="layers">
+          <span>number of layers</span>
+          <span class="performance-factor-value"></span>
+        </li>
+        <li data-factor="frames">
+          <span>number of frames</span>
+          <span class="performance-factor-value"></span>
+        </li>
+        <li data-factor="colors">
+          <span>number of colors used</span>
+          <span class="performance-factor-value"></span>
+        </li>
       </ul>
-      <p>We strive to improve PixelTools, its performance and stability, but this is a personal project with limited time and resources.
-         We prefer to warn you early rather than having you lose your work.</p>
+      <p class="performance-overall-message">Several of these values are close to their limit at the same time.</p>
       <p>
         <div class="warning-icon icon-common-warning-red">&nbsp;</div>
         <div class="warning-icon-info">This icon will remain on the bottom-right of the application until the performance issue is fixed. You can click on it at anytime to display this information again.</div>

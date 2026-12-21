@@ -22,12 +22,12 @@
 
 #dialog-container.performance-info {
   width: 500px;
-  height: 525px;
+  height: 440px;
   top: 50%;
   left: 50%;
   position: absolute;
   margin-left: -250px;
-  margin-top: -260px;
+  margin-top: -220px;
 }
 
 .dialog-performance-info-body {
@@ -53,7 +53,7 @@
 }
 
 .show #dialog-container.performance-info {
-  margin-top: -300px;
+  margin-top: -260px;
 }
 
 .dialog-performance-info-body .warning-icon {
@@ -64,4 +64,19 @@
 .dialog-performance-info-body .warning-icon-info {
   overflow: hidden;
   margin-left: 30px;
+}
+
+.dialog-performance-info-body .performance-factors li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dialog-performance-info-body .performance-factors li.exceeded {
+  color: #ff5a5a;
+  font-weight: bold;
+}
+
+.dialog-performance-info-body .performance-overall-message {
+  color: #ff5a5a;
 }

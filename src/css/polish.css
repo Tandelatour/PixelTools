@@ -1,0 +1,294 @@
+/*
+ * Polish: one look for the editor and the Studio.
+ * Same font, surfaces, rounded corners and accent as the Studio home.
+ * Only colors, borders, radii and fonts: sizes stay those the layout code
+ * computes with (tool column 100px, right column, action column 50px).
+ */
+
+html,
+body {
+  --ui-bg: #0b0c10;
+  --ui-panel: #14161d;
+  --ui-panel-2: #191c24;
+  --ui-raised: #1f2330;
+  --ui-line: #262a36;
+  --ui-line-strong: #2e3342;
+  --ui-ink: #e3e6ed;
+  --ui-mute: #9aa1b2;
+  --ui-radius: 10px;
+  --ui-radius-small: 6px;
+  --ui-font:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Zero specificity, so the icon font of .piskel-icon-* still wins. */
+:where(body, button, input, select, textarea, .language-toggle) {
+  font-family: var(--ui-font);
+}
+
+html {
+  color-scheme: dark;
+  accent-color: var(--highlight-color);
+}
+
+/* Header */
+
+.piskel-name {
+  font-size: 15px;
+}
+
+.fake-piskelapp-header {
+  background: var(--ui-bg);
+  border-bottom: 1px solid var(--ui-line);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ui-ink);
+}
+
+.language-toggle,
+.studio-home-button.header-home,
+.new-sprite-preset {
+  height: 28px;
+  top: 6px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 8px;
+  background: var(--ui-panel-2);
+  color: var(--ui-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.language-toggle:hover,
+.studio-home-button.header-home:hover,
+.new-sprite-preset:hover {
+  background: var(--ui-raised);
+}
+
+.new-sprite-preset {
+  padding: 0 8px;
+}
+
+.new-piskel-desktop {
+  top: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+/* Tools column */
+
+.tool-icon {
+  border-radius: 8px;
+  background-color: transparent;
+}
+
+.tool-icon:hover {
+  background-color: var(--ui-raised);
+}
+
+.tool-icon.selected {
+  background-color: color-mix(in srgb, var(--highlight-color) 22%, transparent);
+}
+
+.tool-icon.selected:before {
+  border-width: 2px;
+  border-radius: 8px;
+}
+
+.size-picker-option {
+  border-radius: 4px;
+  border-color: var(--ui-line-strong);
+}
+
+.palette-wrapper .tool-icon,
+.palette-wrapper .tool-icon:hover {
+  background-color: transparent;
+}
+
+.palette-wrapper .sp-replacer {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Frames */
+
+.preview-tile {
+  border-radius: 8px;
+  border-color: var(--ui-line-strong);
+}
+
+.preview-tile .tile-view,
+.preview-tile canvas {
+  border-radius: 5px;
+}
+
+.preview-tile.selected {
+  border-color: var(--highlight-color);
+}
+
+.preview-tile .tile-overlay.tile-count {
+  border-radius: 5px 0 6px 0;
+}
+
+.add-frame-action {
+  border-radius: 8px;
+}
+
+/* Drawing area */
+
+.drawing-canvas-container .canvas-background,
+.minimap-container .canvas-background,
+#animated-preview-canvas-container .canvas-background {
+  border-radius: var(--ui-radius);
+}
+
+/* Right column panels */
+
+.right-column {
+  gap: 8px;
+}
+
+.right-column .toolbox-container,
+.preview-container {
+  margin-top: 0;
+}
+
+.toolbox-container {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-size: 13px;
+}
+
+.toolbox-title {
+  height: auto;
+  padding: 9px 10px 7px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-mute);
+}
+
+.toolbox-buttons {
+  display: flex;
+  gap: 2px;
+  padding: 0 6px 6px;
+  border: 0;
+}
+
+.toolbox-buttons .button,
+.toolbox-buttons .button:hover {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  float: none;
+  border: 0;
+  border-radius: var(--ui-radius-small);
+  background-color: var(--ui-panel-2);
+}
+
+.toolbox-buttons .button:hover {
+  background-color: var(--ui-raised);
+}
+
+.toolbox-buttons .palettes-list-select {
+  flex-grow: 4;
+}
+
+.toolbox-buttons .button[disabled],
+.toolbox-buttons .button[disabled]:hover {
+  background-color: transparent;
+}
+
+.preview-container {
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+}
+
+.layers-opacity-toolbar,
+.layer-item {
+  border-top-color: var(--ui-line);
+}
+
+.layer-item {
+  margin: 0 6px;
+  border-radius: var(--ui-radius-small);
+}
+
+.layer-item:hover {
+  background: var(--ui-panel-2);
+}
+
+.layers-list {
+  padding-bottom: 6px;
+}
+
+/* Inputs and buttons everywhere */
+
+.button {
+  border-radius: var(--ui-radius-small);
+}
+
+.textfield,
+select {
+  border-radius: var(--ui-radius-small);
+}
+
+/* Settings drawer on the right edge */
+
+#application-action-section .tool-icon {
+  margin: 2px 0;
+  transform: scale(0.82);
+}
+
+.drawer-content {
+  border: 1px solid var(--ui-line);
+  border-right: 0;
+  border-radius: var(--ui-radius) 0 0 var(--ui-radius);
+  background-color: var(--ui-panel);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.right-sticky-section .tool-icon.has-expanded-drawer {
+  border-left: 0;
+  background-color: color-mix(in srgb, var(--highlight-color) 22%, transparent);
+}
+
+.settings-section {
+  font-weight: 500;
+  color: var(--ui-ink);
+}
+
+.settings-title {
+  border-bottom-color: var(--ui-line-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ui-mute);
+}
+
+.textfield {
+  height: 28px;
+  background: var(--ui-bg);
+  border-color: var(--ui-line-strong);
+}
+
+.settings-section .button {
+  height: 28px;
+  padding: 0 12px;
+}
+
+/* Thin, dark scrollbars */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-line-strong) transparent;
+}
