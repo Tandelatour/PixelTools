@@ -39,6 +39,9 @@ import {
 export const CREATOR_WIDTH = 32;
 export const CREATOR_HEIGHT = 48;
 export const CREATOR_FRAMES = 8;
+/** Frames per second: the walk at the pace of the game, and the idle pose. */
+export const WALK_FPS = 13;
+export const IDLE_FPS = 6;
 /** Value of a piece slot left empty. */
 export const NONE = "";
 
@@ -786,42 +789,67 @@ const feet = function (g: LayeredGrid): number {
   return yb;
 };
 
-/** A foot folded back at the top of a step: its sole shows. */
-const sole = function (g: LayeredGrid, yb: number, left: boolean): void {
-  const X = (x: number) => (left ? x : CREATOR_WIDTH - 1 - x);
-  let lo = 0;
-  while (lo < 16 && top(g[yb - 5][X(lo)]) !== "a") {
-    lo++;
-  }
-  let hi = 15;
-  while (hi > lo && top(g[yb - 5][X(hi)]) !== "a") {
-    hi--;
-  }
-  for (let y = yb - 4; y <= yb; y++) {
-    for (let x = 0; x < 16; x++) {
-      if (x < lo || x > hi) {
-        put(g, y, X(x), TRANSPARENT_CHAR);
-      }
-    }
-  }
-  for (let x = lo; x <= hi; x++) {
-    put(g, yb - 4, X(x), "a");
-    put(g, yb - 1, X(x), "a");
-    put(g, yb, X(x), TRANSPARENT_CHAR);
-    for (const y of [yb - 3, yb - 2]) {
-      put(g, y, X(x), x === lo || x === hi ? "a" : "k");
-    }
-  }
+/** Body colors one shade darker: the far leg, in the shade of the near one. */
+const DARKER: Record<string, string> = { u: "j", j: "k", s: "z" };
+
+/**
+ * Where the sole of a foot is on each of the 8 frames of a walk, in rows from
+ * the ground when standing (more: lower on the image). On the ground, a foot
+ * goes back steadily under the body, so that it does not slide; then it lifts
+ * and comes forward. Forward is down from the front, up from the back. The
+ * other leg is 4 frames away. The same steps as the hero of CosyRPG.
+ */
+const STEPS: Record<"face" | "dos", number[]> = {
+  face: [1, -1, -2, -4, -5, -5, -3, 0],
+  dos: [-4, -2, -1, 1, 0, -3, -5, -5]
 };
 
-/** Lift a foot by `n` pixels: a row of the leg (row 42) goes away. */
-const liftLeg = function (g: LayeredGrid, left: boolean, n: number): void {
-  for (let k = 0; k < n; k++) {
-    for (let x = left ? 0 : 16; x < (left ? 16 : 32); x++) {
-      for (let y = 42; y < CREATOR_HEIGHT - 1; y++) {
-        g[y][x] = g[y + 1][x];
+/** Frames of `STEPS.dos` where the foot has just left the ground: its sole shows. */
+const SOLE_FRAMES = [4, 5];
+
+/** From this row up, a foot is the far one: its leg is in the shade. */
+const FAR_STEP = -4;
+
+/** Move one leg (left or right half of the image) to its place in a step. */
+const stepLeg = function (
+  g: LayeredGrid,
+  left: boolean,
+  legTop: number,
+  soles: number,
+  move: number,
+  showSole: boolean,
+  outfit?: OutfitLegs
+): void {
+  const darker = outfit
+    ? {
+        ...DARKER,
+        [outfit.cloth]: outfit.clothShade,
+        [outfit.leather]: outfit.leatherShade
       }
-      g[CREATOR_HEIGHT - 1][x] = [];
+    : DARKER;
+  const sole = (p: Pixel): string =>
+    outfit && p.layer === OUTFIT ? outfit.leatherShade : "k";
+  const from = left ? 0 : CREATOR_WIDTH / 2;
+  const to = from + CREATOR_WIDTH / 2;
+  const legs = g.map((row) => row.slice(from, to));
+  // The top of the leg, under the hips, stays. The rest moves whole, its top
+  // hidden: a boot keeps its shape. The last 3 rows are the foot.
+  const hips = legTop + 2;
+  const footTop = soles - 2 + move;
+  for (let y = legTop; y < CREATOR_HEIGHT; y++) {
+    const inFoot = y >= footTop;
+    const source = y < hips ? y : Math.max(hips, y - move);
+    for (let x = from; x < to; x++) {
+      const cell = source <= soles ? legs[source][x - from] : [];
+      g[y][x] = cell.map((p) => {
+        if (p.c === "a") {
+          return p;
+        }
+        if (showSole && inFoot) {
+          return { ...p, c: sole(p) };
+        }
+        return move <= FAR_STEP ? { ...p, c: darker[p.c] ?? p.c } : p;
+      });
     }
   }
 };
@@ -973,9 +1001,6 @@ const sideBra = function (g: LayeredGrid, size: number, cy: number): void {
   }
 };
 
-/** Body colors one shade darker: the far leg, in the shade of the near one. */
-const DARKER: Record<string, string> = { u: "j", j: "k", s: "z" };
-
 /**
  * A walk seen from the side, on 8 frames: the near leg goes back while its
  * foot is on the ground and the far leg comes forward, then the other way
@@ -1105,21 +1130,6 @@ const wideBoots = function (g: LayeredGrid, soles: number): void {
     foot.forEach((c, x) => {
       if (c !== TRANSPARENT_CHAR) {
         putOn(g, y, x, c, BODY);
-      }
-    });
-  }
-};
-
-/** Leather on the bare sole a step shows. */
-const dressSole = function (
-  g: LayeredGrid,
-  legs: OutfitLegs,
-  soles: number
-): void {
-  for (let y = soles - 3; y <= soles; y++) {
-    g[y].forEach((cell, x) => {
-      if (isSkin(cell)) {
-        putOn(g, y, x, legs.leatherShade, OUTFIT);
       }
     });
   }
@@ -1385,25 +1395,24 @@ export const buildFrame = function (
     wideBoots(g, soles);
     dressLegs(g, legs, legTop, soles);
   }
+  // The body before its legs move: a foot in the air is not a hand.
+  let hands: LayeredGrid | undefined;
   if (drawnWalk) {
     // The legs are in the drawing; the arm swings over the underwear.
     paint(g, body.element, BODY, 1 + CREATOR_FRAMES + f, 0, 0);
   } else if (walk && side) {
     sideWalk(g, f, LEG_TOP + py, soles);
   } else if (walk) {
-    // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
-    // top of the step, then comes down (P180).
-    const lift = [0, 1, 2, 1, 0, 1, 2, 1][f];
-    if (lift === 1) {
-      liftLeg(g, f < 4, 1);
-    } else if (lift === 2) {
-      sole(g, soles, f < 4);
-    }
-    if (lift) {
+    // The hands first: they are found by looking up from the feet.
+    if (f % 4) {
       swing(g, body.wide, f > 4);
     }
-    if (legs && lift === 2) {
-      dressSole(g, legs, soles);
+    hands = g.map((row) => row.slice());
+    const steps = STEPS[view === "dos" ? "dos" : "face"];
+    for (const left of [true, false]) {
+      const step = left ? (f + 4) % CREATOR_FRAMES : f;
+      const showSole = view === "dos" && SOLE_FRAMES.includes(step);
+      stepLeg(g, left, LEG_TOP + py, soles, steps[step], showSole, legs);
     }
   }
   if (legs && side) {
@@ -1430,7 +1439,7 @@ export const buildFrame = function (
       })
     );
     if (view === "face") {
-      showHands(g, bare, body.wide);
+      showHands(g, hands ?? bare, body.wide);
     } else if (drawnWalk) {
       if (legs) {
         dressFarArm(g, legs, chin + 3, legTop);
@@ -1518,10 +1527,12 @@ export const buildFrame = function (
       g.push(emptyRow());
     }
   } else if (walk) {
-    // The body goes up a pixel at the top of each step.
+    // The body goes up a pixel at the top of each step, not the feet: the
+    // legs get a row longer, just under the hands.
     if (f === 2 || f === 6) {
+      const thigh = LEG_TOP + py + 1;
+      g.splice(thigh, 0, g[thigh].slice());
       g.shift();
-      g.push(emptyRow());
     }
   } else {
     const breath = BREATHING[state.respiration] ?? [];

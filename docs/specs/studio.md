@@ -45,9 +45,10 @@ character library.
   the preview sits small at the top, without the frames.
 - `studio.creator-animation` The character is shown on 8 frames of 32×48:
   idle (breathing, and a blink on frames 6 and 7) or a walk. From the
-  front or the back, each foot lifts a pixel, shows its sole at the top of
-  the step, and the body goes up a pixel; from the side, the legs lean
-  forward and back from the hip.
+  front or the back, the foot on the ground goes back under the body while
+  the other comes forward, the far leg in the shade; from the side, the
+  legs lean forward and back from the hip. The body goes up a pixel at the
+  top of each step, and the feet stay on the ground.
 - `studio.creator-directions` The Animation tab turns the character to the
   front, the back, the left or the right. Pieces drawn for the back or the
   side ("Courts (dos)", "Courts (côté)") are used there; the others are
@@ -57,7 +58,7 @@ character library.
   has a side view in the library. The left side is the mirror of the
   right one. The piece thumbnails always show the front.
 - `studio.creator-preview` The animated preview plays at 6 frames per
-  second, 10 for the walk. Clicking a frame of the strip stops on it. The
+  second, 13 for the walk. Clicking a frame of the strip stops on it. The
   background can be grass, a checkerboard or night.
 - `studio.creator-colors` The number of colors used is shown, in red above
   12.
