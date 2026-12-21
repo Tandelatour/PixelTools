@@ -31,6 +31,27 @@ const french: Record<string, string> = {
   "Keyboard shortcuts": "Raccourcis clavier",
   "Performance problem detected, learn more.":
     "Problème de performances détecté : en savoir plus.",
+  "Performance problem detected:": "Problème de performances détecté :",
+  "learn more": "en savoir plus",
+  "The current sprite may exceed the recommendations for PixelTools.":
+    "Le sprite actuel dépasse peut-être les recommandations de PixelTools.",
+  "You can ignore this warning and continue working with your sprite but you might experience the following issues:":
+    "Vous pouvez ignorer cet avertissement et continuer à travailler, mais vous risquez :",
+  "saving failures": "des échecs d’enregistrement",
+  slowdowns: "des ralentissements",
+  crashes: "des plantages",
+  "If you ignore this warning, please save often!":
+    "Si vous ignorez cet avertissement, enregistrez souvent !",
+  "Your sprite, compared with the recommended limits:":
+    "Votre sprite, comparé aux limites recommandées :",
+  "sprite resolution": "taille du sprite",
+  "number of layers": "nombre de calques",
+  "number of frames": "nombre d’images",
+  "number of colors used": "nombre de couleurs utilisées",
+  "Several of these values are close to their limit at the same time.":
+    "Plusieurs de ces valeurs sont proches de leur limite en même temps.",
+  "This icon will remain on the bottom-right of the application until the performance issue is fixed. You can click on it at anytime to display this information again.":
+    "Cette icône reste en bas à droite de l’application tant que le problème n’est pas réglé. Cliquez dessus à tout moment pour revoir ces informations.",
   "Create a new sprite": "Créer un nouveau sprite",
   "Create a sprite from a preset size":
     "Créer un sprite à partir d'une taille préfaite",

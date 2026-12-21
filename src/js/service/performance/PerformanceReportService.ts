@@ -20,6 +20,9 @@ export class PerformanceReportService {
 
   init(): void {
     $.subscribe(Events.HISTORY_STATE_SAVED, this.createReport_.bind(this));
+    // The used colors are counted asynchronously after each change: check
+    // again once they are known, or the report would use the previous count.
+    $.subscribe(Events.CURRENT_COLORS_UPDATED, this.createReport_.bind(this));
   }
 
   createReport_(): void {
@@ -28,10 +31,16 @@ export class PerformanceReportService {
       this.currentColorsService.getCurrentColors().length
     );
 
-    if (!report.equals(this.currentReport)) {
+    const changed = !report.equals(this.currentReport);
+    // Always keep the latest counts, shown in the performance dialog.
+    this.currentReport = report;
+    if (changed) {
       $.publish(Events.PERFORMANCE_REPORT_CHANGED, [report]);
-      this.currentReport = report;
     }
+  }
+
+  getCurrentReport(): PerformanceReport | null {
+    return this.currentReport;
   }
 
   hasProblem(): boolean | null {

@@ -1,3 +1,4 @@
+import { I18n } from "@/i18n/I18n";
 import { Events } from "@/Events";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import type { CurrentColorsService } from "@/service/CurrentColorsService";
@@ -92,9 +93,9 @@ export class UserWarningController {
       $.publish(Events.SHOW_NOTIFICATION, [
         {
           content:
-            "Performance problem detected, " +
+            `${I18n.t("Performance problem detected:")} ` +
             '<a href="#" style="color:red;" data-performance-info-link="true">' +
-            "learn more?</a>",
+            `${I18n.t("learn more")}</a>`,
           html: true,
           hideDelay: 5000
         }
