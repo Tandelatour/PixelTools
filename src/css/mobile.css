@@ -397,6 +397,23 @@
   padding: 4px;
 }
 
+.mobile-layout .pen-size-round .size-picker-option[data-size="3"] {
+  padding: 9px;
+}
+.mobile-layout .pen-size-round .size-picker-option[data-size="5"] {
+  padding: 7px;
+}
+.mobile-layout .pen-size-round .size-picker-option[data-size="8"] {
+  padding: 4px;
+}
+.mobile-layout .pen-size-round .size-picker-option[data-size="12"] {
+  padding: 2px;
+}
+
+.mobile-layout:not(.mobile-tools-open) .pen-size-round {
+  margin-top: 0;
+}
+
 /* The tools row shows the current size only; a tap moves to the next one. */
 .mobile-layout:not(.mobile-tools-open) .size-picker-option:not(.selected) {
   display: none;

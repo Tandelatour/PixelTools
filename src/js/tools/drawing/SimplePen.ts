@@ -60,11 +60,11 @@ export class SimplePen extends BaseTool {
     frame: Frame,
     overlay: Frame
   ): void {
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
-    const points = PixelUtils.resizePixel(col, row, penSize);
+    );
+    const points = penSizeService.getPenPixels(col, row);
     points.forEach((point) => {
       this.draw(color, point[0], point[1], frame, overlay);
     });

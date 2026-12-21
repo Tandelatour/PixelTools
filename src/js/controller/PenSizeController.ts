@@ -1,25 +1,39 @@
 import { Events } from "@/Events";
 import { app } from "@/app";
+import type { PenShape } from "@/service/pensize/PenSizeService";
 import { Dom } from "@/utils/Dom";
 import { assertInitialized } from "@/utils/core";
 import { SizePicker } from "@/widgets/SizePicker";
 
+/** One row of sizes per pen shape: a click picks the size and the shape. */
 export class PenSizeController {
-  sizePicker: SizePicker;
+  squarePicker: SizePicker;
+  roundPicker: SizePicker;
 
   constructor() {
-    this.sizePicker = new SizePicker(this.onSizePickerChanged_.bind(this));
+    this.squarePicker = new SizePicker((size) =>
+      this.onSizePickerChanged_(size, "square")
+    );
+    this.roundPicker = new SizePicker((size) =>
+      this.onSizePickerChanged_(size, "round")
+    );
   }
 
   init(): void {
-    this.sizePicker.init(Dom.getElement<HTMLElement>(".pen-size-container"));
+    this.squarePicker.init(Dom.getElement<HTMLElement>(".pen-size-square"));
+    this.roundPicker.init(Dom.getElement<HTMLElement>(".pen-size-round"));
 
     $.subscribe(Events.PEN_SIZE_CHANGED, this.onPenSizeChanged_.bind(this));
     this.updateSelectedOption_();
   }
 
-  onSizePickerChanged_(size: number): void {
-    assertInitialized(app.penSizeService, "penSizeService").setPenSize(size);
+  onSizePickerChanged_(size: number, shape: PenShape): void {
+    const penSizeService = assertInitialized(
+      app.penSizeService,
+      "penSizeService"
+    );
+    penSizeService.setPenShape(shape);
+    penSizeService.setPenSize(size);
   }
 
   onPenSizeChanged_(): void {
@@ -27,10 +41,14 @@ export class PenSizeController {
   }
 
   updateSelectedOption_(): void {
-    const size = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
-    this.sizePicker.setSize(size);
+    );
+    const isRound = penSizeService.getPenShape() === "round";
+    const selected = isRound ? this.roundPicker : this.squarePicker;
+    const other = isRound ? this.squarePicker : this.roundPicker;
+    other.clear();
+    selected.setSize(penSizeService.getPenSize());
   }
 }

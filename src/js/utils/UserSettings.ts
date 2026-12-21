@@ -34,6 +34,7 @@ export type UserSettingsValues = {
   EXPORT_TAB: string;
   EXPORT_GIF_REPEAT: boolean;
   PEN_SIZE: number;
+  PEN_SHAPE: "square" | "round";
   RESIZE_SETTINGS: ResizeSettings;
   COLOR_FORMAT: string;
   TRANSFORM_SHOW_MORE: boolean;
@@ -82,6 +83,7 @@ export const UserSettings: UserSettingsApi = {
   EXPORT_TAB: "EXPORT_TAB",
   EXPORT_GIF_REPEAT: "EXPORT_GIF_REPEAT",
   PEN_SIZE: "PEN_SIZE",
+  PEN_SHAPE: "PEN_SHAPE",
   RESIZE_SETTINGS: "RESIZE_SETTINGS",
   COLOR_FORMAT: "COLOR_FORMAT",
   TRANSFORM_SHOW_MORE: "TRANSFORM_SHOW_MORE",
@@ -113,6 +115,7 @@ export const UserSettings: UserSettingsApi = {
     EXPORT_TAB: "gif",
     EXPORT_GIF_REPEAT: true,
     PEN_SIZE: 1,
+    PEN_SHAPE: "square",
     RESIZE_SETTINGS: {
       maintainRatio: true,
       resizeContent: false,

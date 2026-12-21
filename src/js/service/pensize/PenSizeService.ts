@@ -1,5 +1,6 @@
 import { Events } from "@/Events";
 import { app } from "@/app";
+import { PixelUtils } from "@/utils/PixelUtils";
 import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
@@ -8,18 +9,24 @@ const MIN_PENSIZE = 1;
 
 const MAX_PENSIZE = 32;
 
+export type PenShape = "square" | "round";
+
 /**
- * Service to retrieve and modify the current pen size.
+ * Service to retrieve and modify the current pen size and shape.
  */
 export class PenSizeService {
   size: number;
+  shape: PenShape;
 
   constructor() {
     this.size = MIN_PENSIZE;
+    this.shape = "square";
   }
 
   init(): void {
     this.size = UserSettings.get(UserSettings.PEN_SIZE);
+    this.shape =
+      UserSettings.get(UserSettings.PEN_SHAPE) === "round" ? "round" : "square";
 
     const shortcuts = Shortcuts;
     assertInitialized(app.shortcutService, "shortcutService").registerShortcut(
@@ -50,6 +57,25 @@ export class PenSizeService {
       UserSettings.set(UserSettings.PEN_SIZE, size);
       $.publish(Events.PEN_SIZE_CHANGED);
     }
+  }
+
+  getPenShape(): PenShape {
+    return this.shape;
+  }
+
+  setPenShape(shape: PenShape): void {
+    if (shape !== this.shape) {
+      this.shape = shape;
+      UserSettings.set(UserSettings.PEN_SHAPE, shape);
+      $.publish(Events.PEN_SIZE_CHANGED);
+    }
+  }
+
+  /** The pixels covered by the current pen when it is at {col, row}. */
+  getPenPixels(col: number, row: number): number[][] {
+    return this.shape === "round"
+      ? PixelUtils.resizePixelRound(col, row, this.size)
+      : PixelUtils.resizePixel(col, row, this.size);
   }
 
   isPenSizeValid_(size: number): boolean {

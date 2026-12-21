@@ -32,13 +32,18 @@ export class SizePicker {
     return selectedOption ? selectedOption.dataset.size : null;
   }
 
+  /** Leaves no option selected. */
+  clear(): void {
+    Dom.removeClass("labeled", this.container);
+    Dom.removeClass("selected", this.container);
+  }
+
   setSize(size: string | number | undefined): void {
     if (this.getSize() === size) {
       return;
     }
 
-    Dom.removeClass("labeled", this.container);
-    Dom.removeClass("selected", this.container);
+    this.clear();
     let selectedOption;
     selectedOption = assertInitialized(
       this.container,

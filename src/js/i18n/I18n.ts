@@ -99,7 +99,8 @@ const french: Record<string, string> = {
   "elements found": "éléments trouvés",
   "element found": "élément trouvé",
   "on a grid": "sur une grille",
-  "Pen size<br/>from 1 to 4 pixels": "Taille du crayon<br/>de 1 à 4 pixels",
+  "Pen size<br/>square: 1 to 4 pixels<br/>round: 3, 5, 8, 12 pixels":
+    "Taille du pinceau<br/>carré : 1 à 4 pixels<br/>rond : 3, 5, 8, 12 pixels",
   "Primary - left mouse button": "Couleur principale — bouton gauche",
   "Secondary - right mouse button": "Couleur secondaire — bouton droit",
   "Swap colors (X)": "Permuter les couleurs (X)",

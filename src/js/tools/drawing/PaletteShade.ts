@@ -3,7 +3,6 @@ import { app } from "@/app";
 import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
 import { getPaletteRampSize } from "@/service/palette/PaletteRampSize";
-import { PixelUtils } from "@/utils/PixelUtils";
 import type { TooltipDescriptor } from "@/utils/TooltipFormatter";
 import { UserAgent } from "@/utils/UserAgent";
 import { UserSettings } from "@/utils/UserSettings";
@@ -47,11 +46,11 @@ export class PaletteShade extends SimplePen {
     this.previousCol = col;
     this.previousRow = row;
 
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
-    PixelUtils.resizePixel(col, row, penSize).forEach((point) => {
+    );
+    penSizeService.getPenPixels(col, row).forEach((point) => {
       const modifiedColor = this.getModifiedColor_(
         point[0],
         point[1],

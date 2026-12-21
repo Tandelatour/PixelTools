@@ -3,6 +3,7 @@ import { app } from "@/app";
 import type { Frame } from "@/model/Frame";
 import type { Shortcut } from "@/service/keyboard/Shortcut";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
+import type { PenShape } from "@/service/pensize/PenSizeService";
 import { PixelUtils } from "@/utils/PixelUtils";
 import type { TooltipDescriptor } from "@/utils/TooltipFormatter";
 import { assertInitialized } from "@/utils/core";
@@ -60,10 +61,12 @@ export class Stroke extends BaseTool {
   ): void {
     overlay.clear();
 
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
+    );
+    const penSize = penSizeService.getPenSize();
+    const penShape = penSizeService.getPenShape();
     const isStraight = event.shiftKey;
     let color = this.getToolColor();
     if (color == Constants.TRANSPARENT_COLOR) {
@@ -76,7 +79,7 @@ export class Stroke extends BaseTool {
       color = Constants.SELECTION_TRANSPARENT_COLOR;
     }
 
-    this.draw_(col, row, color, overlay, penSize, isStraight);
+    this.draw_(col, row, color, overlay, penSize, isStraight, penShape);
   }
 
   /**
@@ -89,16 +92,18 @@ export class Stroke extends BaseTool {
     overlay: Frame,
     event: MouseEvent
   ): void {
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
+    );
+    const penSize = penSizeService.getPenSize();
+    const penShape = penSizeService.getPenShape();
     const isStraight = event.shiftKey;
     const color = this.getToolColor();
 
     // The user released the tool to draw a line. We will compute the pixel coordinate, impact
     // the model and draw them in the drawing canvas (not the fake overlay anymore)
-    this.draw_(col, row, color, frame, penSize, isStraight);
+    this.draw_(col, row, color, frame, penSize, isStraight, penShape);
 
     // For now, we are done with the stroke tool and don't need an overlay anymore:
     overlay.clear();
@@ -110,7 +115,8 @@ export class Stroke extends BaseTool {
       startRow: this.startRow,
       color: color,
       penSize: penSize,
-      isStraight: isStraight
+      isStraight: isStraight,
+      penShape: penShape
     });
   }
 
@@ -120,7 +126,8 @@ export class Stroke extends BaseTool {
     color: string | number,
     targetFrame: Frame,
     penSize: number,
-    isStraight: boolean
+    isStraight: boolean,
+    penShape: PenShape = "square"
   ): void {
     let linePixels;
     if (isStraight) {
@@ -137,6 +144,17 @@ export class Stroke extends BaseTool {
         row,
         Number(this.startRow)
       );
+    }
+
+    if (penShape === "round") {
+      linePixels.forEach(function (point) {
+        PixelUtils.resizePixelRound(point.col, point.row, penSize).forEach(
+          function (pixel) {
+            targetFrame.setPixel(pixel[0], pixel[1], color);
+          }
+        );
+      });
+      return;
     }
 
     //draw the square ends of the line
@@ -195,6 +213,7 @@ export class Stroke extends BaseTool {
       color: string | number;
       penSize: number;
       isStraight: boolean;
+      penShape?: PenShape;
     }
   ): void {
     this.startCol = replayData.startCol;
@@ -205,7 +224,8 @@ export class Stroke extends BaseTool {
       replayData.color,
       frame,
       replayData.penSize,
-      replayData.isStraight
+      replayData.isStraight,
+      replayData.penShape
     );
   }
 }

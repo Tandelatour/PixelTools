@@ -1,7 +1,6 @@
 import { app } from "@/app";
 import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
-import { PixelUtils } from "@/utils/PixelUtils";
 import { assertInitialized } from "@/utils/core";
 import { SimplePen } from "./SimplePen";
 
@@ -24,11 +23,11 @@ export class DitheringTool extends SimplePen {
     this.previousCol = col;
     this.previousRow = row;
 
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
-    const points = PixelUtils.resizePixel(col, row, penSize);
+    );
+    const points = penSizeService.getPenPixels(col, row);
     points.forEach((point) => {
       this.applyToolOnPixel(point[0], point[1], frame, overlay);
     });

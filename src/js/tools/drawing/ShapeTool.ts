@@ -39,6 +39,11 @@ export abstract class ShapeTool extends BaseTool {
     return true;
   }
 
+  /** The pen size is only the thickness of the outline. */
+  supportsPenShape() {
+    return false;
+  }
+
   /**
    * @override
    */

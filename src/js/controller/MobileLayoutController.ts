@@ -154,10 +154,12 @@ export class MobileLayoutController {
 
   /**
    * The tools row only shows the current pen size: tapping it moves to the
-   * next one (1, 2, 3, 4, 1…). The open grid shows the four sizes.
+   * next one: the square sizes, then the round ones, then back to the first.
+   * The open grid shows them all.
    */
   initPenSizeCycle_(): void {
-    Dom.getElement<HTMLElement>(".pen-size-container").addEventListener(
+    const container = Dom.getElement<HTMLElement>(".pen-size-container");
+    container.addEventListener(
       "click",
       (evt) => {
         if (
@@ -168,11 +170,21 @@ export class MobileLayoutController {
         }
         evt.preventDefault();
         evt.stopImmediatePropagation();
+        const options = Array.from(
+          container.querySelectorAll<HTMLElement>(".pen-size-option")
+        );
+        const current = options.findIndex((option) =>
+          option.classList.contains("selected")
+        );
+        const next = options[(current + 1) % options.length];
         const penSizeService = assertInitialized(
           app.penSizeService,
           "penSizeService"
         );
-        penSizeService.setPenSize((penSizeService.getPenSize() % 4) + 1);
+        penSizeService.setPenShape(
+          next.closest(".pen-size-round") ? "round" : "square"
+        );
+        penSizeService.setPenSize(Number(next.dataset.size));
       },
       { capture: true }
     );

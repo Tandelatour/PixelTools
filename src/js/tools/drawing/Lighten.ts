@@ -2,7 +2,6 @@ import { Constants } from "@/Constants";
 import { app } from "@/app";
 import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
-import { PixelUtils } from "@/utils/PixelUtils";
 import type { TooltipDescriptor } from "@/utils/TooltipFormatter";
 import { UserAgent } from "@/utils/UserAgent";
 import { assertInitialized, colorToInt, intToColor } from "@/utils/core";
@@ -42,11 +41,11 @@ export class Lighten extends SimplePen {
     this.previousCol = col;
     this.previousRow = row;
 
-    const penSize = assertInitialized(
+    const penSizeService = assertInitialized(
       app.penSizeService,
       "penSizeService"
-    ).getPenSize();
-    const points = PixelUtils.resizePixel(col, row, penSize);
+    );
+    const points = penSizeService.getPenPixels(col, row);
     points.forEach((point) => {
       const modifiedColor = this.getModifiedColor_(
         point[0],

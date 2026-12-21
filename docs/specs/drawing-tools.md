@@ -60,13 +60,18 @@ Common to all drawing tools:
   becomes an N×N square: centered on the pixel for an odd size, and with the
   pixel at the bottom right of the center for an even size. Rectangles and
   circles keep the dragged bounds and get thicker inward.
-- `drawing-tools.pen-size-picker` The picker in the tool section offers
-  sizes 1 to 4. The default size is 1.
+- `drawing-tools.pen-round` With a round pen, each pixel a tool draws becomes
+  a disc of diameter N instead of a square (a plus at size 3), and the cursor
+  shows it. Rectangles and circles ignore the pen shape.
+- `drawing-tools.pen-size-picker` The picker in the tool section offers a row
+  of square pens, sizes 1 to 4, and a row of round pens, sizes 3, 5, 8 and 12.
+  A click picks both the size and the shape. The default is square, size 1.
 - `drawing-tools.pen-size-shortcuts` `[` and `]` decrease/increase the
-  size between 1 and 32. Sizes above 4 can only be reached with these
-  shortcuts: the size-4 option of the picker is then selected, and shows the
-  actual size as a number inside the option.
-- `drawing-tools.pen-size-saved` The size is persisted as a user setting.
+  size between 1 and 32 and keep the pen shape. For a size missing from the
+  row of the current shape, the last option of that row is selected, and shows
+  the actual size as a number inside the option.
+- `drawing-tools.pen-size-saved` The size and the shape are persisted as user
+  settings.
 
 ## UI and shortcuts
 

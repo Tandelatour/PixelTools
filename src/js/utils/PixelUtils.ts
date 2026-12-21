@@ -108,6 +108,23 @@ export const PixelUtils = {
   },
 
   /**
+   * Same as resizePixel, for a round pen: the pixels of a disc of
+   * diameter=size, placed like the square of the same size.
+   */
+  resizePixelRound(col: number, row: number, size: number): number[][] {
+    const offset = Math.floor(size / 2);
+    const center = (size - 1) / 2;
+    // At size 3 the exact radius would still give a full square: use a plus.
+    const maxDistance = size === 3 ? 1 : (size * size) / 4;
+
+    return PixelUtils.resizePixel(col, row, size).filter(([x, y]) => {
+      const dx = x - col + offset - center;
+      const dy = y - row + offset - center;
+      return dx * dx + dy * dy <= maxDistance;
+    });
+  },
+
+  /**
    * Shortcut to reduce the output of pskl.PixelUtils.resizePixel for several pixels
    * @param  {Array}  pixels Array of pixels (objects {col:Number, row:Number})
    * @param  {Number} >= 1 && <= 4

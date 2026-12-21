@@ -29,6 +29,11 @@ export abstract class BaseTool extends Tool {
     return false;
   }
 
+  /** Does the tool draw with the round pen when it is selected. */
+  supportsPenShape(): boolean {
+    return this.supportsDynamicPenSize();
+  }
+
   getToolColor(): string {
     if (
       assertInitialized(
@@ -78,10 +83,17 @@ export abstract class BaseTool extends Tool {
 
     const frameColor = intToColor(frame.getPixel(col, row));
     const highlightColor = this.getHighlightColor_(frameColor);
+    const penSizeService = assertInitialized(
+      app.penSizeService,
+      "penSizeService"
+    );
     const size = this.supportsDynamicPenSize()
-      ? assertInitialized(app.penSizeService, "penSizeService").getPenSize()
+      ? penSizeService.getPenSize()
       : 1;
-    PixelUtils.resizePixel(col, row, size).forEach(function (point) {
+    const points = this.supportsPenShape()
+      ? penSizeService.getPenPixels(col, row)
+      : PixelUtils.resizePixel(col, row, size);
+    points.forEach(function (point) {
       overlay.setPixel(point[0], point[1], highlightColor);
     });
 
