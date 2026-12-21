@@ -75,3 +75,8 @@ character library.
   first. A piece hidden by another keeps all its
   pixels on its own layer. Empty pieces get no layer. The character grid
   is turned on.
+- `studio.creator-export` "Export as PNG" downloads the character as a
+  transparent sprite sheet at its real size, all pieces merged: a row of 8
+  frames of 32×48 in the chosen direction, or 4 rows with "The 4
+  directions". The file is named after the animation and the direction. The
+  sprite in the editor does not change.

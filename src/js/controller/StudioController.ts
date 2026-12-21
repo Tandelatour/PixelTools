@@ -21,11 +21,17 @@ import {
   randomState,
   upgradeState
 } from "@/model/creator/CharacterCreator";
-import { createCharacterPiskel } from "@/model/creator/CharacterPiskel";
+import {
+  characterFrames,
+  createCharacterPiskel
+} from "@/model/creator/CharacterPiskel";
 import { SpritePresets } from "@/model/piskel/SpritePresets";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
+import { BlobUtils } from "@/utils/BlobUtils";
+import { CanvasUtils } from "@/utils/CanvasUtils";
 import { Dom } from "@/utils/Dom";
 import { Environment } from "@/utils/Environment";
+import { FileUtils } from "@/utils/FileUtils";
 import { assertInitialized, escapeHtml } from "@/utils/core";
 
 const STATE_KEY = "pixeltools.creator.state";
@@ -246,6 +252,9 @@ export class StudioController {
       case "open":
         this.openInEditor_();
         break;
+      case "export":
+        this.exportPng_();
+        break;
     }
   }
 
@@ -456,6 +465,39 @@ export class StudioController {
     )[0];
     Dom.getContext2d(canvas).clearRect(0, 0, canvas.width, canvas.height);
     drawColors(canvas, mergedColors(frame, creatorPalette(state)), 0, 0);
+  }
+
+  /**
+   * Download the character as a sprite sheet at its real size: a row of 8
+   * frames per direction. The sprite in the editor is left alone.
+   */
+  exportPng_(): void {
+    if (!this.library_.size) {
+      return;
+    }
+    const palette = creatorPalette(this.state_);
+    const frames = characterFrames(this.state_, this.library_);
+    const canvas = CanvasUtils.createCanvas(
+      CREATOR_WIDTH * CREATOR_FRAMES,
+      CREATOR_HEIGHT * (frames.length / CREATOR_FRAMES)
+    );
+    frames.forEach((frame, i) =>
+      drawColors(
+        canvas,
+        mergedColors(frame, palette),
+        (i % CREATOR_FRAMES) * CREATOR_WIDTH,
+        Math.floor(i / CREATOR_FRAMES) * CREATOR_HEIGHT
+      )
+    );
+    const { anim, direction, envoi } = this.state_;
+    const view = envoi === "toutes" ? "4-directions" : direction;
+    const fileName = `personnage-${anim}-${view}.png`;
+    BlobUtils.canvasToBlob(canvas, (blob) =>
+      FileUtils.downloadAsFile(blob, fileName)
+    );
+    $.publish(Events.SHOW_NOTIFICATION, [
+      { content: I18n.t("Character exported: ") + fileName, hideDelay: 3000 }
+    ]);
   }
 
   /** Replace the sprite with the character, one layer per piece. */

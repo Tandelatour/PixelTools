@@ -11,6 +11,7 @@ import {
   type CreatorState,
   creatorLayers,
   creatorPalette,
+  type LayeredGrid,
   layerColors,
   layerName
 } from "./CharacterCreator";
@@ -18,6 +19,21 @@ import {
 /** Frames per second: the game's walk runs at 10, the idle pose at 6. */
 const WALK_FPS = 10;
 const IDLE_FPS = 6;
+
+/**
+ * The frames of the character, 8 by direction: the chosen direction, or
+ * the 4 in the order of a game's sprite sheet.
+ */
+export const characterFrames = function (
+  state: CreatorState,
+  library: CreatorLibrary
+): LayeredGrid[] {
+  return state.envoi === "toutes"
+    ? DIRECTIONS.flatMap((direction) =>
+        buildFrames({ ...state, direction }, library)
+      )
+    : buildFrames(state, library);
+};
 
 /**
  * The character as a sprite of 8 frames of 32×48, with one layer per piece
@@ -30,12 +46,7 @@ export const createCharacterPiskel = function (
   library: CreatorLibrary,
   name: string
 ): Piskel {
-  const frames =
-    state.envoi === "toutes"
-      ? DIRECTIONS.flatMap((direction) =>
-          buildFrames({ ...state, direction }, library)
-        )
-      : buildFrames(state, library);
+  const frames = characterFrames(state, library);
   const palette = creatorPalette(state);
   const piskel = new Piskel(
     CREATOR_WIDTH,

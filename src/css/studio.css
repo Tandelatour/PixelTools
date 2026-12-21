@@ -508,12 +508,16 @@
 
   .studio-bar {
     flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
+  /* The buttons wrap with "Home", to fit in two rows. */
   .studio-bar-actions {
-    flex: 1;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    display: contents;
+  }
+
+  .studio-bar > .studio-button {
+    margin-right: auto;
   }
 
   .studio-stage-row .studio-choice-row {

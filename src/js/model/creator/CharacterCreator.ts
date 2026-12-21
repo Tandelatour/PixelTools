@@ -471,7 +471,7 @@ export const creatorGroups = function (
     },
     {
       key: "envoi",
-      label: "Send to the editor",
+      label: "To open or export",
       kind: "chips",
       choices: chips([
         ["une", "This direction"],
