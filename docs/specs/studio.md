@@ -35,8 +35,12 @@ character library.
   open to every body: no piece depends on the shoulders. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
+  The outfit ("Aventurier": scarf, cape, belted coat, trousers and
+  boots) is an option, "None" at first. It has its own tab and layer, fits
+  every body, is drawn for the front, back and side, and follows the walk
+  and the breathing: hands stay out, the boots move with the feet.
 - `studio.creator-tabs` The choices are sorted in tabs: Body, Face, Hair,
-  Extras (glasses and the categories the user added) and Animation. Only
+  Outfit, Extras (glasses and the categories the user added) and Animation. Only
   the choices of one tab show; they scroll beside the preview. On a phone
   the preview sits small at the top, without the frames.
 - `studio.creator-animation` The character is shown on 8 frames of 32×48:

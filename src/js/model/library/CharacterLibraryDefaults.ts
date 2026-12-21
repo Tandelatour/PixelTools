@@ -7,6 +7,7 @@ import {
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
 import { DRAWN_PIECES, type DrawnPiece } from "./CharacterLibraryDrawn";
+import { getOutfits } from "./CharacterLibraryOutfits";
 import { SIDE_WALK, SIDE_WALK_ARMS } from "./CharacterSideWalk";
 
 /**
@@ -1363,7 +1364,8 @@ const buildDefaults = (): LibraryElement[] => [
   ),
   ...[1, 2, 3].map((n) =>
     element("Sous-vêtements", "Brassière " + n + " large", [braGrid(n, true)])
-  )
+  ),
+  ...getOutfits()
 ];
 
 /**

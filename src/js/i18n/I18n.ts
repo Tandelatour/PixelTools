@@ -480,6 +480,7 @@ const french: Record<string, string> = {
   Cheeks: "Joues",
   Glasses: "Lunettes",
   Underwear: "Sous-vêtements",
+  Outfit: "Tenue",
   Sage: "Sauge",
   Beige: "Beige",
   White: "Blanc",

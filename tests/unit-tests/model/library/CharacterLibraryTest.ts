@@ -30,9 +30,12 @@ describe("Character library", () => {
       expect(element.width).toBe(LIBRARY_WIDTH);
       expect(element.height).toBe(LIBRARY_HEIGHT);
       expect(CharacterLibrary.isEmpty(element)).toBe(false);
-      Object.values(element.legend).forEach((color) =>
-        expect(Object.values(CHARACTER_ROLE_COLORS)).toContain(color)
-      );
+      // Outfits keep their own colors: the creator does not recolor them.
+      if (element.category !== "Tenue") {
+        Object.values(element.legend).forEach((color) =>
+          expect(Object.values(CHARACTER_ROLE_COLORS)).toContain(color)
+        );
+      }
     });
     const ids = elements.map((el) => el.id);
     expect(new Set(ids).size).toBe(ids.length);

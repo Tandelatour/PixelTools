@@ -10,6 +10,11 @@ import {
   getDefaultElements,
   OLD_ROLE_COLORS
 } from "@/model/library/CharacterLibraryDefaults";
+import {
+  OUTFIT_CATEGORY,
+  OUTFIT_LEGS,
+  type OutfitLegs
+} from "@/model/library/CharacterLibraryOutfits";
 import { SIDE_WALK_BOB } from "@/model/library/CharacterSideWalk";
 import {
   derivePiece,
@@ -166,13 +171,15 @@ const FACE_BEFORE_EYES = ["cheveux", "barbe", "oreilles", "sourcils"];
 // The nose comes after the mouth: a witch's nose goes over it.
 const FACE_AFTER_EYES = ["joues", "bouche", "nez", "lunettes"];
 const UNDERWEAR = "sous-vetements";
+const OUTFIT = CharacterLibrary.slug(OUTFIT_CATEGORY);
 const BODY = CharacterLibrary.slug(BODY_CATEGORY);
 const KNOWN_CATEGORIES = [
   BODY,
   ...FACE_BEFORE_EYES,
   "yeux",
   ...FACE_AFTER_EYES,
-  UNDERWEAR
+  UNDERWEAR,
+  OUTFIT
 ];
 
 /** Index the library by category slug, in the library's order. */
@@ -425,6 +432,7 @@ export const creatorGroups = function (
     ...extraCategories(library).map((slug) =>
       piecesGroup(library, slug, library.get(slug)?.name ?? slug, "None")
     ),
+    piecesGroup(library, OUTFIT, "Outfit", "None"),
     {
       key: "linge",
       label: "Underwear",
@@ -489,6 +497,7 @@ export const DEFAULT_STATE: CreatorState = {
   nez: NONE,
   joues: "joues/legeres",
   lunettes: NONE,
+  tenue: NONE,
   linge: "bleu",
   direction: "face",
   anim: "attente",
@@ -1008,6 +1017,234 @@ const sideWalk = function (
   draw(near, false);
 };
 
+/* ---------- Outfits ---------- */
+
+/** Rows of a boot, from its top to its sole. */
+const BOOT_ROWS = 6;
+/** Rows of a hand with its outline, and the first one on the normal body. */
+const HAND_ROWS = 3;
+const HAND_TOP = 33;
+/** Last row of the head, and the columns of the chin, on the normal body. */
+const CHIN = { row: 20, left: 11, right: 20 };
+/** Rows an outfit loses on a short body: two on the chest, one on the hem. */
+const SHORT_ROWS = [23, 27];
+const SHORT_HEM = 37;
+/** The row an outfit loses when breathing in, above the belt. */
+const OUTFIT_BREATH = 28;
+
+const isSkin = (cell: Cell): boolean => "ujk".includes(top(cell) || " ");
+
+/**
+ * Trousers and boots, in the shape of the legs. The boots are measured along
+ * the leg, from the hips, so that they stay in place on a bent leg.
+ */
+const dressLegs = function (
+  g: LayeredGrid,
+  legs: OutfitLegs,
+  legTop: number,
+  soles: number
+): void {
+  const distance = new Map<number, number>();
+  const at = (y: number, x: number) => y * CREATOR_WIDTH + x;
+  const inside = (y: number, x: number) =>
+    y >= legTop &&
+    y < CREATOR_HEIGHT &&
+    x >= 0 &&
+    x < CREATOR_WIDTH &&
+    !"a.".includes(top(g[y][x]));
+  let line: [number, number][] = [];
+  for (let x = 0; x < CREATOR_WIDTH; x++) {
+    if (inside(legTop, x)) {
+      line.push([legTop, x]);
+      distance.set(at(legTop, x), 0);
+    }
+  }
+  for (let d = 1; line.length; d++) {
+    const next: [number, number][] = [];
+    for (const [y, x] of line) {
+      for (const [dy, dx] of [-1, 0, 1].flatMap((i) =>
+        [-1, 0, 1].map((j) => [i, j])
+      )) {
+        const [Y, X] = [y + dy, x + dx];
+        if (inside(Y, X) && !distance.has(at(Y, X))) {
+          distance.set(at(Y, X), d);
+          next.push([Y, X]);
+        }
+      }
+    }
+    line = next;
+  }
+  const boot = soles - BOOT_ROWS + 1 - legTop;
+  for (let y = legTop; y < CREATOR_HEIGHT; y++) {
+    for (let x = 0; x < CREATOR_WIDTH; x++) {
+      if (!inside(y, x)) {
+        continue;
+      }
+      // A spot cut from the hips by an outline is the end of a foot.
+      const d = distance.get(at(y, x)) ?? CREATOR_HEIGHT;
+      const shaded = "jkz".includes(top(g[y][x]));
+      const color =
+        d < boot
+          ? shaded
+            ? legs.clothShade
+            : legs.cloth
+          : d === boot + 2
+            ? "a"
+            : shaded
+              ? legs.leatherShade
+              : legs.leather;
+      putOn(g, y, x, color, OUTFIT);
+    }
+  }
+};
+
+/** Boots seen from the front or the back: as wide as the foot up to the top. */
+const wideBoots = function (g: LayeredGrid, soles: number): void {
+  const foot = g[soles - 1].map(top);
+  for (let y = soles - BOOT_ROWS + 1; y < soles - 2; y++) {
+    foot.forEach((c, x) => {
+      if (c !== TRANSPARENT_CHAR) {
+        putOn(g, y, x, c, BODY);
+      }
+    });
+  }
+};
+
+/** Leather on the bare sole a step shows. */
+const dressSole = function (
+  g: LayeredGrid,
+  legs: OutfitLegs,
+  soles: number
+): void {
+  for (let y = soles - 3; y <= soles; y++) {
+    g[y].forEach((cell, x) => {
+      if (isSkin(cell)) {
+        putOn(g, y, x, legs.leatherShade, OUTFIT);
+      }
+    });
+  }
+};
+
+/** Double the columns of a wide body, on each side of its middle. */
+const widenOutfit = function (
+  element: LibraryElement,
+  view: View
+): LibraryElement {
+  // The same columns as the side body's; from the front, off the buckle.
+  const doubled = view === "cote" ? [13, 17] : [10, 12, 19, 21];
+  const half = doubled.length / 2;
+  return {
+    ...element,
+    frames: element.frames.map((rows) =>
+      rows.map((row) =>
+        [...row]
+          .map((c, x) => (doubled.includes(x) ? c + c : c))
+          .join("")
+          .slice(half, half + CREATOR_WIDTH)
+      )
+    )
+  };
+};
+
+/** The rows of an outfit on a body: a short one loses a few. */
+const outfitShift =
+  (chest: number, hips: number): Shift =>
+  (y) => {
+    const lost = SHORT_ROWS.slice(0, Math.max(0, chest - hips));
+    if (lost.includes(y) || (hips > 0 && y === SHORT_HEM)) {
+      return null;
+    }
+    if (y > SHORT_HEM) {
+      return hips > 0 ? hips - 1 : hips;
+    }
+    return chest - lost.filter((row) => row < y).length;
+  };
+
+/** Let the body show through the outfit. */
+const reveal = (g: LayeredGrid, y: number, x: number) => {
+  g[y][x] = g[y][x].filter((p) => p.layer !== OUTFIT);
+};
+
+/** The hands hanging on each side, in front of an outfit, under its sleeves. */
+const showHands = function (
+  g: LayeredGrid,
+  bare: LayeredGrid,
+  wide: boolean
+): void {
+  const limit = wide ? 7 : 9;
+  for (const left of [true, false]) {
+    const xs = Array.from({ length: limit + 1 }, (_, i) =>
+      left ? i : CREATOR_WIDTH - 1 - i
+    );
+    let bottom = 40;
+    while (bottom > 20 && !xs.some((x) => bare[bottom][x].length)) {
+      bottom--;
+    }
+    for (let y = bottom - HAND_ROWS + 1; y <= bottom; y++) {
+      for (const x of xs) {
+        if (bare[y][x].length) {
+          reveal(g, y, x);
+        }
+      }
+    }
+  }
+};
+
+/** A swinging arm over an outfit: a sleeve down to the hand. */
+const dressArm = function (
+  g: LayeredGrid,
+  arm: LibraryElement,
+  frameIndex: number,
+  legs: OutfitLegs | undefined,
+  beltRow: number
+): void {
+  const rows = arm.frames[frameIndex];
+  let bottom = rows.length - 1;
+  while (bottom > 0 && !/[^.]/.test(rows[bottom])) {
+    bottom--;
+  }
+  const hand = bottom - HAND_ROWS;
+  rows.forEach((row, y) => {
+    [...row].forEach((letter, x) => {
+      const covered = g[y][x].some((p) => p.layer === OUTFIT);
+      // The cape goes over the shoulder.
+      if (letter === TRANSPARENT_CHAR || (covered && y < beltRow)) {
+        return;
+      }
+      if (y > hand || !legs) {
+        reveal(g, y, x);
+        return;
+      }
+      const c = roleOf(arm.legend[letter].toUpperCase(), arm);
+      const color = c === "a" ? c : c === "u" ? legs.cloth : legs.clothShade;
+      putOn(g, y, x, y === hand ? "a" : color, OUTFIT);
+    });
+  });
+};
+
+/** The far arm, when it swings out of the outfit: a sleeve above the hand. */
+const dressFarArm = function (
+  g: LayeredGrid,
+  legs: OutfitLegs,
+  from: number,
+  to: number
+): void {
+  const spots: [number, number][] = [];
+  for (let y = from; y < to; y++) {
+    g[y].forEach((cell, x) => {
+      if (isSkin(cell) && cell[cell.length - 1].layer === BODY) {
+        spots.push([y, x]);
+      }
+    });
+  }
+  const last = Math.max(...spots.map(([y]) => y));
+  for (const [y, x] of spots) {
+    if (y <= last - HAND_ROWS) {
+      putOn(g, y, x, legs.clothShade, OUTFIT);
+    }
+  }
+};
+
 /** Frames where the character breathes in, for each breathing choice. */
 const BREATHING: Record<string, number[]> = {
   aucune: [],
@@ -1085,6 +1322,7 @@ export const creatorLayers = function (library: CreatorLibrary): string[] {
   return [
     BODY,
     UNDERWEAR,
+    OUTFIT,
     ...FACE_BEFORE_EYES,
     "yeux",
     ...FACE_AFTER_EYES,
@@ -1117,6 +1355,10 @@ export const buildFrame = function (
   paint(g, body.element, BODY, drawnWalk ? f + 1 : 0, 0, 0);
   const soles = side ? bottomRow(g) : feet(g);
   const large = body.wide ? "-large" : "";
+  const outfitId = state[OUTFIT] ?? NONE;
+  const outfit = piece(outfitId);
+  const legs = OUTFIT_LEGS[outfitId];
+  const legTop = LEG_TOP + (side ? 1 : 0) + py;
   const pants = piece(`${UNDERWEAR}/calecon${large}`);
   if (side && !pants) {
     sideBriefs(g, py);
@@ -1128,8 +1370,8 @@ export const buildFrame = function (
   const cy = body.chest;
   const chest: Shift =
     cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
-  // Any body can have a chest.
-  if (state.poitrine !== "0") {
+  // Any body can have a chest; an outfit covers it.
+  if (state.poitrine !== "0" && !(outfit && side)) {
     const bra = piece(`${UNDERWEAR}/brassiere-${state.poitrine}${large}`);
     if (side && !bra) {
       sideBra(g, Number(state.poitrine), cy);
@@ -1138,6 +1380,11 @@ export const buildFrame = function (
     }
   }
 
+  if (legs && !side) {
+    // Before the walk, which then moves the boots with the feet.
+    wideBoots(g, soles);
+    dressLegs(g, legs, legTop, soles);
+  }
   if (drawnWalk) {
     // The legs are in the drawing; the arm swings over the underwear.
     paint(g, body.element, BODY, 1 + CREATOR_FRAMES + f, 0, 0);
@@ -1154,6 +1401,50 @@ export const buildFrame = function (
     }
     if (lift) {
       swing(g, body.wide, f > 4);
+    }
+    if (legs && lift === 2) {
+      dressSole(g, legs, soles);
+    }
+  }
+  if (legs && side) {
+    dressLegs(g, legs, legTop, soles);
+  }
+  if (outfit) {
+    const bare = g.map((row) => row.slice());
+    const chin = CHIN.row + hy;
+    const isHead = (y: number, x: number) =>
+      y <= chin && x >= CHIN.left && x <= CHIN.right && bare[y][x].length > 0;
+    paint(
+      g,
+      body.wide ? widenOutfit(outfit, view) : outfit,
+      OUTFIT,
+      drawnWalk ? 1 : 0,
+      0,
+      outfitShift(cy, py)
+    );
+    g.forEach((row, y) =>
+      row.forEach((_, x) => {
+        if (isHead(y, x)) {
+          reveal(g, y, x);
+        }
+      })
+    );
+    if (view === "face") {
+      showHands(g, bare, body.wide);
+    } else if (drawnWalk) {
+      if (legs) {
+        dressFarArm(g, legs, chin + 3, legTop);
+      }
+      dressArm(g, body.element, 1 + CREATOR_FRAMES + f, legs, 30 + py);
+    } else if (side) {
+      // The hand hanging in front of the coat, in its own outline.
+      const left = body.wide ? 10 : 11;
+      const right = 16;
+      for (let y = HAND_TOP + py; y <= HAND_TOP + HAND_ROWS + py; y++) {
+        for (let x = left; x <= right; x++) {
+          reveal(g, y, x);
+        }
+      }
     }
   }
 
@@ -1236,7 +1527,7 @@ export const buildFrame = function (
     const breath = BREATHING[state.respiration] ?? [];
     if (breath.includes(f)) {
       // A belly row goes away: the top of the body comes down a pixel.
-      g.splice(30 + py, 1);
+      g.splice((outfit ? OUTFIT_BREATH : 30) + py, 1);
       g.unshift(emptyRow());
     }
   }

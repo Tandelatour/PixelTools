@@ -194,6 +194,40 @@ describe("Character creator", () => {
     expect(underwear(chest)).toBeGreaterThan(underwear(flat));
   });
 
+  it("wears an outfit from every side, on its own layer, hands out", () => {
+    const tenue = "tenue/aventurier";
+    expect(state.tenue).toBe(NONE);
+    for (const [race, taille] of [
+      ["humain", "normal"],
+      ["humain", "gros"],
+      ["nain", "normal"],
+      ["gobelin", "normal"]
+    ]) {
+      for (const direction of ["face", "dos", "gauche", "droite"]) {
+        for (const anim of ["attente", "marche"]) {
+          const s = fixState(
+            { ...state, race, taille, direction, anim, tenue },
+            groups
+          );
+          expect(s.tenue).toBe(tenue);
+          for (const g of buildFrames(s, library)) {
+            expect(
+              filled(layerColors(g, "tenue", creatorPalette(s)))
+            ).toBeGreaterThan(200);
+            // Skin shows at the hands only, but from the back; no underwear.
+            const seen = g
+              .slice(30)
+              .flat()
+              .map((cell) => cell[cell.length - 1])
+              .filter((pixel) => pixel);
+            expect(seen.some((p) => p.layer === "sous-vetements")).toBe(false);
+            expect(seen.some((p) => p.c === "u")).toBe(direction !== "dos");
+          }
+        }
+      }
+    }
+  });
+
   it("reads a character saved with the old man and woman bodies", () => {
     expect(
       upgradeState({ ...DEFAULT_STATE, sexe: "f", poitrine: "3" })

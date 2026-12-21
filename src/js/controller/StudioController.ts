@@ -59,6 +59,7 @@ const TABS: [string, string, string[]][] = [
     ["yeux", "sourcils", "bouche", "nez", "joues", "oreilles"]
   ],
   ["cheveux", "Hair", ["cheveux", "couleur", "barbe"]],
+  ["tenue", "Outfit", ["tenue"]],
   ["extras", "Extras", ["lunettes"]],
   ["animation", "Animation", ["direction", "anim", "respiration", "envoi"]]
 ];
