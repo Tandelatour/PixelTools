@@ -50,7 +50,7 @@ import { SavedStatusService } from "./service/SavedStatusService";
 import { SelectedColorsService } from "./service/SelectedColorsService";
 import { ShortcutService } from "./service/keyboard/ShortcutService";
 import { createCosyRpgPalette } from "./service/palette/CosyRpgPalette";
-import { createCosyRpgV3Palette } from "./service/palette/CosyRpgPaletteV3";
+import { createCosyRpgV4Palette } from "./service/palette/CosyRpgPaletteV4";
 import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
 import { DecorLibraryService } from "./service/DecorLibraryService";
@@ -115,7 +115,7 @@ function init(): void {
 
   const paletteService = new PaletteService();
   app.paletteService = paletteService;
-  paletteService.addDynamicPalette(createCosyRpgV3Palette());
+  paletteService.addDynamicPalette(createCosyRpgV4Palette());
   paletteService.addDynamicPalette(createCosyRpgPalette());
   paletteService.addDynamicPalette(new CurrentColorsPalette());
   paletteService.addDynamicPalette(

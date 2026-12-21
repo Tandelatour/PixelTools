@@ -16,7 +16,7 @@ import {
   frameToDataUrl,
   loadFrames
 } from "@/service/DecorLibraryService";
-import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_OLD_TO_V4 } from "@/service/palette/CosyRpgPaletteV4";
 import { describe, expect, it } from "vitest";
 
 const RED = "#ff0000";
@@ -124,7 +124,7 @@ describe("Decor library", () => {
     expect((await service.get(tent.id))?.status).toBe("todo");
   });
 
-  it("brings drawings saved in CosyRPG V2 over to V3", async () => {
+  it("brings drawings saved in CosyRPG V2 over to V4", async () => {
     const tent = DECOR_SOURCES[0];
     const database = new MemoryDatabase();
     const frame = new Frame(2, 1);
@@ -142,7 +142,7 @@ describe("Decor library", () => {
     expect(database.store.get(tent.id)?.palette).toBe(DECOR_PALETTE);
     const [back] = await loadFrames(saved?.drawing?.frames ?? []);
     const expected = new Frame(1, 1);
-    expected.setPixel(0, 0, COSYRPG_V2_TO_V3["#62D8FE"]);
+    expected.setPixel(0, 0, COSYRPG_OLD_TO_V4["#62D8FE"]);
     expect(back.getPixel(0, 0)).toBe(expected.getPixel(0, 0));
     expect(back.getPixel(1, 0)).toBe(frame.getPixel(1, 0));
   });

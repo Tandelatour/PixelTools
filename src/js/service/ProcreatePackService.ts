@@ -11,7 +11,7 @@ import {
   procreateSheetIndex,
   procreateSwatches
 } from "@/model/library/ProcreatePack";
-import { COSYRPG_V3_COLORS } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_V4_COLORS } from "@/service/palette/CosyRpgPaletteV4";
 import { DecorLibrary, type DecorEntry } from "@/model/library/DecorLibrary";
 import type { Frame } from "@/model/Frame";
 import { loadFrames } from "@/service/DecorLibraryService";
@@ -30,7 +30,7 @@ png/   Les mêmes planches à plat, éléments seuls sur fond transparent.
 palettes/
        PixelTools – Bibliothèque : les 12 couleurs que le créateur recolore
        (peau, cheveux, vêtements). Retouchez avec celles-là.
-       CosyRPG V3 1 à 5 : toute la palette du jeu, 30 couleurs par palette.
+       CosyRPG V4 1 à 5 : toute la palette du jeu, 30 couleurs par palette.
 decors/
        Un fichier par catégorie de décors, à 32 px la case. Le calque
        « Modèle du jeu » montre l'image actuelle du jeu en transparence ;
@@ -289,14 +289,14 @@ export const buildProcreatePack = async function (
     ),
     { base64: true }
   );
-  const parts = Math.ceil(COSYRPG_V3_COLORS.length / PROCREATE_PALETTE_SIZE);
+  const parts = Math.ceil(COSYRPG_V4_COLORS.length / PROCREATE_PALETTE_SIZE);
   for (let i = 0; i < parts; i++) {
-    const name = `CosyRPG V3 - ${i + 1} sur ${parts}`;
+    const name = `CosyRPG V4 - ${i + 1} sur ${parts}`;
     palettes.file(
       name + ".swatches",
       swatchesFile(
         name,
-        COSYRPG_V3_COLORS.slice(
+        COSYRPG_V4_COLORS.slice(
           i * PROCREATE_PALETTE_SIZE,
           (i + 1) * PROCREATE_PALETTE_SIZE
         )

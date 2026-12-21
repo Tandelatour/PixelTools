@@ -12,7 +12,7 @@ import {
   type DecorLibraryService,
   loadFrames
 } from "@/service/DecorLibraryService";
-import { COSYRPG_V3_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_V4_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV4";
 import { selectPalette } from "@/service/palette/selectPalette";
 import { FileUtils } from "@/utils/FileUtils";
 import { FrameUtils } from "@/utils/FrameUtils";
@@ -200,7 +200,7 @@ export class DecorLibraryController extends AbstractDialogController {
       Math.max(size.width, size.height) > 32 ? 32 : 16
     );
     UserSettings.set(UserSettings.GRID_ENABLED, true);
-    selectPalette(COSYRPG_V3_PALETTE_ID);
+    selectPalette(COSYRPG_V4_PALETTE_ID);
     this.closeDialog();
   }
 

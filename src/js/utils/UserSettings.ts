@@ -1,6 +1,6 @@
 import { Constants } from "@/Constants";
 import { Events } from "@/Events";
-import { COSYRPG_V3_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_V4_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV4";
 
 /** Prefix of the keys under which the customized shortcuts are saved. */
 export const SHORTCUT_SETTINGS_PREFIX = "shortcut.";
@@ -101,7 +101,7 @@ export const UserSettings: UserSettingsApi = {
       height: Constants.DEFAULT.HEIGHT
     },
     CANVAS_BACKGROUND: "lowcont-dark-canvas-background",
-    SELECTED_PALETTE: COSYRPG_V3_PALETTE_ID,
+    SELECTED_PALETTE: COSYRPG_V4_PALETTE_ID,
     PALETTE_RAMP_SIZES: {},
     SEAMLESS_OPACITY: 0.3,
     SEAMLESS_MODE: false,

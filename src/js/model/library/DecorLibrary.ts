@@ -49,7 +49,7 @@ export type DecorDrawing = {
   frames: string[];
   /** ISO date of the last save. */
   date: string;
-  /** "cosyrpg-v3" once in CosyRPG V3; missing for older drawings (V2). */
+  /** "cosyrpg-v4" once in CosyRPG V4; older drawings are V2 (none) or V3. */
   palette?: string;
 };
 

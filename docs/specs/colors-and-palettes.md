@@ -38,21 +38,22 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
   "No color in this palette" message.
 - `colors-and-palettes.swatch-same-color` When both colors are the same, its
   swatch shows the primary highlight.
-- `colors-and-palettes.cosyrpg-v3` **CosyRPG V3** is a built-in palette,
+- `colors-and-palettes.cosyrpg-v4` **CosyRPG V4** is a built-in palette,
   first in the dropdown: the 126 colors of the game in 21 ramps of six, from
-  dark to light, with the same lightness in each column. Grays come first,
-  then the ramps around the color wheel, then the earthy ramps. It is the
-  default palette. It replaces CosyRPG V2: the palette chosen and its ramp
-  size carry over.
-- `colors-and-palettes.cosyrpg-v2-colors` Library elements and decor
-  drawings saved in the browser with CosyRPG V2 colors get the matching V3
-  colors when the app opens: the closest color of the same ramp ("Bois" and
-  "Peau et crème" keep their place in the ramp).
+  dark to light, with the same lightness in each column, in vivid colors.
+  Grays come first, then the ramps around the color wheel, then the earthy
+  ramps. It is the default palette. It replaces CosyRPG V2 and V3: the
+  palette chosen and its ramp size carry over.
+- `colors-and-palettes.cosyrpg-old-colors` Library elements and decor
+  drawings saved in the browser with CosyRPG V2 or V3 colors get the
+  matching V4 colors when the app opens: a V3 color the one at its place, a
+  V2 color the closest of the same ramp ("Bois" and "Peau et crème" keep
+  their place in the ramp).
 - `colors-and-palettes.cosyrpg` **CosyRPG** is a built-in palette: the 64
   colors of the first version of the game palette in 16 ramps of four, from
   dark to light.
 - `colors-and-palettes.built-in` The dropdown lists the built-in palettes
-  first, in this order: CosyRPG V3, CosyRPG, Current colors, Personnage 2D,
+  first, in this order: CosyRPG V4, CosyRPG, Current colors, Personnage 2D,
   Character – roles (see [character-library.md](character-library.md)).
   Saved palettes follow.
 - `colors-and-palettes.current-colors` **Current colors** is a built-in,
@@ -73,7 +74,7 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
 - `colors-and-palettes.prev-next-ends` `<` and `>` stop at the first and last
   colors, without wrapping around.
 - `colors-and-palettes.palette-grid` The palette panel keeps colors in rows of
-  one ramp, including when it scrolls: six for CosyRPG V3, four for the other
+  one ramp, including when it scrolls: six for CosyRPG V4, four for the other
   palettes.
 - `colors-and-palettes.ramp-size` The "Shades per ramp" dropdown, next to the
   palette dropdown, sets the number of colors per ramp of the selected palette,

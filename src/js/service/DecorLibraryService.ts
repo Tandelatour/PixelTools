@@ -7,12 +7,12 @@ import {
   type DecorSource
 } from "@/model/library/DecorLibrary";
 import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
-import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_OLD_TO_V4 } from "@/service/palette/CosyRpgPaletteV4";
 import { colorToInt } from "@/utils/core";
 import { FrameUtils } from "@/utils/FrameUtils";
 
-/** The palette the drawings are saved in; older ones are in CosyRPG V2. */
-export const DECOR_PALETTE = "cosyrpg-v3";
+/** The palette the drawings are saved in; older ones are in CosyRPG V2 or V3. */
+export const DECOR_PALETTE = "cosyrpg-v4";
 
 /** Read PNG data URLs as frames, keeping full transparency only. */
 export const loadFrames = function (urls: string[]): Promise<Frame[]> {
@@ -32,12 +32,12 @@ export const frameToDataUrl = function (frame: Frame): string {
 };
 
 /**
- * Give a frame's CosyRPG V2 colors their CosyRPG V3 replacement. Returns
+ * Give a frame's CosyRPG V2 and V3 colors their CosyRPG V4 replacement. Returns
  * whether a pixel changed.
  */
-export const recolorV2ToV3 = function (frame: Frame): boolean {
+export const recolorToV4 = function (frame: Frame): boolean {
   const replacements = new Map<number, number>();
-  for (const [old, current] of Object.entries(COSYRPG_V2_TO_V3)) {
+  for (const [old, current] of Object.entries(COSYRPG_OLD_TO_V4)) {
     replacements.set(colorToInt(old), colorToInt(current));
   }
   const pixels = frame.getPixels();
@@ -81,14 +81,14 @@ export class DecorLibraryService {
     return this.ready_;
   }
 
-  /** Bring the drawings saved in CosyRPG V2 over to CosyRPG V3. */
+  /** Bring the drawings saved in CosyRPG V2 or V3 over to CosyRPG V4. */
   async migrate_(): Promise<void> {
     for (const drawing of await this.database.list()) {
       if (drawing.palette === DECOR_PALETTE) {
         continue;
       }
       const frames = await loadFrames(drawing.frames);
-      frames.forEach(recolorV2ToV3);
+      frames.forEach(recolorToV4);
       await this.database.put({
         ...drawing,
         frames: frames.map(frameToDataUrl),

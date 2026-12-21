@@ -24,22 +24,22 @@ import { SIDE_WALK, SIDE_WALK_ARMS } from "./CharacterSideWalk";
 
 /**
  * Colors the library is drawn with, so a character editor can recolor it.
- * All taken from the CosyRPG V3 palette: outline ink, "Peau et crème" skin,
+ * All taken from the CosyRPG V4 palette: outline ink, "Peau et crème" skin,
  * "Bois" hair, "Violet lavande" cloth.
  */
 export const CHARACTER_ROLE_COLORS: Record<string, string> = {
   a: "#030408",
-  u: "#EEC3A8",
-  j: "#CE997D",
-  k: "#A47157",
-  r: "#FFB6A6",
-  p: "#784E3C",
+  u: "#FEBD8E",
+  j: "#E18F65",
+  k: "#B36439",
+  r: "#FEB7A3",
+  p: "#833C24",
   w: "#FFFFFF",
-  s: "#9487CB",
-  z: "#6E61A1",
-  H: "#9E7854",
-  h: "#745339",
-  o: "#442D1E"
+  s: "#9C79EF",
+  z: "#744DC2",
+  H: "#AF6B26",
+  h: "#82420F",
+  o: "#4B1A01"
 };
 
 /**
@@ -49,36 +49,46 @@ export const CHARACTER_ROLE_COLORS: Record<string, string> = {
  */
 export const FIRST_ROLE_COLORS: Record<string, string> = {
   "#2E1816": "#030408",
-  "#F8C098": "#EEC3A8",
-  "#DC9E7A": "#CE997D",
-  "#B27458": "#A47157",
-  "#F2987F": "#FFB6A6",
-  "#96504A": "#784E3C",
+  "#F8C098": "#FEBD8E",
+  "#DC9E7A": "#E18F65",
+  "#B27458": "#B36439",
+  "#F2987F": "#FEB7A3",
+  "#96504A": "#833C24",
   "#FFFAF0": "#FFFFFF",
-  "#6E80A0": "#9487CB",
-  "#505E7C": "#6E61A1",
-  "#6B4636": "#9E7854",
-  "#4F3226": "#745339",
-  "#2A1912": "#442D1E"
+  "#6E80A0": "#9C79EF",
+  "#505E7C": "#744DC2",
+  "#6B4636": "#AF6B26",
+  "#4F3226": "#82420F",
+  "#2A1912": "#4B1A01"
 };
 
 /**
  * Every role color used before, with its current replacement: the first
- * library's and the CosyRPG V2 ones. Elements saved in the browser with them
- * are recolored.
+ * library's, the CosyRPG V2 ones and the CosyRPG V3 ones. Elements saved in
+ * the browser with them are recolored.
  */
 export const OLD_ROLE_COLORS: Record<string, string> = {
   ...FIRST_ROLE_COLORS,
-  "#FFCCB7": "#EEC3A8",
-  "#D6A17E": "#CE997D",
-  "#AF7659": "#A47157",
-  "#FFA28A": "#FFB6A6",
-  "#856357": "#784E3C",
-  "#8184B9": "#9487CB",
-  "#555A8C": "#6E61A1",
-  "#744E29": "#9E7854",
-  "#573529": "#745339",
-  "#332218": "#442D1E"
+  "#FFCCB7": "#FEBD8E",
+  "#D6A17E": "#E18F65",
+  "#AF7659": "#B36439",
+  "#FFA28A": "#FEB7A3",
+  "#856357": "#833C24",
+  "#8184B9": "#9C79EF",
+  "#555A8C": "#744DC2",
+  "#744E29": "#AF6B26",
+  "#573529": "#82420F",
+  "#332218": "#4B1A01",
+  "#EEC3A8": "#FEBD8E",
+  "#CE997D": "#E18F65",
+  "#A47157": "#B36439",
+  "#FFB6A6": "#FEB7A3",
+  "#784E3C": "#833C24",
+  "#9487CB": "#9C79EF",
+  "#6E61A1": "#744DC2",
+  "#9E7854": "#AF6B26",
+  "#745339": "#82420F",
+  "#442D1E": "#4B1A01"
 };
 
 type Grid = string[][];

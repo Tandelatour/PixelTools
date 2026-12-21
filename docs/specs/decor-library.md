@@ -36,7 +36,7 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
   and a "Dessin" layer above it, selected, holding the drawing so far
   (empty the first time). The sprite has as many frames as the decor has
   images. The grid is turned on, at a tile for big decors and half a tile
-  for small ones, and the CosyRPG V3 palette is selected.
+  for small ones, and the CosyRPG V4 palette is selected.
 - `decor-library.save` While a decor is open, the window names it and
   "Save the drawing" keeps all the frames of the "Dessin" layer as its
   drawing; the decor is then redrawn. A sprite that is no longer that

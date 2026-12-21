@@ -18,11 +18,12 @@ import {
   OLD_ROLE_COLORS,
   RENAMED_BODIES
 } from "@/model/library/CharacterLibraryDefaults";
-import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
+import { COSYRPG_OLD_TO_V4 } from "@/service/palette/CosyRpgPaletteV4";
 
 /** The current color of a color saved by an older library, or undefined. */
 const newerColor = (color: string): string | undefined =>
-  OLD_ROLE_COLORS[color.toUpperCase()] ?? COSYRPG_V2_TO_V3[color.toUpperCase()];
+  OLD_ROLE_COLORS[color.toUpperCase()] ??
+  COSYRPG_OLD_TO_V4[color.toUpperCase()];
 
 /**
  * The character library: the provided elements, covered by the ones the user
@@ -47,8 +48,8 @@ export class CharacterLibraryService {
 
   /**
    * Bring the elements saved with older colors up to date: the role colors
-   * of the first library and every CosyRPG V2 color become their CosyRPG V3
-   * replacement. A body saved with the first library's colors is dropped, as
+   * of the first library and every CosyRPG V2 or V3 color become their
+   * CosyRPG V4 replacement. A body saved with the first library's colors is dropped, as
    * the provided bodies now include those retouches (no wrist or thigh
    * lines, the goblin's lower head).
    */
