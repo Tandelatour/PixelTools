@@ -49,13 +49,15 @@ import { MirrorModeService } from "./service/MirrorModeService";
 import { SavedStatusService } from "./service/SavedStatusService";
 import { SelectedColorsService } from "./service/SelectedColorsService";
 import { ShortcutService } from "./service/keyboard/ShortcutService";
-import { createCosyRpgPalette } from "./service/palette/CosyRpgPalette";
-import { createCosyRpgV4Palette } from "./service/palette/CosyRpgPaletteV4";
+import {
+  COSYRPG_V4_PALETTE_ID,
+  createCosyRpgV4Palette
+} from "./service/palette/CosyRpgPaletteV4";
+import { UserSettings } from "./utils/UserSettings";
 import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
 import { DecorLibraryService } from "./service/DecorLibraryService";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
-import { Palette } from "./model/Palette";
 import { PaletteImportService } from "./service/palette/PaletteImportService";
 import { PaletteService } from "./service/palette/PaletteService";
 import { PenSizeService } from "./service/pensize/PenSizeService";
@@ -74,6 +76,9 @@ import { LayerUtils } from "./utils/LayerUtils";
 import { UserAgent } from "./utils/UserAgent";
 import { Uuid } from "./utils/Uuid";
 import { Deserializer } from "./utils/serialization/Deserializer";
+
+/** Built-in palettes taken out: CosyRPG V1 and "Personnage 2D". */
+const REMOVED_PALETTE_IDS = ["__cosyrpg", "__character-2d"];
 
 function initTooltips_(): void {
   $("body").tooltip({
@@ -116,23 +121,17 @@ function init(): void {
   const paletteService = new PaletteService();
   app.paletteService = paletteService;
   paletteService.addDynamicPalette(createCosyRpgV4Palette());
-  paletteService.addDynamicPalette(createCosyRpgPalette());
   paletteService.addDynamicPalette(new CurrentColorsPalette());
-  paletteService.addDynamicPalette(
-    new Palette("__character-2d", "Personnage 2D", [
-      "#2B1B22",
-      "#603F3A",
-      "#A66B58",
-      "#F0B48B",
-      "#FFE0B5",
-      "#123B4A",
-      "#176B72",
-      "#2FAE90",
-      "#D6E0E6",
-      "#FFFFFF"
-    ])
-  );
   paletteService.addDynamicPalette(createCharacterRolesPalette());
+  // CosyRPG V1 and "Personnage 2D" are no longer offered: CosyRPG V4 replaces
+  // them when one of them was the palette chosen.
+  if (
+    REMOVED_PALETTE_IDS.includes(
+      UserSettings.get(UserSettings.SELECTED_PALETTE)
+    )
+  ) {
+    UserSettings.set(UserSettings.SELECTED_PALETTE, COSYRPG_V4_PALETTE_ID);
+  }
 
   const selectedColorsService = new SelectedColorsService();
   app.selectedColorsService = selectedColorsService;

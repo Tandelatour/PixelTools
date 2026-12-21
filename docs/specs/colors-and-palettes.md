@@ -49,13 +49,12 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
   matching V4 colors when the app opens: a V3 color the one at its place, a
   V2 color the closest of the same ramp ("Bois" and "Peau et crème" keep
   their place in the ramp).
-- `colors-and-palettes.cosyrpg` **CosyRPG** is a built-in palette: the 64
-  colors of the first version of the game palette in 16 ramps of four, from
-  dark to light.
 - `colors-and-palettes.built-in` The dropdown lists the built-in palettes
-  first, in this order: CosyRPG V4, CosyRPG, Current colors, Personnage 2D,
+  first, in this order: CosyRPG V4, Current colors,
   Character – roles (see [character-library.md](character-library.md)).
-  Saved palettes follow.
+  Saved palettes follow. CosyRPG V1 and "Personnage 2D" are no longer
+  offered; when one of them was the chosen palette, CosyRPG V4 is chosen
+  instead.
 - `colors-and-palettes.current-colors` **Current colors** is a built-in,
   always-present palette listing the colors used in the sprite, updated as
   you draw.
