@@ -15,11 +15,9 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
   cliffs, trees, plants, rocks, camp and objects of the world. A decor
   keeps all the images of its animation (the ripples of the water, the
   flames, the stages of a crop). Tile sheets (edges of the water, the
-  grass, the path, the cliff, the bridge) are one decor each. Every decor
-  comes with a drawing at 32 px in the CosyRPG V2 palette (the plain
-  water, the ripples and the grass redrawn by hand, the others converted
-  from the game image): they count as redrawn until the user saves
-  their own, and "Back to the
+  grass, the path, the cliff, the bridge) are one decor each. Decors
+  already redrawn (the plain water, the ripples, the grass) come with their drawing:
+  they are redrawn until the user saves their own, and "Back to the
   model" then brings the provided drawing back.
 - `decor-library.size` Each decor is redrawn at the same size in tiles, at
   32 px a tile: a 16 px image doubles, an image already in 32 px keeps its

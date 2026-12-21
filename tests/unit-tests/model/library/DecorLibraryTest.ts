@@ -106,11 +106,7 @@ describe("Decor library", () => {
 
   it("saves, lists and forgets a drawing", async () => {
     const tent = DECOR_SOURCES[0];
-    const service = new DecorLibraryService(
-      new MemoryDatabase(),
-      DECOR_SOURCES,
-      []
-    );
+    const service = new DecorLibraryService(new MemoryDatabase());
     expect((await service.get(tent.id))?.status).toBe("todo");
     const { width, height } = DecorLibrary.targetSize(tent);
     const frame = new Frame(width, height);
