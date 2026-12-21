@@ -46,6 +46,10 @@ character library.
   shoulders: the hair is hidden, and a shadow goes from black at the top of
   the face to nothing under the nose. The "Assortie" hood takes the colors
   of the clothes; choosing a robe puts it on, and it can be taken off.
+  A garment that is worn shows a row of colors under it: its original ones,
+  or 16 CosyRPG V4 colors for its cloth, with their shade and light.
+  Leather, metal, runes and trims keep their color. A matching hood
+  follows the color of the clothes.
 - `studio.creator-tabs` The choices are sorted in tabs: Body, Face, Hair,
   Outfit, Extras (glasses and the categories the user added) and Animation. Only
   the choices of one tab show; they scroll beside the preview. On a phone

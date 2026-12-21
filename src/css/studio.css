@@ -215,6 +215,16 @@
   box-shadow: 0 0 0 1px var(--studio-line);
 }
 
+/* The colors a garment was drawn with: an empty, crossed out disc. */
+.studio-swatch-original {
+  background: linear-gradient(
+    to top right,
+    transparent 46%,
+    var(--studio-mute) 46% 54%,
+    transparent 54%
+  );
+}
+
 .studio-swatch[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--studio-accent);
 }

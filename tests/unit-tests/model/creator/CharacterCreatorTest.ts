@@ -7,6 +7,7 @@ import {
   creatorPalette,
   DEFAULT_STATE,
   fixState,
+  isGroupUseful,
   indexLibrary,
   layerColors,
   type LayeredGrid,
@@ -330,6 +331,53 @@ describe("Character creator", () => {
     const bare = chooseInState(mage, groups, "capuche", NONE);
     expect(bare.tenue).toBe("tenue/mage");
     expect(chooseInState(mage, groups, "tenue", NONE).capuche).toBe(NONE);
+  });
+
+  it("dyes the cloth of the clothes, and the matching hood", () => {
+    const seen = (s: typeof state, layer: string) =>
+      new Set(
+        buildFrames(s, library)
+          .flat(3)
+          .filter((p) => p.layer === layer)
+          .map((p) => p.c)
+      );
+    for (const direction of ["face", "dos", "gauche"]) {
+      for (const anim of ["attente", "marche"]) {
+        const look = { ...state, direction, anim };
+        const mage = {
+          ...chooseInState(look, groups, "tenue", "tenue/mage"),
+          "tenue-couleur": "rouge"
+        };
+        for (const layer of ["tenue", "capuche"]) {
+          expect(seen(mage, layer)).toContain("#9b002a");
+          expect(seen(mage, layer)).not.toContain("#5f267a");
+        }
+        // The runes keep their color.
+        expect(seen(mage, "tenue")).toContain("#02d6f5");
+        const trousers = {
+          ...look,
+          pantalon: "pantalon/toile",
+          "pantalon-couleur": "bleu"
+        };
+        expect(seen(trousers, "pantalon")).toContain("#252ba4");
+        expect(seen(trousers, "pantalon")).not.toContain("#aea378");
+        // Drawn without a shade; the stripes keep their color.
+        const striped = seen(
+          { ...trousers, pantalon: "pantalon/bouffant" },
+          "pantalon"
+        );
+        expect(striped).toContain("#252ba4");
+        expect(striped).toContain("#dda709");
+      }
+    }
+  });
+
+  it("shows the color of a garment only when it changes something", () => {
+    expect(isGroupUseful(state, "haut-couleur")).toBe(false);
+    expect(isGroupUseful(state, "peau")).toBe(true);
+    const mage = chooseInState(state, groups, "tenue", "tenue/mage");
+    expect(isGroupUseful(mage, "tenue-couleur")).toBe(true);
+    expect(isGroupUseful(mage, "capuche-couleur")).toBe(false);
   });
 
   it("hides the hair under a hood, its shadow fading to the nose", () => {

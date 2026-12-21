@@ -157,6 +157,44 @@ const CLOTH_LABELS: Record<string, string> = {
   blanc: "White"
 };
 
+/** Colors for the clothes (shade, base, light), from CosyRPG V4 ramps. */
+const DYES: Record<string, [string, string, string]> = {
+  noir: ["#030408", "#322421", "#3a4355"],
+  gris: ["#3a4355", "#5b6b7f", "#8494a9"],
+  blanc: ["#b09a8f", "#efe3d9", "#ffffff"],
+  beige: ["#84794e", "#aea378", "#d8caa4"],
+  brun: ["#322421", "#5c4942", "#857065"],
+  cuir: ["#531401", "#913b01", "#c26405"],
+  rouge: ["#53001e", "#9b002a", "#e2051a"],
+  orange: ["#913b01", "#c26405", "#fe881a"],
+  or: ["#7d5404", "#a97e02", "#dda709"],
+  vert: ["#01371d", "#006b24", "#3e9805"],
+  sauge: ["#013124", "#1c5e3f", "#4c8759"],
+  turquoise: ["#045854", "#0a8675", "#0cb6a0"],
+  cyan: ["#034c67", "#037894", "#0ca5cb"],
+  bleu: ["#1e0268", "#252ba4", "#1a5cdf"],
+  violet: ["#310d4f", "#5f267a", "#9547a1"],
+  rose: ["#810261", "#c7037e", "#ff42a9"]
+};
+const DYE_LABELS: Record<string, string> = {
+  noir: "Black",
+  gris: "Grey",
+  blanc: "White",
+  beige: "Beige",
+  brun: "Brown",
+  cuir: "Leather",
+  rouge: "Crimson",
+  orange: "Orange",
+  or: "Gold",
+  vert: "Green",
+  sauge: "Sage",
+  turquoise: "Turquoise",
+  cyan: "Cyan",
+  bleu: "Blue",
+  violet: "Purple",
+  rose: "Pink"
+};
+
 /** The role of each color the library is drawn with. */
 const ROLE_OF_COLOR: Record<string, string> = (() => {
   const roles: Record<string, string> = {};
@@ -186,8 +224,12 @@ const TOP = CharacterLibrary.slug(TOP_CATEGORY);
 const TROUSERS = CharacterLibrary.slug(TROUSERS_CATEGORY);
 const HOOD = CharacterLibrary.slug(HOOD_CATEGORY);
 const MATCHED = CharacterLibrary.elementId(HOOD_CATEGORY, MATCHED_HOOD);
+/** The choice holding the color of a garment. */
+const dyeKey = (garment: string): string => garment + "-couleur";
 /** What the hands come in front of. */
 const GARMENTS = [TROUSERS, TOP, OUTFIT];
+/** Everything that can be dyed. */
+const DYED = [...GARMENTS, HOOD];
 const BODY = CharacterLibrary.slug(BODY_CATEGORY);
 const KNOWN_CATEGORIES = [
   BODY,
@@ -379,6 +421,29 @@ const piecesGroup = function (
   };
 };
 
+/** A garment, then its color. */
+const garmentGroups = (
+  library: CreatorLibrary,
+  key: string,
+  label: string,
+  colorLabel: string
+): CreatorGroup[] => [
+  piecesGroup(library, key, label, "None"),
+  {
+    key: dyeKey(key),
+    label: colorLabel,
+    kind: "swatches",
+    choices: [
+      { value: NONE, label: "Original colors" },
+      ...Object.keys(DYES).map((value) => ({
+        value,
+        label: DYE_LABELS[value],
+        color: DYES[value][1]
+      }))
+    ]
+  }
+];
+
 /** Every group of choices, in display order. Labels are in English. */
 export const creatorGroups = function (
   library: CreatorLibrary
@@ -449,10 +514,10 @@ export const creatorGroups = function (
     ...extraCategories(library).map((slug) =>
       piecesGroup(library, slug, library.get(slug)?.name ?? slug, "None")
     ),
-    piecesGroup(library, OUTFIT, "Full outfit", "None"),
-    piecesGroup(library, TOP, "Top", "None"),
-    piecesGroup(library, TROUSERS, "Trousers", "None"),
-    piecesGroup(library, HOOD, "Hood", "None"),
+    ...garmentGroups(library, OUTFIT, "Full outfit", "Outfit color"),
+    ...garmentGroups(library, TOP, "Top", "Top color"),
+    ...garmentGroups(library, TROUSERS, "Trousers", "Trousers color"),
+    ...garmentGroups(library, HOOD, "Hood", "Hood color"),
     {
       key: "linge",
       label: "Underwear",
@@ -521,6 +586,10 @@ export const DEFAULT_STATE: CreatorState = {
   haut: NONE,
   pantalon: NONE,
   capuche: NONE,
+  "tenue-couleur": NONE,
+  "haut-couleur": NONE,
+  "pantalon-couleur": NONE,
+  "capuche-couleur": NONE,
   linge: "bleu",
   direction: "face",
   anim: "attente",
@@ -621,6 +690,30 @@ export const chooseInState = function (
     next[OUTFIT] = NONE;
   }
   return fixState(next, groups);
+};
+
+/** The garment whose color a matching hood takes, if any is worn. */
+const matchedGarment = (state: CreatorState): string | undefined =>
+  state[HOOD] === MATCHED
+    ? [OUTFIT, TOP].find((slug) => (state[slug] ?? NONE) !== NONE)
+    : undefined;
+
+/**
+ * Whether a group has an effect: the color of a garment needs the garment,
+ * and a matching hood takes the color of the clothes.
+ */
+export const isGroupUseful = function (
+  state: CreatorState,
+  key: string
+): boolean {
+  const garment = DYED.find((slug) => dyeKey(slug) === key);
+  if (!garment) {
+    return true;
+  }
+  return (
+    (state[garment] ?? NONE) !== NONE &&
+    !(garment === HOOD && matchedGarment(state))
+  );
 };
 
 /** Choices a random character keeps. */
@@ -1538,17 +1631,74 @@ const seenThrough = function (over: string, under: string): string {
   return "#" + mixed.map((c) => c.toString(16).padStart(2, "0")).join("");
 };
 
-/** The hood in the colors of the clothes, when they have their own. */
+/**
+ * The cloth of a garment: its shade, base and light colors. The letters say
+ * it, but not in a piece the user drew: its three most used colors then.
+ */
+const clothOf = function (
+  element: LibraryElement
+): { t: string; m: string; l: string } | undefined {
+  const { t, m, l } = element.legend;
+  if (m) {
+    return { t: t ?? m, m, l: l ?? m };
+  }
+  const counts = new Map<string, number>();
+  for (const letter of element.frames[0].join("")) {
+    const color = element.legend[letter];
+    if (color && roleOf(color.toUpperCase(), element) !== "a") {
+      counts.set(color, (counts.get(color) ?? 0) + 1);
+    }
+  }
+  const light = (hex: string) =>
+    channels(hex).reduce((sum, channel) => sum + channel, 0);
+  const [dark, base, bright] = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([color]) => color)
+    .sort((a, b) => light(a) - light(b));
+  return dark
+    ? { t: dark, m: base ?? dark, l: bright ?? base ?? dark }
+    : undefined;
+};
+
+/** Change the cloth of one layer to a color of DYES. */
+const dye = function (
+  g: LayeredGrid,
+  element: LibraryElement | undefined,
+  layer: string,
+  color: string | undefined
+): void {
+  const ramp = DYES[color ?? NONE];
+  const cloth = element && clothOf(element);
+  if (!ramp || !cloth) {
+    return;
+  }
+  const role = (hex: string) => roleOf(hex.toUpperCase(), element);
+  // The base last: a piece without a shade or a light has it twice.
+  const dyed: Record<string, string> = {
+    [role(cloth.t)]: ramp[0],
+    [role(cloth.l)]: ramp[2],
+    [role(cloth.m)]: ramp[1]
+  };
+  for (const row of g) {
+    row.forEach((cell, x) => {
+      row[x] = cell.map((p) =>
+        p.layer === layer && dyed[p.c] ? { ...p, c: dyed[p.c] } : p
+      );
+    });
+  }
+};
+
+/** The hood in the colors of the clothes, when there are some. */
 const matchHood = function (
   hood: LibraryElement,
   clothes: LibraryElement | undefined
 ): LibraryElement {
-  const { t, m, l } = clothes?.legend ?? {};
-  if (!t || !m || !hood.legend.t || !hood.legend.m) {
+  const cloth = clothes && clothOf(clothes);
+  if (!cloth || !hood.legend.t || !hood.legend.m) {
     return hood;
   }
-  const light = l ?? m;
-  return { ...hood, legend: { ...hood.legend, t, m, l: light, r: light } };
+  return { ...hood, legend: { ...hood.legend, ...cloth, r: cloth.l } };
 };
 
 /**
@@ -1890,7 +2040,11 @@ export const buildFrame = function (
   if (hood) {
     const own = state[HOOD] === MATCHED ? matchHood(hood, worn) : hood;
     wearHood(g, own, hx, hy, view);
+    dye(g, own, HOOD, state[dyeKey(matchedGarment(state) ?? HOOD)]);
   }
+  dye(g, outfit, OUTFIT, state[dyeKey(OUTFIT)]);
+  dye(g, topPiece, TOP, state[dyeKey(TOP)]);
+  dye(g, trousers, TROUSERS, state[dyeKey(TROUSERS)]);
   for (const slug of extraCategories(library)) {
     const element = piece(state[slug] ?? NONE);
     const hips = element && CharacterLibrary.anchorOf(element) === "hips";

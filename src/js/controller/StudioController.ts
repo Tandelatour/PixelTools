@@ -16,6 +16,7 @@ import {
   creatorPalette,
   DEFAULT_STATE,
   fixState,
+  isGroupUseful,
   indexLibrary,
   type LayeredGrid,
   mergedColors,
@@ -67,7 +68,20 @@ const TABS: [string, string, string[]][] = [
     ["yeux", "sourcils", "bouche", "nez", "joues", "oreilles"]
   ],
   ["cheveux", "Hair", ["cheveux", "couleur", "barbe"]],
-  ["tenue", "Outfit", ["tenue", "haut", "pantalon", "capuche"]],
+  [
+    "tenue",
+    "Outfit",
+    [
+      "tenue",
+      "tenue-couleur",
+      "haut",
+      "haut-couleur",
+      "pantalon",
+      "pantalon-couleur",
+      "capuche",
+      "capuche-couleur"
+    ]
+  ],
   ["extras", "Extras", ["lunettes"]],
   ["animation", "Animation", ["direction", "anim", "respiration", "envoi"]]
 ];
@@ -297,7 +311,8 @@ export class StudioController {
             const label = escapeHtml(I18n.t(choice.label));
             const data = `data-key="${escapeHtml(group.key)}" data-value="${escapeHtml(choice.value)}"`;
             if (group.kind === "swatches") {
-              return `<button type="button" class="studio-swatch" ${data} title="${label}" aria-label="${label}" style="background:${choice.color ?? ""}"></button>`;
+              const original = choice.color ? "" : " studio-swatch-original";
+              return `<button type="button" class="studio-swatch${original}" ${data} title="${label}" aria-label="${label}"${choice.color ? ` style="background:${choice.color}"` : ""}></button>`;
             }
             if (group.kind === "pieces") {
               const [, , w, h] = cropOf(group.category ?? "");
@@ -308,7 +323,7 @@ export class StudioController {
           .join("");
         const list =
           group.kind === "pieces" ? "studio-pieces" : "studio-choice-row";
-        return `<div class="studio-group" data-group-tab="${tabOf(group.key)}">${title}<div class="${list}">${buttons}</div></div>`;
+        return `<div class="studio-group" data-group-tab="${tabOf(group.key)}" data-group="${escapeHtml(group.key)}">${title}<div class="${list}">${buttons}</div></div>`;
       })
       .join("");
     this.el_(".studio-options").innerHTML =
@@ -327,7 +342,9 @@ export class StudioController {
     this.root()
       .querySelectorAll<HTMLElement>("[data-group-tab]")
       .forEach((group) => {
-        group.hidden = group.dataset.groupTab !== tab;
+        group.hidden =
+          group.dataset.groupTab !== tab ||
+          !isGroupUseful(this.state_, group.dataset.group ?? "");
       });
   }
 
@@ -343,6 +360,8 @@ export class StudioController {
           String(this.state_[key] === button.dataset.value)
         );
       });
+    // The color of a garment shows up with the garment.
+    this.showTab_(this.tab_);
     this.drawThumbnails_(palette);
 
     this.frames_ = buildFrames(this.state_, this.library_);
