@@ -486,16 +486,13 @@ const french: Record<string, string> = {
   Strong: "Marquée",
   "Brick red": "Rouge",
   "Convert to the palette": "Convertir à la palette",
-  "Convert to the palette:": "Convertir à la palette :",
-  "Give each pixel the nearest color of this palette, for a sprite pasted with other colors":
-    "Donne à chaque pixel la couleur la plus proche de cette palette, pour un sprite collé avec d’autres couleurs",
-  "The current layer in the current frame":
-    "Le calque actuel, dans l’image actuelle",
-  "Every layer of the current frame": "Tous les calques de l’image actuelle",
-  "Every layer of every frame": "Tous les calques de toutes les images",
-  Layer: "Calque",
-  Frame: "Image",
-  All: "Tout",
+  "This layer": "Ce calque",
+  "Nearest palette color": "Chaque pixel prend la couleur la plus proche",
+  "All layers and frames": "Tous les calques, toutes les images",
+  "In the current frame": "Dans l’image actuelle",
+  "This frame": "Cette image",
+  "Every layer": "Tous les calques",
+  "The whole drawing": "Tout le dessin",
   "Choose a palette with colors first.":
     "Choisissez d’abord une palette qui a des couleurs.",
   "The colors already come from the palette.":

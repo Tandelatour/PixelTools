@@ -197,28 +197,83 @@
  */
 
 .palettes-list-convert {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 5px 5px;
-  color: #9aa1b3;
-  font-size: 0.75em;
+  position: relative;
+  padding: 2px 5px 5px;
 }
 
-.palettes-list-convert-label {
+.palettes-list-convert-toggle {
   width: 100%;
+  height: 24px;
+  border-radius: 3px;
+  background-color: #1f2330;
+  color: #9aa1b3;
+  font-size: 0.75em;
+  font-weight: normal;
+}
+
+.palettes-list-convert-toggle::after {
+  content: " \25BE";
+}
+
+.palettes-list-convert-toggle:hover,
+.palettes-list-convert.open .palettes-list-convert-toggle {
+  background-color: #262a37;
+  color: white;
+}
+
+.palettes-list-convert-menu {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: calc(100% - 2px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  border: 1px solid #333849;
+  border-radius: 4px;
+  background-color: #1f2330;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.palettes-list-convert-menu[hidden] {
+  display: none;
 }
 
 .palettes-list-convert-button {
-  flex: 1;
-  height: 22px;
-  padding: 0 6px;
-  font-size: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: white;
+  font: inherit;
+  font-size: 0.8em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.palettes-list-convert-button strong {
   font-weight: normal;
-  color: #9aa1b3;
+}
+
+.palettes-list-convert-button span {
+  color: #82899d;
+  font-size: 0.9em;
 }
 
 .palettes-list-convert-button:hover {
-  color: white;
+  background-color: #2d3242;
+}
+
+.palettes-list-convert-help {
+  margin: 0;
+  padding: 5px 8px 6px;
+  border-bottom: 1px solid #333849;
+  margin-bottom: 3px;
+  color: #82899d;
+  font-size: 0.75em;
+  line-height: 1.35;
 }

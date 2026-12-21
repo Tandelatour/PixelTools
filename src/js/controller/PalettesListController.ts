@@ -108,20 +108,35 @@ export class PalettesListController {
     );
 
     const paletteConvert = new PaletteConvert();
-    Dom.getElement<HTMLElement>(".palettes-list-convert").addEventListener(
-      "click",
-      (evt) => {
-        const button = (evt.target as HTMLElement).closest<HTMLElement>(
-          ".palettes-list-convert-button"
-        );
-        if (button) {
-          this.convertToPalette_(
-            paletteConvert,
-            button.dataset.scope as PaletteConvertScope
-          );
-        }
-      }
+    const convert = Dom.getElement<HTMLElement>(".palettes-list-convert");
+    const convertMenu = Dom.getElement<HTMLElement>(
+      ".palettes-list-convert-menu",
+      convert
     );
+    const setConvertMenuOpen = (open: boolean) => {
+      convertMenu.hidden = !open;
+      convert.classList.toggle("open", open);
+    };
+    convert.addEventListener("click", (evt) => {
+      const target = evt.target as HTMLElement;
+      const button = target.closest<HTMLElement>(
+        ".palettes-list-convert-button"
+      );
+      if (button) {
+        setConvertMenuOpen(false);
+        this.convertToPalette_(
+          paletteConvert,
+          button.dataset.scope as PaletteConvertScope
+        );
+      } else if (target.closest(".palettes-list-convert-toggle")) {
+        setConvertMenuOpen(convertMenu.hidden);
+      }
+    });
+    document.addEventListener("mousedown", (evt) => {
+      if (!convert.contains(evt.target as Node)) {
+        setConvertMenuOpen(false);
+      }
+    });
 
     $.subscribe(
       Events.PALETTE_LIST_UPDATED,
