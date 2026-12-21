@@ -49,6 +49,8 @@ export type DecorDrawing = {
   frames: string[];
   /** ISO date of the last save. */
   date: string;
+  /** "cosyrpg-v3" once in CosyRPG V3; missing for older drawings (V2). */
+  palette?: string;
 };
 
 export type DecorStatus = "todo" | "done";

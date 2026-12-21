@@ -5,6 +5,7 @@ import {
   getDrawnOrigins
 } from "@/model/library/CharacterLibraryDefaults";
 import { CharacterLibraryService } from "@/service/CharacterLibraryService";
+import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const original = (id: string): LibraryElement => {
@@ -149,7 +150,26 @@ describe("Character library service", () => {
       "original"
     );
     expect(database.store.get("cheveux/courts")?.legend.a).toBe("#030408");
-    expect(database.store.get(mouth.id)?.legend.b).toBe("#856357");
+    expect(database.store.get(mouth.id)?.legend.b).toBe("#784E3C");
+  });
+
+  it("brings elements saved in CosyRPG V2 over to V3, keeping bodies", async () => {
+    const body = structuredClone(original("corps/gobelin-masculin"));
+    body.legend = { ...body.legend, u: "#FFCCB7" };
+    body.anchors = { head: [0, 4], hips: [0, 2] };
+    database.store.set(body.id, body);
+    const v2Mouth = {
+      ...structuredClone(mouth),
+      legend: { b: "#856357", c: "#62D8FE" }
+    };
+    database.store.set(v2Mouth.id, v2Mouth);
+
+    await service.list();
+    expect(database.store.get(body.id)?.legend.u).toBe("#EEC3A8");
+    expect(database.store.get(mouth.id)?.legend).toEqual({
+      b: "#784E3C",
+      c: COSYRPG_V2_TO_V3["#62D8FE"]
+    });
   });
 
   it("drops the browser copies of the pieces drawn for the library", async () => {

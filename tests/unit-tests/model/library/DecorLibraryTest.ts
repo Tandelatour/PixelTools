@@ -10,7 +10,13 @@ import {
 } from "@/model/library/DecorLibrary";
 import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
 import { createDecorPiskel } from "@/model/library/DecorPiskel";
-import { DecorLibraryService, loadFrames } from "@/service/DecorLibraryService";
+import {
+  DECOR_PALETTE,
+  DecorLibraryService,
+  frameToDataUrl,
+  loadFrames
+} from "@/service/DecorLibraryService";
+import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
 import { describe, expect, it } from "vitest";
 
 const RED = "#ff0000";
@@ -116,5 +122,28 @@ describe("Decor library", () => {
     expect(back.getPixel(0, 0)).toBe(frame.getPixel(0, 0));
     await service.remove(tent.id);
     expect((await service.get(tent.id))?.status).toBe("todo");
+  });
+
+  it("brings drawings saved in CosyRPG V2 over to V3", async () => {
+    const tent = DECOR_SOURCES[0];
+    const database = new MemoryDatabase();
+    const frame = new Frame(2, 1);
+    frame.setPixel(0, 0, "#62D8FE");
+    frame.setPixel(1, 0, RED);
+    database.store.set(tent.id, {
+      id: tent.id,
+      width: 2,
+      height: 1,
+      frames: [frameToDataUrl(frame)],
+      date: "2026-12-20T00:00:00.000Z"
+    });
+    const service = new DecorLibraryService(database);
+    const saved = await service.get(tent.id);
+    expect(database.store.get(tent.id)?.palette).toBe(DECOR_PALETTE);
+    const [back] = await loadFrames(saved?.drawing?.frames ?? []);
+    const expected = new Frame(1, 1);
+    expected.setPixel(0, 0, COSYRPG_V2_TO_V3["#62D8FE"]);
+    expect(back.getPixel(0, 0)).toBe(expected.getPixel(0, 0));
+    expect(back.getPixel(1, 0)).toBe(frame.getPixel(1, 0));
   });
 });

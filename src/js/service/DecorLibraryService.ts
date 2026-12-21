@@ -7,7 +7,12 @@ import {
   type DecorSource
 } from "@/model/library/DecorLibrary";
 import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
+import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
+import { colorToInt } from "@/utils/core";
 import { FrameUtils } from "@/utils/FrameUtils";
+
+/** The palette the drawings are saved in; older ones are in CosyRPG V2. */
+export const DECOR_PALETTE = "cosyrpg-v3";
 
 /** Read PNG data URLs as frames, keeping full transparency only. */
 export const loadFrames = function (urls: string[]): Promise<Frame[]> {
@@ -24,6 +29,30 @@ export const loadFrames = function (urls: string[]): Promise<Frame[]> {
 /** A frame as a PNG data URL. */
 export const frameToDataUrl = function (frame: Frame): string {
   return FrameUtils.toImage(frame).toDataURL("image/png");
+};
+
+/**
+ * Give a frame's CosyRPG V2 colors their CosyRPG V3 replacement. Returns
+ * whether a pixel changed.
+ */
+export const recolorV2ToV3 = function (frame: Frame): boolean {
+  const replacements = new Map<number, number>();
+  for (const [old, current] of Object.entries(COSYRPG_V2_TO_V3)) {
+    replacements.set(colorToInt(old), colorToInt(current));
+  }
+  const pixels = frame.getPixels();
+  let changed = false;
+  for (let i = 0; i < pixels.length; i++) {
+    const current = replacements.get(pixels[i]);
+    if (current !== undefined) {
+      pixels[i] = current;
+      changed = true;
+    }
+  }
+  if (changed) {
+    frame.setPixels(pixels);
+  }
+  return changed;
 };
 
 /**
@@ -47,9 +76,25 @@ export class DecorLibraryService {
 
   init(): Promise<void> {
     if (!this.ready_) {
-      this.ready_ = this.database.init();
+      this.ready_ = this.database.init().then(() => this.migrate_());
     }
     return this.ready_;
+  }
+
+  /** Bring the drawings saved in CosyRPG V2 over to CosyRPG V3. */
+  async migrate_(): Promise<void> {
+    for (const drawing of await this.database.list()) {
+      if (drawing.palette === DECOR_PALETTE) {
+        continue;
+      }
+      const frames = await loadFrames(drawing.frames);
+      frames.forEach(recolorV2ToV3);
+      await this.database.put({
+        ...drawing,
+        frames: frames.map(frameToDataUrl),
+        palette: DECOR_PALETTE
+      });
+    }
   }
 
   async list(): Promise<DecorEntry[]> {
@@ -74,7 +119,8 @@ export class DecorLibraryService {
       width: frames[0].getWidth(),
       height: frames[0].getHeight(),
       frames: frames.map(frameToDataUrl),
-      date: new Date().toISOString()
+      date: new Date().toISOString(),
+      palette: DECOR_PALETTE
     };
     await this.init();
     await this.database.put(drawing);

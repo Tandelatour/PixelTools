@@ -24,41 +24,61 @@ import { SIDE_WALK, SIDE_WALK_ARMS } from "./CharacterSideWalk";
 
 /**
  * Colors the library is drawn with, so a character editor can recolor it.
- * All taken from the CosyRPG V2 palette: outline ink, "Peau et crème" skin,
+ * All taken from the CosyRPG V3 palette: outline ink, "Peau et crème" skin,
  * "Bois" hair, "Violet lavande" cloth.
  */
 export const CHARACTER_ROLE_COLORS: Record<string, string> = {
   a: "#030408",
-  u: "#FFCCB7",
-  j: "#D6A17E",
-  k: "#AF7659",
-  r: "#FFA28A",
-  p: "#856357",
+  u: "#EEC3A8",
+  j: "#CE997D",
+  k: "#A47157",
+  r: "#FFB6A6",
+  p: "#784E3C",
   w: "#FFFFFF",
-  s: "#8184B9",
-  z: "#555A8C",
-  H: "#744E29",
-  h: "#573529",
-  o: "#332218"
+  s: "#9487CB",
+  z: "#6E61A1",
+  H: "#9E7854",
+  h: "#745339",
+  o: "#442D1E"
 };
 
 /**
- * The role colors used before the library moved to CosyRPG V2, with their V2
- * replacement: elements saved in the browser with them are recolored.
+ * The role colors of the first library (before CosyRPG V2), with their
+ * current replacement. A body saved with them is dropped (see
+ * CharacterLibraryService).
+ */
+export const FIRST_ROLE_COLORS: Record<string, string> = {
+  "#2E1816": "#030408",
+  "#F8C098": "#EEC3A8",
+  "#DC9E7A": "#CE997D",
+  "#B27458": "#A47157",
+  "#F2987F": "#FFB6A6",
+  "#96504A": "#784E3C",
+  "#FFFAF0": "#FFFFFF",
+  "#6E80A0": "#9487CB",
+  "#505E7C": "#6E61A1",
+  "#6B4636": "#9E7854",
+  "#4F3226": "#745339",
+  "#2A1912": "#442D1E"
+};
+
+/**
+ * Every role color used before, with its current replacement: the first
+ * library's and the CosyRPG V2 ones. Elements saved in the browser with them
+ * are recolored.
  */
 export const OLD_ROLE_COLORS: Record<string, string> = {
-  "#2E1816": "#030408",
-  "#F8C098": "#FFCCB7",
-  "#DC9E7A": "#D6A17E",
-  "#B27458": "#AF7659",
-  "#F2987F": "#FFA28A",
-  "#96504A": "#856357",
-  "#FFFAF0": "#FFFFFF",
-  "#6E80A0": "#8184B9",
-  "#505E7C": "#555A8C",
-  "#6B4636": "#744E29",
-  "#4F3226": "#573529",
-  "#2A1912": "#332218"
+  ...FIRST_ROLE_COLORS,
+  "#FFCCB7": "#EEC3A8",
+  "#D6A17E": "#CE997D",
+  "#AF7659": "#A47157",
+  "#FFA28A": "#FFB6A6",
+  "#856357": "#784E3C",
+  "#8184B9": "#9487CB",
+  "#555A8C": "#6E61A1",
+  "#744E29": "#9E7854",
+  "#573529": "#745339",
+  "#332218": "#442D1E"
 };
 
 type Grid = string[][];

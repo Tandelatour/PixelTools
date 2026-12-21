@@ -13,10 +13,16 @@ import {
 } from "@/model/library/CharacterLibrary";
 import {
   getDefaultElements,
+  FIRST_ROLE_COLORS,
   getDrawnOrigins,
   OLD_ROLE_COLORS,
   RENAMED_BODIES
 } from "@/model/library/CharacterLibraryDefaults";
+import { COSYRPG_V2_TO_V3 } from "@/service/palette/CosyRpgPaletteV3";
+
+/** The current color of a color saved by an older library, or undefined. */
+const newerColor = (color: string): string | undefined =>
+  OLD_ROLE_COLORS[color.toUpperCase()] ?? COSYRPG_V2_TO_V3[color.toUpperCase()];
 
 /**
  * The character library: the provided elements, covered by the ones the user
@@ -40,28 +46,31 @@ export class CharacterLibraryService {
   }
 
   /**
-   * Bring the elements saved before the move to CosyRPG V2 up to date: their
-   * old role colors become the V2 ones. A body saved with the old colors is
-   * dropped, as the provided bodies now include those retouches (no wrist or
-   * thigh lines, the goblin's lower head).
+   * Bring the elements saved with older colors up to date: the role colors
+   * of the first library and every CosyRPG V2 color become their CosyRPG V3
+   * replacement. A body saved with the first library's colors is dropped, as
+   * the provided bodies now include those retouches (no wrist or thigh
+   * lines, the goblin's lower head).
    */
   async migrate_(): Promise<void> {
     await this.renameBodies_();
     const stored = await this.database.list();
+    const colors = (el: LibraryElement) => Object.values(el.legend);
     const isOld = (el: LibraryElement) =>
-      Object.values(el.legend).some(
-        (color) => OLD_ROLE_COLORS[color.toUpperCase()]
-      );
+      colors(el).some((color) => newerColor(color));
     const defaults = getDefaultElements();
     for (const el of stored.filter(isOld)) {
       const original = defaults.find((d) => d.id === el.id);
-      if (original && original.category === BODY_CATEGORY) {
+      const isFirst = colors(el).some(
+        (color) => FIRST_ROLE_COLORS[color.toUpperCase()]
+      );
+      if (isFirst && original && original.category === BODY_CATEGORY) {
         await this.database.delete(el.id);
         continue;
       }
       const legend: Record<string, string> = {};
       for (const [letter, color] of Object.entries(el.legend)) {
-        legend[letter] = OLD_ROLE_COLORS[color.toUpperCase()] ?? color;
+        legend[letter] = newerColor(color) ?? color;
       }
       const recolored = { ...el, legend };
       if (original && CharacterLibrary.isSameDrawing(original, recolored)) {

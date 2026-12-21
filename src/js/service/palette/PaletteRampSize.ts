@@ -1,15 +1,15 @@
 import { Constants } from "@/Constants";
 import {
-  COSYRPG_V2_PALETTE_ID,
-  COSYRPG_V2_RAMP_SIZE
-} from "@/service/palette/CosyRpgPaletteV2";
+  COSYRPG_V3_PALETTE_ID,
+  COSYRPG_V3_RAMP_SIZE
+} from "@/service/palette/CosyRpgPaletteV3";
 import { UserSettings } from "@/utils/UserSettings";
 
 /** The shade counts offered in the palette panel. */
 export const PALETTE_RAMP_SIZE_CHOICES: number[] = [2, 3, 4, 5, 6, 7, 8];
 
 const DEFAULT_RAMP_SIZES: Record<string, number> = {
-  [COSYRPG_V2_PALETTE_ID]: COSYRPG_V2_RAMP_SIZE
+  [COSYRPG_V3_PALETTE_ID]: COSYRPG_V3_RAMP_SIZE
 };
 
 /**
