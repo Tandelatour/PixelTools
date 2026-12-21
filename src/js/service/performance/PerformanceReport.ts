@@ -1,18 +1,45 @@
 import type { Piskel } from "@/model/Piskel";
+
 /**
- * We consider that piskel should behave correctly for a sprite with the following specs:
- * - 256*256
- * - 30 frames
- * - 5 layers
- * - 30 colors
- * Based on these assumptions, as well as a few arbitrary hard limits we try to check
- * if the provided sprite might present a performance issue.
+ * Recommended limits for a sprite. Piskel's original limits (512×512,
+ * 25 layers, 100 frames, 256 colors) dated from 2016 and fired on ordinary
+ * PixelTools work, so they were raised for today's browsers.
+ */
+export const PERFORMANCE_LIMITS: {
+  pixels: number;
+  layers: number;
+  frames: number;
+  colors: number;
+  overall: number;
+} = {
+  /** Width × height. */
+  pixels: 1048576,
+  layers: 50,
+  frames: 250,
+  /** Distinct colors used by the sprite (not the size of the palette). */
+  colors: 1024,
+  /**
+   * The sprite is also flagged when its factors, each divided by its limit,
+   * add up to more than this (several factors close to their limit).
+   */
+  overall: 2
+};
+
+/**
+ * Checks whether a sprite might be slow to edit or save.
  *
- * @param {Piskel} piskel the sprite to analyze
- * @param {Number} colorsCount number of colors for the current sprite
+ * @param piskel the sprite to analyze
+ * @param colorsCount number of colors used by the sprite
  *        (not part of the piskel model so has to be provided separately).
  */
 export class PerformanceReport {
+  width: number;
+  height: number;
+  layersCount: number;
+  framesCount: number;
+  colorsCount: number;
+  overallScore: number;
+
   resolution: boolean;
   layers: boolean;
   frames: boolean;
@@ -20,20 +47,24 @@ export class PerformanceReport {
   overall: boolean;
 
   constructor(piskel: Piskel, colorsCount: number) {
-    const pixels = piskel.getWidth() * piskel.getHeight();
-    this.resolution = pixels > 512 * 512;
+    this.width = piskel.getWidth();
+    this.height = piskel.getHeight();
+    this.layersCount = piskel.getLayers().length;
+    this.framesCount = piskel.getLayerAt(0).size();
+    this.colorsCount = colorsCount;
 
-    const layersCount = piskel.getLayers().length;
-    this.layers = layersCount > 25;
+    const pixels = this.width * this.height;
+    this.resolution = pixels > PERFORMANCE_LIMITS.pixels;
+    this.layers = this.layersCount > PERFORMANCE_LIMITS.layers;
+    this.frames = this.framesCount > PERFORMANCE_LIMITS.frames;
+    this.colors = colorsCount > PERFORMANCE_LIMITS.colors;
 
-    const framesCount = piskel.getLayerAt(0).size();
-    this.frames = framesCount > 100;
-
-    this.colors = colorsCount >= 256;
-
-    const overallScore =
-      pixels / 2620 + layersCount * 4 + framesCount + (colorsCount * 100) / 256;
-    this.overall = overallScore > 200;
+    this.overallScore =
+      pixels / PERFORMANCE_LIMITS.pixels +
+      this.layersCount / PERFORMANCE_LIMITS.layers +
+      this.framesCount / PERFORMANCE_LIMITS.frames +
+      colorsCount / PERFORMANCE_LIMITS.colors;
+    this.overall = this.overallScore > PERFORMANCE_LIMITS.overall;
   }
 
   equals(report: PerformanceReport | null): boolean {

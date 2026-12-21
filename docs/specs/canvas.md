@@ -88,15 +88,17 @@ Other layers and onion skin are drawn on the canvas too, see
 ### Performance warning
 
 - `canvas.performance-warning` Large sprites show a warning icon.
-  Thresholds: more than 512×512 pixels, more than 25 layers, more than 100
-  frames, 256 or more colors, or a combined score of these factors that is
-  too high.
+  Thresholds (PERFORMANCE_LIMITS): more than 1024×1024 pixels, more than
+  50 layers, more than 250 frames, more than 1024 colors used by the sprite
+  (not the palette), or these factors, each divided by its limit, adding up
+  to more than 2. Rechecked once the used colors are counted.
 - `canvas.performance-notification` When the icon first appears, a
   notification "Performance problem detected" also shows, with a link to
   the dialog.
 - `canvas.performance-dialog` Clicking the warning icon opens a dialog
   listing the factors that affect performance (resolution, layers, frames,
-  colors), with recommended limits. It closes with its close button or
+  colors) with the sprite's own value and the recommended limit; factors
+  over their limit are in red. It closes with its close button or
   `Escape`.
 
 ## UI and shortcuts
