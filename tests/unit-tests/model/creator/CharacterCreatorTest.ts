@@ -228,6 +228,78 @@ describe("Character creator", () => {
     }
   });
 
+  it("combines tops and trousers, on every body and side", () => {
+    const top = "haut/gilet";
+    const ids = (key: string) =>
+      (groups.find((group) => group.key === key)?.choices ?? [])
+        .map((choice) => choice.value)
+        .filter((value) => value !== NONE);
+    expect(ids("haut").length).toBe(6);
+    expect(ids("pantalon").length).toBe(4);
+    for (const [race, taille] of [
+      ["humain", "normal"],
+      ["humain", "gros"],
+      ["nain", "normal"],
+      ["gobelin", "normal"]
+    ]) {
+      for (const direction of ["face", "dos", "gauche", "droite"]) {
+        for (const anim of ["attente", "marche"]) {
+          for (const pantalon of ids("pantalon")) {
+            const s = fixState(
+              { ...state, race, taille, direction, anim, pantalon, haut: top },
+              groups
+            );
+            for (const g of buildFrames(s, library)) {
+              const seen = g
+                .slice(39)
+                .flat()
+                .map((cell) => cell[cell.length - 1])
+                .filter((pixel) => pixel && pixel.c !== "a");
+              // No bare leg and no underwear.
+              expect(
+                seen.filter((p) => !["pantalon", "haut"].includes(p.layer))
+              ).toEqual([]);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("wears either a full outfit, or a top and trousers", () => {
+    const top = chooseInState(state, groups, "haut", "haut/chemise");
+    const both = chooseInState(top, groups, "pantalon", "pantalon/toile");
+    expect(both.haut).toBe("haut/chemise");
+    const full = chooseInState(both, groups, "tenue", "tenue/aventurier");
+    expect([full.haut, full.pantalon]).toEqual([NONE, NONE]);
+    expect(chooseInState(full, groups, "haut", "haut/robe").tenue).toBe(NONE);
+  });
+
+  it("hides the hair, the eyes and the glasses under a hood", () => {
+    for (const direction of ["face", "dos", "gauche", "droite"]) {
+      const s = fixState(
+        {
+          ...state,
+          direction,
+          cheveux: "cheveux/longs",
+          lunettes: "lunettes/rondes",
+          capuche: "capuche/noire"
+        },
+        groups
+      );
+      for (const g of buildFrames(s, library)) {
+        const seen = new Set(
+          g.flat().map((cell) => cell[cell.length - 1]?.layer)
+        );
+        expect(seen).toContain("capuche");
+        for (const hidden of ["cheveux", "yeux", "sourcils", "lunettes"]) {
+          expect(seen).not.toContain(hidden);
+        }
+        expect(seen.has("bouche")).toBe(direction !== "dos");
+      }
+    }
+  });
+
   it("reads a character saved with the old man and woman bodies", () => {
     expect(
       upgradeState({ ...DEFAULT_STATE, sexe: "f", poitrine: "3" })

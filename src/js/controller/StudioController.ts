@@ -42,7 +42,7 @@ const BACKGROUNDS: [string, string][] = [
   ["night", "Night"]
 ];
 /** Pieces shown with the whole head; the others are zoomed on the face. */
-const HEAD_PIECES = ["cheveux", "barbe", "oreilles"];
+const HEAD_PIECES = ["cheveux", "barbe", "oreilles", "capuche"];
 const FACE_PIECES = ["yeux", "sourcils", "bouche", "nez", "joues", "lunettes"];
 /** Part of the 32×48 drawing shown in a piece's thumbnail: x, y, w, h. */
 const cropOf = (category: string): [number, number, number, number] =>
@@ -65,7 +65,7 @@ const TABS: [string, string, string[]][] = [
     ["yeux", "sourcils", "bouche", "nez", "joues", "oreilles"]
   ],
   ["cheveux", "Hair", ["cheveux", "couleur", "barbe"]],
-  ["tenue", "Outfit", ["tenue"]],
+  ["tenue", "Outfit", ["tenue", "haut", "pantalon", "capuche"]],
   ["extras", "Extras", ["lunettes"]],
   ["animation", "Animation", ["direction", "anim", "respiration", "envoi"]]
 ];
@@ -383,7 +383,8 @@ export class StudioController {
         }
         // The piece on the current character, without the other pieces of
         // its kind.
-        const state = { ...base, [key]: button.dataset.value ?? NONE };
+        const value = button.dataset.value ?? NONE;
+        const state = chooseInState(base, this.groups_, key, value);
         const frame = buildFrames(state, this.library_)[0];
         const [x, y] = cropOf(key);
         const context = Dom.getContext2d(canvas);

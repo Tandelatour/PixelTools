@@ -65,7 +65,10 @@ export const LIBRARY_CATEGORIES: string[] = [
   "Joues",
   "Lunettes",
   "Sous-vêtements",
-  "Tenue"
+  "Tenue",
+  "Haut",
+  "Pantalon",
+  "Capuche"
 ];
 export const BODY_CATEGORY = "Corps";
 

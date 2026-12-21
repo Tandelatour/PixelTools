@@ -1,0 +1,558 @@
+import {
+  CharacterLibrary,
+  LIBRARY_HEIGHT,
+  LIBRARY_WIDTH,
+  type LibraryElement,
+  TRANSPARENT_CHAR
+} from "./CharacterLibrary";
+
+/**
+ * Clothes to combine: tops, trousers (with their shoes) and hoods, in the
+ * spirit of the sheets Tan gave as references. They are drawn on the normal
+ * body in CosyRPG V4 colors, the left half only: the right one is its mirror.
+ * The back and side of a top are made from its front (see backOf, sideOf).
+ * Trousers have no side view: the creator dresses the legs with the colors
+ * of the front, so that they follow the walk.
+ *
+ * Letters: a outline, t m l cloth (shade, base, light), x y second cloth
+ * (base, shade), r trim, c b leather (shade, base), g e metal (base, shade),
+ * d the dark inside of a hood.
+ */
+export const TOP_CATEGORY = "Haut";
+export const TROUSERS_CATEGORY = "Pantalon";
+export const HOOD_CATEGORY = "Capuche";
+
+const OUTLINE = "#030408";
+const LEATHER = { c: "#452700", b: "#7D5404" };
+const GOLD = { g: "#DDA709", e: "#A97E02" };
+
+type Colors = Record<string, string>;
+/** First row of the drawing, then its left half, row by row. */
+type Half = { y: number; r: string[] };
+type Garment = { name: string; colors: Colors; front: Half };
+
+const TOPS: Garment[] = [
+  {
+    name: "Chemise",
+    colors: { t: "#AEA378", m: "#F1E6CB", l: "#FCE8B1" },
+    front: {
+      y: 21,
+      r: [
+        "........aamaa...",
+        ".......aammmaa..",
+        "......aammmmlaa.",
+        ".....ammmmmmllaa",
+        ".....ammmammmllt",
+        ".....attmammmmla",
+        ".....attmammmmlt",
+        ".....attmattmmma",
+        ".....attmattmmmt",
+        ".....attmattmmmm",
+        "......atmattmmmm",
+        "......allattmmmm",
+        ".....aaaaatmmmmm",
+        ".........atmmmmm",
+        ".........attmmmt",
+        ".........aaaaaaa"
+      ]
+    }
+  },
+  {
+    name: "Gilet",
+    colors: {
+      t: "#531401",
+      m: "#913B01",
+      l: "#C26405",
+      x: "#EFE3D9",
+      y: "#B09A8F",
+      ...LEATHER,
+      ...GOLD
+    },
+    front: {
+      y: 21,
+      r: [
+        "........aaxaa...",
+        ".......aammxaa..",
+        "......aaammlxaa.",
+        ".....axxammmlxxa",
+        ".....axxxammmlxx",
+        ".....ayyxatmmlxy",
+        ".....ayyxatmmlxa",
+        ".....ayyxatmmlxy",
+        ".....ayyxatmmmla",
+        ".....ayyxaccccgg",
+        "......ayxaccccge",
+        "......axxatmmmla",
+        ".....aaaaattmmla",
+        ".........attmmla",
+        ".........aatmmaa",
+        "..........aaaa.."
+      ]
+    }
+  },
+  {
+    name: "Mailles",
+    colors: {
+      t: "#5B6B7F",
+      m: "#8494A9",
+      x: "#857065",
+      y: "#5C4942",
+      ...LEATHER,
+      ...GOLD
+    },
+    front: {
+      y: 21,
+      r: [
+        "........aaaaa...",
+        ".......aatmaaa..",
+        "......aatmtmtaaa",
+        ".....atmtmtmtmta",
+        ".....amtmatmtmtm",
+        ".....atmtamtmtmt",
+        ".....amtmatmtmtm",
+        ".....atmtamtmtmt",
+        ".....aaaaatmtmtm",
+        "......axxaccccgg",
+        "......ayxaccccge",
+        "......ayxamtmtmt",
+        ".....aaaaatmtmtm",
+        ".........amtmtmt",
+        ".........atmtmtm",
+        ".........amtmtmt",
+        ".........aaaaaaa"
+      ]
+    }
+  },
+  {
+    name: "Armure",
+    colors: { t: "#3A4355", m: "#5B6B7F", l: "#ACBFD1", ...GOLD },
+    front: {
+      y: 21,
+      r: [
+        "........aggaa...",
+        ".....aagaammegga",
+        "....allgammlmegg",
+        "....alllgammllme",
+        "....almmgamlllmt",
+        "....atmmgammllmt",
+        "....agggaatmmmmt",
+        ".....atmattmmmtt",
+        ".....aggaaaaaaaa",
+        ".....atmattmmmmt",
+        ".....almaaaaaaaa",
+        ".....almatmmllmt",
+        ".....aaaaammlmaa",
+        "........atmmlmat",
+        "........atmmmmat",
+        "........aeggggaa",
+        ".........aaaaa.."
+      ]
+    }
+  },
+  {
+    name: "Robe",
+    colors: {
+      t: "#252BA4",
+      m: "#1A5CDF",
+      l: "#528DFE",
+      x: "#CBE5FF",
+      ...LEATHER,
+      ...GOLD
+    },
+    front: {
+      y: 21,
+      r: [
+        "........aaxaa...",
+        ".......aammxaa..",
+        "......aalmmmxaaa",
+        ".....allammmmxxa",
+        ".....almmammmmxx",
+        ".....atmmatmmmmx",
+        ".....atmmatmmmmx",
+        ".....atmmattmmmx",
+        ".....atmmattmmmx",
+        ".....atmaccccccc",
+        "....attmaccbbbbb",
+        "....attmattmmlxx",
+        "....aaaaattmmlxx",
+        "........attmmlxx",
+        "........attmmlxx",
+        ".......atttmmlxx",
+        ".......attmmmlxx",
+        ".......attmmmlxx",
+        ".......agggggggg",
+        ".......aaaaaaaaa"
+      ]
+    }
+  },
+  {
+    name: "Pourpoint",
+    colors: {
+      t: "#045854",
+      m: "#0A8675",
+      x: "#FE881A",
+      r: "#9B002A",
+      ...LEATHER
+    },
+    front: {
+      y: 21,
+      r: [
+        "........arrra...",
+        ".......aaxxrra..",
+        "......aaxxxxxraa",
+        ".....ammaxxxxxxx",
+        ".....axmmamxxxxx",
+        ".....amxmatmmxxx",
+        ".....axmmatmmmmx",
+        ".....amxmatmxmmm",
+        ".....ammmatxxxmm",
+        ".....axmmatmxmmm",
+        "......arracccccc",
+        "......arratmmmxm",
+        ".....aaaaatmmxxx",
+        ".........atmmmxm",
+        ".........axxxxxx",
+        ".........aaaaaaa"
+      ]
+    }
+  }
+];
+
+const straight = (belt: string): Half => ({
+  y: 32,
+  r: [
+    belt,
+    "..........atmmmt",
+    "..........atmmmt",
+    "..........atmmma",
+    ...Array.from({ length: 5 }, () => "..........atmma."),
+    ".........acbbca.",
+    ".........acbbca.",
+    ".........aaaaaa.",
+    ".........acbbca.",
+    ".........acbbca.",
+    ".........aaaaaa."
+  ]
+});
+
+const TROUSERS: Garment[] = [
+  {
+    name: "Toile",
+    colors: { t: "#84794E", m: "#AEA378", ...LEATHER, ...GOLD },
+    front: straight("..........accccg")
+  },
+  {
+    name: "Sombre",
+    colors: {
+      t: "#322421",
+      m: "#5C4942",
+      c: "#531401",
+      b: "#913B01",
+      g: "#ACBFD1"
+    },
+    front: straight("..........accccg")
+  },
+  {
+    name: "Bouffant",
+    colors: {
+      t: "#531401",
+      m: "#913B01",
+      x: "#DDA709",
+      r: "#9B002A",
+      ...LEATHER
+    },
+    front: {
+      y: 32,
+      r: [
+        "..........arrrrr",
+        ".........axmmxmm",
+        "........axmmxxmm",
+        "........axmmxmma",
+        ...Array.from({ length: 4 }, () => "........axmmxma."),
+        ".........axmxma.",
+        ".........aarraa.",
+        "..........arrra.",
+        "..........arrra.",
+        ".........acbbca.",
+        ".........acbbca.",
+        ".........aaaaaa."
+      ]
+    }
+  },
+  {
+    name: "Jupon",
+    colors: {
+      t: "#045854",
+      m: "#0A8675",
+      x: "#FE881A",
+      y: "#53001E",
+      r: "#9B002A"
+    },
+    front: {
+      y: 32,
+      r: [
+        "..........arrrrr",
+        ".........atmmxmr",
+        ".........amxxxmr",
+        "........atmmxmmr",
+        "........axxxxxxx",
+        "........aaaaaaaa",
+        ...Array.from({ length: 6 }, () => "..........ayrra."),
+        ".........ayrrya.",
+        ".........ayrrya.",
+        ".........aaaaaa."
+      ]
+    }
+  }
+];
+
+/** A hood pulled down to the nose: the eyes are lost in its shadow. */
+const HOOD_TOP = [
+  "..............aa",
+  "............aamm",
+  "..........aammll",
+  ".........ammmmll",
+  "........ammmmlll",
+  ".......ammmmmlll",
+  ".......ammmmmmll"
+];
+const HOOD_FRONT = [
+  ...HOOD_TOP,
+  "......ammmmmrrrr",
+  "......ammmraaddd",
+  "......attmradddd",
+  ".....attmraddddd",
+  ".....attmraddddd",
+  ".....attmraddddd",
+  ".....attmra.....",
+  ".....attmra.....",
+  ".....attmra.....",
+  ".....attmmra....",
+  "......attmra....",
+  "......atttmra...",
+  ".....attttmmraaa",
+  ".....atttttmmrrr",
+  "....attttmmmmmmm",
+  "....ammmmmmmmmmm",
+  "....aarrrrmmmmmm",
+  ".......aaarrrrrr",
+  "..........aaaaaa"
+];
+const HOOD_BACK = [
+  ...HOOD_TOP,
+  "......ammmmmmmll",
+  "......ammmmmmmml",
+  "......attmmmmmmm",
+  ...Array.from({ length: 7 }, () => ".....attmmmmmmmt"),
+  "......attmmmmmmt",
+  "......atttmmmmmt",
+  ".....attttmmmmmt",
+  ".....atttttttttt",
+  "....attttmmmmmmm",
+  "....ammmmmmmmmmm",
+  "....aarrrrmmmmmm",
+  ".......aaarrrrrr",
+  "..........aaaaaa"
+];
+const HOOD_SIDE = [
+  "..........aaaaaaa",
+  "........aammmmmllaa",
+  "......aammmmmmmmmlaa",
+  ".....ammmmmmmmmmmllaa",
+  ".....ammmmmmmmmmmmllaa",
+  "....attmmmmmmmmmmmmlla",
+  "....attmmmmmmmmmmmmmra",
+  "....attmmmmmmmmmmmmraa",
+  "....attmmmmmmmmmmmrada",
+  "....attmmmmmmmmmmradda",
+  "....attmmmmmmmmmraddda",
+  "....attmmmmmmmmmraddda",
+  "....attmmmmmmmmradddda",
+  "....attmmmmmmmmra",
+  "....attmmmmmmmmra",
+  "....attmmmmmmmmra",
+  "....attmmmmmmmmra",
+  ".....attmmmmmmmra",
+  ".....atttmmmmmmmra",
+  ".....attttmmmmmmmraa",
+  ".....atttttmmmmmmmra",
+  "....atttttmmmmmmmmma",
+  "....ammmmmmmmmmmmmma",
+  "....aarrrrrrrrrrrra",
+  ".....aaaaaaaaaaaaa"
+];
+const HOOD_Y = 1;
+
+const HOODS: { name: string; colors: Colors }[] = [
+  {
+    name: "Noire",
+    colors: {
+      t: "#322421",
+      m: "#3A4355",
+      l: "#5B6B7F",
+      r: "#E2051A",
+      d: "#1A1418"
+    }
+  },
+  {
+    name: "Crème",
+    colors: {
+      t: "#B09A8F",
+      m: "#D8CAA4",
+      l: "#F1E6CB",
+      r: "#FCE8B1",
+      d: "#322421"
+    }
+  },
+  {
+    name: "Verte",
+    colors: {
+      t: "#013124",
+      m: "#1C5E3F",
+      l: "#4C8759",
+      r: "#A97E02",
+      d: "#0B1A14"
+    }
+  },
+  {
+    name: "Bleue",
+    colors: {
+      t: "#220E5B",
+      m: "#252BA4",
+      l: "#1A5CDF",
+      r: "#8BC1FF",
+      d: "#120A2C"
+    }
+  }
+];
+
+const isEmpty = (c: string | undefined) => !c || c === TRANSPARENT_CHAR;
+const isCloth = (c: string | undefined): c is string =>
+  !isEmpty(c) && c !== "a";
+
+const mirrored = (rows: string[]): string[] =>
+  rows.map((r) => r + [...r].reverse().join(""));
+
+/** The back of a top: no collar, laces or buckle, a seam down the middle. */
+const backOf = (rows: string[]): string[] =>
+  rows.map((row, i) => {
+    const middle = [...row].slice(10);
+    const line = middle.slice(1).every((c) => c === "a" || isEmpty(c));
+    if (line && i > 3) {
+      // A hem or a joint of the armor; an open hem is closed.
+      return row.slice(0, 10) + "a".repeat(6);
+    }
+    const cloth = middle.find((c) => isCloth(c) && c !== "x") ?? "m";
+    const flat = "cbg".includes(cloth);
+    const back = middle.map((c, x) =>
+      flat
+        ? cloth
+        : x === middle.length - 1
+          ? "t"
+          : x === 0 && c === "a"
+            ? row[9] === "a"
+              ? cloth
+              : c
+            : "tml".includes(c)
+              ? c
+              : cloth
+    );
+    return row.slice(0, 10) + back.join("");
+  });
+
+/** Columns of the arm hanging on the side, with its outline. */
+const ARM = { left: 11, right: 15 };
+/** First row of the arm, and the first one of the hand. */
+const ARM_ROWS = { top: 23, hand: 33 };
+
+/** The side of a top facing right, with or without its near arm. */
+const sideOf = ({ y: top, r: rows }: Half, arm: boolean): string[] =>
+  rows.map((row, i) => {
+    const y = top + i;
+    const torso = [...row].slice(10);
+    const cloths = torso.filter(isCloth);
+    const line = cloths.length === 0;
+    const flared = !isEmpty(row[7]) && y > ARM_ROWS.hand;
+    const [left, right] =
+      y === top
+        ? [10, 16]
+        : y === top + 1
+          ? [9, 17]
+          : flared
+            ? [7, 20]
+            : [9, y < 24 ? 18 : 19];
+    const sleeve = [row[6], row[7], row[8]].filter(isCloth);
+    const out = [...TRANSPARENT_CHAR.repeat(LIBRARY_WIDTH)];
+    const back = cloths[0] ?? "a";
+    const front = cloths[Math.min(2, cloths.length - 1)] ?? "a";
+    const edge = isCloth(torso[5]) ? torso[5] : front;
+    for (let x = left; x <= right; x++) {
+      const isArm =
+        arm && y >= ARM_ROWS.top && y < ARM_ROWS.hand && x >= ARM.left;
+      if (x === left || x === right || line) {
+        out[x] = "a";
+      } else if (isArm && x <= ARM.right) {
+        const k = x - ARM.left - 1;
+        out[x] =
+          x === ARM.left || x === ARM.right || !sleeve.length
+            ? "a"
+            : sleeve[Math.min(k, sleeve.length - 1)];
+      } else {
+        out[x] = x < 12 ? back : x === right - 1 ? edge : front;
+      }
+    }
+    return out.join("");
+  });
+
+const element = function (
+  category: string,
+  name: string,
+  colors: Colors,
+  y: number,
+  drawings: string[][]
+): LibraryElement {
+  const empty = TRANSPARENT_CHAR.repeat(LIBRARY_WIDTH);
+  const frames = drawings.map((rows) =>
+    Array.from({ length: LIBRARY_HEIGHT }, (_, row) =>
+      (rows[row - y] ?? empty).padEnd(LIBRARY_WIDTH, TRANSPARENT_CHAR)
+    )
+  );
+  const used = new Set(frames.flat().join(""));
+  return {
+    id: CharacterLibrary.elementId(category, name),
+    category,
+    name,
+    width: LIBRARY_WIDTH,
+    height: LIBRARY_HEIGHT,
+    legend: Object.fromEntries(
+      Object.entries({ a: OUTLINE, ...colors }).filter(([letter]) =>
+        used.has(letter)
+      )
+    ),
+    frames
+  };
+};
+
+export const getClothes = (): LibraryElement[] => [
+  ...TOPS.flatMap(({ name, colors, front }) => [
+    element(TOP_CATEGORY, name, colors, front.y, [mirrored(front.r)]),
+    element(TOP_CATEGORY, name + " (dos)", colors, front.y, [
+      mirrored(backOf(front.r))
+    ]),
+    // Standing, then walking: the creator draws the swinging arm.
+    element(TOP_CATEGORY, name + " (côté)", colors, front.y, [
+      sideOf(front, true),
+      sideOf(front, false)
+    ])
+  ]),
+  ...TROUSERS.map(({ name, colors, front }) =>
+    element(TROUSERS_CATEGORY, name, colors, front.y, [mirrored(front.r)])
+  ),
+  ...HOODS.flatMap(({ name, colors }) => [
+    element(HOOD_CATEGORY, name, colors, HOOD_Y, [mirrored(HOOD_FRONT)]),
+    element(HOOD_CATEGORY, name + " (dos)", colors, HOOD_Y, [
+      mirrored(HOOD_BACK)
+    ]),
+    element(HOOD_CATEGORY, name + " (côté)", colors, HOOD_Y, [HOOD_SIDE])
+  ])
+];

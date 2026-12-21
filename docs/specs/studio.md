@@ -38,7 +38,11 @@ character library.
   The outfit ("Aventurier": scarf, cape, belted coat, trousers and
   boots) is an option, "None" at first. It has its own tab and layer, fits
   every body, is drawn for the front, back and side, and follows the walk
-  and the breathing: hands stay out, the boots move with the feet.
+  and the breathing: hands stay out, the boots move with the feet. The
+  same tab has tops (shirt, vest, mail, armor, robe, doublet) and trousers
+  with their shoes, to combine; choosing one takes the full outfit off, and
+  the other way round. Hoods go over anything: the hair is hidden, the eyes
+  are lost in the shadow, the lower half of the face and the beard show.
 - `studio.creator-tabs` The choices are sorted in tabs: Body, Face, Hair,
   Outfit, Extras (glasses and the categories the user added) and Animation. Only
   the choices of one tab show; they scroll beside the preview. On a phone
