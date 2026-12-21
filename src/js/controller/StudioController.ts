@@ -5,6 +5,8 @@ import {
   buildFrames,
   chooseInState,
   CREATOR_FRAMES,
+  IDLE_FPS,
+  WALK_FPS,
   CREATOR_HEIGHT,
   CREATOR_WIDTH,
   type CreatorGroup,
@@ -419,7 +421,7 @@ export class StudioController {
   restart_(): void {
     this.stop_();
     if (this.playing_ && this.isVisible() && this.screen_() === "creator") {
-      const fps = this.state_.anim === "marche" ? 10 : 6;
+      const fps = this.state_.anim === "marche" ? WALK_FPS : IDLE_FPS;
       this.timer_ = window.setInterval(() => {
         this.current_ = (this.current_ + 1) % CREATOR_FRAMES;
         this.showFrame_();

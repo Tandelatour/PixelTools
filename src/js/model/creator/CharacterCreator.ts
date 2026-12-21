@@ -12,6 +12,8 @@ import {
 } from "@/model/library/CharacterLibraryDefaults";
 import {
   HOOD_CATEGORY,
+  HOOD_SHADOW_COLOR,
+  MATCHED_HOOD,
   TOP_CATEGORY,
   TROUSERS_CATEGORY
 } from "@/model/library/CharacterLibraryClothes";
@@ -44,6 +46,9 @@ import {
 export const CREATOR_WIDTH = 32;
 export const CREATOR_HEIGHT = 48;
 export const CREATOR_FRAMES = 8;
+/** Frames per second: the walk at the pace of the game, and the idle pose. */
+export const WALK_FPS = 13;
+export const IDLE_FPS = 6;
 /** Value of a piece slot left empty. */
 export const NONE = "";
 
@@ -180,6 +185,7 @@ const OUTFIT = CharacterLibrary.slug(OUTFIT_CATEGORY);
 const TOP = CharacterLibrary.slug(TOP_CATEGORY);
 const TROUSERS = CharacterLibrary.slug(TROUSERS_CATEGORY);
 const HOOD = CharacterLibrary.slug(HOOD_CATEGORY);
+const MATCHED = CharacterLibrary.elementId(HOOD_CATEGORY, MATCHED_HOOD);
 /** What the hands come in front of. */
 const GARMENTS = [TROUSERS, TOP, OUTFIT];
 const BODY = CharacterLibrary.slug(BODY_CATEGORY);
@@ -594,9 +600,23 @@ export const chooseInState = function (
       }
     }
   }
+  if (
+    value === NONE &&
+    key === OUTFIT &&
+    next[HOOD] === MATCHED &&
+    OUTFIT_LEGS[state[OUTFIT]]?.hooded
+  ) {
+    next[HOOD] = NONE;
+  }
   if (value !== NONE && key === OUTFIT) {
     next[TOP] = NONE;
     next[TROUSERS] = NONE;
+    // A robe with a hood comes with it up; it can then be taken off.
+    if (OUTFIT_LEGS[value]?.hooded) {
+      next[HOOD] = MATCHED;
+    } else if (next[HOOD] === MATCHED && OUTFIT_LEGS[state[OUTFIT]]?.hooded) {
+      next[HOOD] = NONE;
+    }
   } else if (value !== NONE && (key === TOP || key === TROUSERS)) {
     next[OUTFIT] = NONE;
   }
@@ -819,42 +839,64 @@ const feet = function (g: LayeredGrid): number {
   return yb;
 };
 
-/** A foot folded back at the top of a step: its sole shows. */
-const sole = function (g: LayeredGrid, yb: number, left: boolean): void {
-  const X = (x: number) => (left ? x : CREATOR_WIDTH - 1 - x);
-  let lo = 0;
-  while (lo < 16 && top(g[yb - 5][X(lo)]) !== "a") {
-    lo++;
-  }
-  let hi = 15;
-  while (hi > lo && top(g[yb - 5][X(hi)]) !== "a") {
-    hi--;
-  }
-  for (let y = yb - 4; y <= yb; y++) {
-    for (let x = 0; x < 16; x++) {
-      if (x < lo || x > hi) {
-        put(g, y, X(x), TRANSPARENT_CHAR);
-      }
-    }
-  }
-  for (let x = lo; x <= hi; x++) {
-    put(g, yb - 4, X(x), "a");
-    put(g, yb - 1, X(x), "a");
-    put(g, yb, X(x), TRANSPARENT_CHAR);
-    for (const y of [yb - 3, yb - 2]) {
-      put(g, y, X(x), x === lo || x === hi ? "a" : "k");
-    }
-  }
+/** Body colors one shade darker: the far leg, in the shade of the near one. */
+const DARKER: Record<string, string> = { u: "j", j: "k", s: "z" };
+
+/**
+ * Where the sole of a foot is on each of the 8 frames of a walk, in rows from
+ * the ground when standing (more: lower on the image). On the ground, a foot
+ * goes back steadily under the body, so that it does not slide; then it lifts
+ * and comes forward. Forward is down from the front, up from the back. The
+ * other leg is 4 frames away. The same steps as the hero of CosyRPG.
+ */
+const STEPS: Record<"face" | "dos", number[]> = {
+  face: [1, -1, -2, -4, -5, -5, -3, 0],
+  dos: [-4, -2, -1, 1, 0, -3, -5, -5]
 };
 
-/** Lift a foot by `n` pixels: a row of the leg (row 42) goes away. */
-const liftLeg = function (g: LayeredGrid, left: boolean, n: number): void {
-  for (let k = 0; k < n; k++) {
-    for (let x = left ? 0 : 16; x < (left ? 16 : 32); x++) {
-      for (let y = 42; y < CREATOR_HEIGHT - 1; y++) {
-        g[y][x] = g[y + 1][x];
-      }
-      g[CREATOR_HEIGHT - 1][x] = [];
+/** Frames of `STEPS.dos` where the foot has just left the ground: its sole shows. */
+const SOLE_FRAMES = [4, 5];
+
+/** From this row up, a foot is the far one: its leg is in the shade. */
+const FAR_STEP = -4;
+
+/** The shade of each color on the legs, and the color of the soles. */
+type ClothesShades = { darker: Record<string, string>; sole?: string };
+
+/** Move one leg (left or right half of the image) to its place in a step. */
+const stepLeg = function (
+  g: LayeredGrid,
+  left: boolean,
+  legTop: number,
+  soles: number,
+  move: number,
+  showSole: boolean,
+  shades: ClothesShades
+): void {
+  const darker = { ...DARKER, ...shades.darker };
+  const sole = (p: Pixel): string =>
+    shades.sole && GARMENTS.includes(p.layer) ? shades.sole : "k";
+  const from = left ? 0 : CREATOR_WIDTH / 2;
+  const to = from + CREATOR_WIDTH / 2;
+  const legs = g.map((row) => row.slice(from, to));
+  // The top of the leg, under the hips, stays. The rest moves whole, its top
+  // hidden: a boot keeps its shape. The last 3 rows are the foot.
+  const hips = legTop + 2;
+  const footTop = soles - 2 + move;
+  for (let y = legTop; y < CREATOR_HEIGHT; y++) {
+    const inFoot = y >= footTop;
+    const source = y < hips ? y : Math.max(hips, y - move);
+    for (let x = from; x < to; x++) {
+      const cell = source <= soles ? legs[source][x - from] : [];
+      g[y][x] = cell.map((p) => {
+        if (p.c === "a") {
+          return p;
+        }
+        if (showSole && inFoot) {
+          return { ...p, c: sole(p) };
+        }
+        return move <= FAR_STEP ? { ...p, c: darker[p.c] ?? p.c } : p;
+      });
     }
   }
 };
@@ -1006,9 +1048,6 @@ const sideBra = function (g: LayeredGrid, size: number, cy: number): void {
   }
 };
 
-/** Body colors one shade darker: the far leg, in the shade of the near one. */
-const DARKER: Record<string, string> = { u: "j", j: "k", s: "z" };
-
 /**
  * A walk seen from the side, on 8 frames: the near leg goes back while its
  * foot is on the ground and the far leg comes forward, then the other way
@@ -1138,22 +1177,6 @@ const wideBoots = function (g: LayeredGrid, soles: number): void {
     foot.forEach((c, x) => {
       if (c !== TRANSPARENT_CHAR) {
         putOn(g, y, x, c, BODY);
-      }
-    });
-  }
-};
-
-/** Leather on the bare sole a step shows. */
-const dressSole = function (
-  g: LayeredGrid,
-  leather: string,
-  layer: string,
-  soles: number
-): void {
-  for (let y = soles - 3; y <= soles; y++) {
-    g[y].forEach((cell, x) => {
-      if (isSkin(cell)) {
-        putOn(g, y, x, leather, layer);
       }
     });
   }
@@ -1315,6 +1338,45 @@ const colorAt = (
   return color ? roleOf(color.toUpperCase(), element) : fallback;
 };
 
+/** Letters of the trousers' colors, with their shade. */
+const SHADE_LETTERS: [string, string][] = [
+  ["l", "m"],
+  ["m", "t"],
+  ["b", "c"],
+  ["r", "y"]
+];
+
+/** The shades of the clothes on the legs: an outfit's, or trousers'. */
+const clothesShades = function (
+  legs: OutfitLegs | undefined,
+  trousers: LibraryElement | undefined
+): ClothesShades {
+  if (legs) {
+    return {
+      darker: {
+        [legs.cloth]: legs.clothShade,
+        [legs.leather]: legs.leatherShade
+      },
+      sole: legs.leatherShade
+    };
+  }
+  if (!trousers) {
+    return { darker: {} };
+  }
+  const { legend } = trousers;
+  return {
+    darker: Object.fromEntries(
+      SHADE_LETTERS.filter(([lit, shade]) => legend[lit] && legend[shade]).map(
+        ([lit, shade]) => [
+          legend[lit].toLowerCase(),
+          legend[shade].toLowerCase()
+        ]
+      )
+    ),
+    sole: colorAt(trousers, 45, 10)
+  };
+};
+
 /** The sleeves of a top, in the colors of the hanging arm it is drawn with. */
 const sleeveOf = function (top: LibraryElement, shift: Shift): Sleeve {
   const rowOf = new Map<number, number>();
@@ -1439,10 +1501,22 @@ const showSideHand = function (g: LayeredGrid, hips: number, wide: boolean) {
   }
 };
 
-/** How dark the shadow of a hood is; the whites of the eyes gleam in it. */
-const HOOD_SHADOW = { brow: 0.92, chin: 0.82, gleam: 0.55 };
-/** A spot inside the hood, on its front and side drawings. */
-const HOOD_INSIDE = { y: 11, x: 19 };
+/**
+ * How dark the shadow of a hood is on each row of the head, from the top of
+ * the opening: black over the brow, gone under the nose.
+ */
+const HOOD_SHADOW: Record<number, number> = {
+  9: 1,
+  10: 1,
+  11: 0.95,
+  12: 0.86,
+  13: 0.72,
+  14: 0.5,
+  15: 0.3,
+  16: 0.12
+};
+/** What the rim of the hood adds on the face beside it, down to the chin. */
+const RIM_SHADOW = 0.28;
 
 /** A see-through color: "#102030", 0.5 -> "rgba(16, 32, 48, 0.5)". */
 const veil = (hex: string, alpha: number): string =>
@@ -1464,9 +1538,23 @@ const seenThrough = function (over: string, under: string): string {
   return "#" + mixed.map((c) => c.toString(16).padStart(2, "0")).join("");
 };
 
+/** The hood in the colors of the clothes, when they have their own. */
+const matchHood = function (
+  hood: LibraryElement,
+  clothes: LibraryElement | undefined
+): LibraryElement {
+  const { t, m, l } = clothes?.legend ?? {};
+  if (!t || !m || !hood.legend.t || !hood.legend.m) {
+    return hood;
+  }
+  const light = l ?? m;
+  return { ...hood, legend: { ...hood.legend, t, m, l: light, r: light } };
+};
+
 /**
  * A hood over the head. The hair stays under it, on its own layer; what
- * would stick out is dropped. The face is in its shadow, a see-through one. A beard comes out under the chin.
+ * would stick out is dropped. Its shadow fades on the face, down to the nose.
+ * A beard comes out under the chin.
  */
 const wearHood = function (
   g: LayeredGrid,
@@ -1476,25 +1564,44 @@ const wearHood = function (
   view: View
 ): void {
   paint(g, hood, HOOD, 0, dx, dy);
-  const dark = colorAt(hood, HOOD_INSIDE.y, HOOD_INSIDE.x);
-  const shadow = view === "dos" || !dark.startsWith("#") ? "" : dark;
+  const dark = HOOD_SHADOW_COLOR.toLowerCase();
+  // The cloth of the hood, without its dark inside.
+  const cloth = g.map((row) =>
+    row.map((cell) => cell.some((p) => p.layer === HOOD) && top(cell) !== dark)
+  );
   g.forEach((row, y) =>
     row.forEach((cell, x) => {
-      const covered = cell.some((p) => p.layer === HOOD);
-      if (!covered) {
-        row[x] = cell.filter((p) => p.layer !== "cheveux");
-        const face = row[x][row[x].length - 1];
-        const inShadow =
-          shadow && y <= CHIN.row + dy && face && face.layer !== "oreilles";
-        if (inShadow) {
-          putOn(g, y, x, veil(shadow, HOOD_SHADOW.chin), HOOD);
+      if (cloth[y][x]) {
+        if (y >= CHIN.row + dy && cell.some((p) => p.layer === "barbe")) {
+          row[x] = cell.filter((p) => p.layer !== HOOD);
         }
-      } else if (shadow && top(cell) === shadow && cell.length > 1) {
-        const gleams = top(cell.filter((p) => p.layer !== HOOD)) === "w";
-        const alpha = gleams ? HOOD_SHADOW.gleam : HOOD_SHADOW.brow;
-        putOn(g, y, x, veil(shadow, alpha), HOOD);
-      } else if (y >= CHIN.row + dy && cell.some((p) => p.layer === "barbe")) {
-        row[x] = cell.filter((p) => p.layer !== HOOD);
+        return;
+      }
+      const inside = top(cell) === dark;
+      const under = cell.filter((p) => p.layer !== HOOD);
+      // From the side, only the tip of a long ear would show behind.
+      row[x] = inside
+        ? cell
+        : under.filter(
+            (p) =>
+              p.layer !== "cheveux" &&
+              !(view === "cote" && p.layer === "oreilles")
+          );
+      const face = row[x][row[x].length - 1];
+      if (
+        view === "dos" ||
+        !under.length ||
+        !face ||
+        face.layer === "oreilles" ||
+        y > CHIN.row + dy
+      ) {
+        return;
+      }
+      const rim = cloth[y][x - 1] || cloth[y][x + 1] ? RIM_SHADOW : 0;
+      const alpha = Math.min(1, (HOOD_SHADOW[y - dy] ?? 0) + rim);
+      row[x] = row[x].filter((p) => p.layer !== HOOD);
+      if (alpha > 0) {
+        putOn(g, y, x, alpha === 1 ? dark : veil(dark, alpha), HOOD);
       }
     })
   );
@@ -1641,10 +1748,9 @@ export const buildFrame = function (
     }
   }
 
-  // 0 and 4: both feet down; the foot lifts a pixel, shows its sole at the
-  // top of the step, then comes down (P180).
-  const lift = walk && !side ? [0, 1, 2, 1, 0, 1, 2, 1][f] : 0;
-  if (lift) {
+  // The hands first: they are found by looking up from the feet, before the
+  // legs move or trousers hide them.
+  if (walk && !side && f % 4) {
     swing(g, body.wide, f > 4);
   }
   const bareArms = g.map((row) => row.slice());
@@ -1670,16 +1776,12 @@ export const buildFrame = function (
   } else if (walk && side) {
     sideWalk(g, f, LEG_TOP + py, soles);
   } else if (walk) {
-    if (lift === 1) {
-      liftLeg(g, f < 4, 1);
-    } else if (lift === 2) {
-      sole(g, soles, f < 4);
-    }
-    if (lift === 2 && (legs || trousers)) {
-      const leather = legs
-        ? legs.leatherShade
-        : colorAt(trousers as LibraryElement, 45, 10);
-      dressSole(g, leather, legs ? OUTFIT : TROUSERS, soles);
+    const steps = STEPS[view === "dos" ? "dos" : "face"];
+    const shades = clothesShades(legs, trousers);
+    for (const left of [true, false]) {
+      const step = left ? (f + 4) % CREATOR_FRAMES : f;
+      const showSole = view === "dos" && SOLE_FRAMES.includes(step);
+      stepLeg(g, left, LEG_TOP + py, soles, steps[step], showSole, shades);
     }
   }
   if (legs && side) {
@@ -1711,18 +1813,20 @@ export const buildFrame = function (
         }
       })
     );
-    // A cape hides the hands from the back.
-    if (view === "face" || (view === "dos" && topPiece)) {
+    // A cape hides the hands from the back, and the shoulders.
+    const cape = outfit && !legs?.sleeves;
+    if (view === "face" || (view === "dos" && !cape)) {
       showHands(g, bareArms, body.wide);
     } else if (drawnWalk) {
-      const sleeve: Sleeve | undefined = topPiece
-        ? sleeveOf(topPiece, shift)
+      const sleeve: Sleeve | undefined = !cape
+        ? sleeveOf(worn, shift)
         : legs && ((_, shaded) => (shaded ? legs.clothShade : legs.cloth));
       if (sleeve) {
         dressFarArm(g, layer, sleeve, chin + 3, legTop);
       }
       const arm = 1 + CREATOR_FRAMES + f;
-      dressArm(g, body.element, arm, layer, sleeve, outfit ? 30 + py : 0);
+      const covered = cape ? 30 + py : outfit ? 27 + cy : 0;
+      dressArm(g, body.element, arm, layer, sleeve, covered);
     } else if (side) {
       showSideHand(g, py, body.wide);
     }
@@ -1784,7 +1888,8 @@ export const buildFrame = function (
   FACE_AFTER_EYES.forEach((slug) => face(slug));
   const hood = piece(state[HOOD] ?? NONE);
   if (hood) {
-    wearHood(g, hood, hx, hy, view);
+    const own = state[HOOD] === MATCHED ? matchHood(hood, worn) : hood;
+    wearHood(g, own, hx, hy, view);
   }
   for (const slug of extraCategories(library)) {
     const element = piece(state[slug] ?? NONE);
@@ -1802,10 +1907,12 @@ export const buildFrame = function (
       g.push(emptyRow());
     }
   } else if (walk) {
-    // The body goes up a pixel at the top of each step.
+    // The body goes up a pixel at the top of each step, not the feet: the
+    // legs get a row longer, just under the hands.
     if (f === 2 || f === 6) {
+      const thigh = LEG_TOP + py + 1;
+      g.splice(thigh, 0, g[thigh].slice());
       g.shift();
-      g.push(emptyRow());
     }
   } else {
     const breath = BREATHING[state.respiration] ?? [];

@@ -11,14 +11,12 @@ import {
   type CreatorState,
   creatorLayers,
   creatorPalette,
+  IDLE_FPS,
   type LayeredGrid,
   layerColors,
-  layerName
+  layerName,
+  WALK_FPS
 } from "./CharacterCreator";
-
-/** Frames per second: the game's walk runs at 10, the idle pose at 6. */
-const WALK_FPS = 10;
-const IDLE_FPS = 6;
 
 /**
  * The frames of the character, 8 by direction: the chosen direction, or

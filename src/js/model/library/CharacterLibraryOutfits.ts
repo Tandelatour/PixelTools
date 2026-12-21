@@ -5,6 +5,7 @@ import {
   type LibraryElement,
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
+import { mirrored } from "./CharacterLibraryClothes";
 
 /**
  * Outfits: clothes worn over the underwear, drawn on the normal body from the
@@ -34,9 +35,39 @@ export type OutfitLegs = {
   clothShade: string;
   leather: string;
   leatherShade: string;
+  /** Arms free of a cape: sleeves as drawn, hands seen from the back too. */
+  sleeves?: boolean;
+  /** Worn with its hood up when it is chosen. */
+  hooded?: boolean;
 };
 
 const CAPE = "Aventurier";
+const MAGE = "Mage";
+const HERMIT = "Ermite";
+
+/** Violet cloth, glowing runes (x). */
+const MAGE_LEGEND: Record<string, string> = {
+  a: "#030408",
+  t: "#310D4F",
+  m: "#5F267A",
+  l: "#9547A1",
+  x: "#02D6F5"
+};
+/** Homespun cloth, a rope belt (x y). */
+const HERMIT_LEGEND: Record<string, string> = {
+  a: "#030408",
+  t: "#322421",
+  m: "#5C4942",
+  l: "#857065",
+  x: "#D8CAA4",
+  y: "#AEA378"
+};
+const ROBE_LEGS = {
+  leather: LEGEND.b,
+  leatherShade: LEGEND.c,
+  sleeves: true,
+  hooded: true
+};
 
 /** Outfits with trousers and boots, by id. The others leave the legs bare. */
 export const OUTFIT_LEGS: Record<string, OutfitLegs> = {
@@ -45,6 +76,16 @@ export const OUTFIT_LEGS: Record<string, OutfitLegs> = {
     clothShade: LEGEND.t,
     leather: LEGEND.b,
     leatherShade: LEGEND.c
+  },
+  [CharacterLibrary.elementId(OUTFIT_CATEGORY, MAGE)]: {
+    cloth: MAGE_LEGEND.m,
+    clothShade: MAGE_LEGEND.t,
+    ...ROBE_LEGS
+  },
+  [CharacterLibrary.elementId(OUTFIT_CATEGORY, HERMIT)]: {
+    cloth: HERMIT_LEGEND.m,
+    clothShade: HERMIT_LEGEND.t,
+    ...ROBE_LEGS
   }
 };
 
@@ -74,9 +115,6 @@ const FRONT = [
   "....ataatmmmmaaaaaammmmtaata....",
   ".....aaaaaaaaaaaaaaaaaaaaaa....."
 ];
-
-const mirrored = (half: string[]): string[] =>
-  half.map((r) => r + [...r].reverse().join(""));
 
 const BACK = mirrored([
   "........aaa.....",
@@ -142,7 +180,182 @@ const SIDE_WALKING = [
   ...SIDE_HEM
 ];
 
-const outfit = function (name: string, drawings: string[][]): LibraryElement {
+const MAGE_FRONT = mirrored([
+  "........aaa.....",
+  ".......aammmaaaa",
+  "......aammmllmmm",
+  "......attmmmmlll",
+  ".....ammattmmmmm",
+  ".....ammmaatttmm",
+  ".....ammmmmaaatt",
+  ".....atmmattmmaa",
+  ".....atmmattmmml",
+  "....attmmattmmmm",
+  "....attmmattmmmm",
+  "....axtxmattmmml",
+  "....atxmxattmmmm",
+  "....aaaaaattmmmm",
+  "........attmmtmm",
+  "........attmmtmm",
+  ".......attmmmtmm",
+  ".......attmmmtmm",
+  "......attmmmmtmm",
+  "......atxmmmxtmx",
+  "......axtmxmxmxx",
+  "......axxmxxmxmx",
+  "......aattttttmm",
+  "........aaaaaaaa"
+]);
+const MAGE_BACK = mirrored([
+  "........aaa.....",
+  ".......aammmaaaa",
+  "......aammmllmmm",
+  "......attmmmmlll",
+  ".....ammattmmmmm",
+  ".....ammmaatttmm",
+  ".....ammmmmaaatt",
+  ".....atmmattmmmm",
+  ".....atmmattmmmm",
+  "....attmmattmmmm",
+  "....attmmattmmmx",
+  "....axtxmattmmmx",
+  "....atxmxattmmxm",
+  "....aaaaaattmmmx",
+  "........attmmtxm",
+  "........attmmtmx",
+  ".......attmmmtmx",
+  ".......attmmmtmm",
+  "......attmmmmtmm",
+  "......atxmmmxtmx",
+  "......axtmxmxmxx",
+  "......axxmxxmxmx",
+  "......aattttttmm",
+  "........aaaaaaaa"
+]);
+const MAGE_SIDE = [
+  ".........aa",
+  ".........aammmmaa",
+  "........ammmmllmma",
+  "........atttmmmmmma",
+  "........aattttmmmta",
+  "........ammaaaattaa",
+  "........ammmmmmaama",
+  ".......attmatmmammla",
+  ".......attmatmmammla",
+  ".......attmatmmammla",
+  ".......attattmmmamla",
+  ".......attaxtxmxamla",
+  ".......attatxmxmamla",
+  "......attmaaaaaaammla",
+  "......attmaaaaaaammla",
+  "......attmaaaaaaammla",
+  "......attmmaaaaatmmla",
+  ".....attmmmttmmmtmmla",
+  ".....attmmmttmmmtmmmla",
+  "....attxmmxttmmxmtmxla",
+  "....axtmxmxtxmxmxtxmxa",
+  "....axxmxxmxmxxmxmxxma",
+  "....aattttttttttttmmaa",
+  "......aaaaaaaaaaaaaa"
+];
+const HERMIT_FRONT = mirrored([
+  "........aaa.....",
+  ".......aammmaaaa",
+  "......aammmllmmm",
+  "......attmmmmlll",
+  ".....ammattmmmmm",
+  ".....ammmaatttmm",
+  ".....ammmmmaaatt",
+  ".....atmmattmmmt",
+  ".....atmmattmmtm",
+  "....attmmattmtmm",
+  "....attmmaxyxyxx",
+  "....attmmattmmyx",
+  "....atttmattmmxm",
+  "....aaaaaattmmxm",
+  "........attmmmym",
+  "........attmmmxm",
+  ".......attmmmmxm",
+  ".......attmmmmym",
+  "......attmmtmmmm",
+  "......attmmtmmmm",
+  "......attmmtmmtm",
+  "......attmttmmtm",
+  "......aattttttmm",
+  "........aaaaaaaa"
+]);
+const HERMIT_BACK = mirrored([
+  "........aaa.....",
+  ".......aammmaaaa",
+  "......aammmllmmm",
+  "......attmmmmlll",
+  ".....ammattmmmmm",
+  ".....ammmaatttmm",
+  ".....ammmmmaaatt",
+  ".....atmmattmmmm",
+  ".....atmmattmmmm",
+  "....attmmattmmmm",
+  "....attmmaxyxyxx",
+  "....attmmattmmmm",
+  "....atttmattmmmm",
+  "....aaaaaattmmmm",
+  "........attmmmmm",
+  "........attmmmmm",
+  ".......attmmmmmm",
+  ".......attmmmmmm",
+  "......attmmtmmmm",
+  "......attmmtmmmm",
+  "......attmmtmmtm",
+  "......attmttmmtm",
+  "......aattttttmm",
+  "........aaaaaaaa"
+]);
+const HERMIT_SIDE = [
+  ".........aa",
+  ".........aammmmaa",
+  "........ammmmllmma",
+  "........atttmmmmmma",
+  "........aattttmmmta",
+  "........ammaaaattaa",
+  "........ammmmmmaama",
+  ".......attmatmmammla",
+  ".......attmatmmammla",
+  ".......attmatmmammla",
+  ".......axyattmmmaxya",
+  ".......attamtmmmamya",
+  ".......attatmmmmamxa",
+  "......attmaaaaaaamyla",
+  "......attmaaaaaaamxla",
+  "......attmaaaaaaamyla",
+  "......attmmaaaaatmxla",
+  ".....attmmmttmmmtmmla",
+  ".....attmmmttmmmtmmmla",
+  "....attmmmmttmmmmtmmla",
+  "....amtmmmmtmmmmmtmmma",
+  "....ammmmmmmmmmmmmmmma",
+  "....aattttttttttttmmaa",
+  "......aaaaaaaaaaaaaa"
+];
+
+/** Rows and columns of the arm on the side of a robe. */
+const ROBE_ARM = { top: 27, bottom: 36, left: 10, right: 16 };
+
+/** The side of a robe without its arm, for the walk. */
+const withoutArm = (rows: string[]): string[] =>
+  rows.map((row, i) => {
+    const y = TOP + i;
+    if (y < ROBE_ARM.top || y > ROBE_ARM.bottom) {
+      return row;
+    }
+    const belt = "xy".includes(row[8]) ? "xyxyxyx" : "mttmmmm";
+    return row.slice(0, ROBE_ARM.left) + belt + row.slice(ROBE_ARM.right + 1);
+  });
+
+const outfit = function (
+  name: string,
+  drawings: string[][],
+  colors = LEGEND
+): LibraryElement {
   const empty = TRANSPARENT_CHAR.repeat(LIBRARY_WIDTH);
   const frames = drawings.map((rows) =>
     Array.from({ length: LIBRARY_HEIGHT }, (_, y) =>
@@ -157,7 +370,7 @@ const outfit = function (name: string, drawings: string[][]): LibraryElement {
     width: LIBRARY_WIDTH,
     height: LIBRARY_HEIGHT,
     legend: Object.fromEntries(
-      Object.entries(LEGEND).filter(([letter]) => used.has(letter))
+      Object.entries(colors).filter(([letter]) => used.has(letter))
     ),
     frames
   };
@@ -166,5 +379,15 @@ const outfit = function (name: string, drawings: string[][]): LibraryElement {
 export const getOutfits = (): LibraryElement[] => [
   outfit(CAPE, [FRONT]),
   outfit(CAPE + " (dos)", [BACK]),
-  outfit(CAPE + " (côté)", [SIDE, SIDE_WALKING])
+  outfit(CAPE + " (côté)", [SIDE, SIDE_WALKING]),
+  outfit(MAGE, [MAGE_FRONT], MAGE_LEGEND),
+  outfit(MAGE + " (dos)", [MAGE_BACK], MAGE_LEGEND),
+  outfit(MAGE + " (côté)", [MAGE_SIDE, withoutArm(MAGE_SIDE)], MAGE_LEGEND),
+  outfit(HERMIT, [HERMIT_FRONT], HERMIT_LEGEND),
+  outfit(HERMIT + " (dos)", [HERMIT_BACK], HERMIT_LEGEND),
+  outfit(
+    HERMIT + " (côté)",
+    [HERMIT_SIDE, withoutArm(HERMIT_SIDE)],
+    HERMIT_LEGEND
+  )
 ];

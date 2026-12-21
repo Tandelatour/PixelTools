@@ -307,8 +307,8 @@ const TROUSERS: Garment[] = [
 ];
 
 /**
- * A hood whose shadow falls on the face. The creator lets the face show
- * faintly through the dark inside (d), and darkens what is under it.
+ * A hood with its cowl, draped on the shoulders. Its inside is black (d);
+ * the creator fades it on the face, down to the nose.
  */
 const HOOD_TOP = [
   "..............aa",
@@ -331,15 +331,16 @@ const HOOD_FRONT = [
   ".....attmra.....",
   ".....attmra.....",
   ".....attmmra....",
-  "......attmra....",
-  "......atttmra...",
-  ".....attttmmraaa",
-  ".....atttttmmrrr",
-  "....attttmmmmmmm",
-  "....ammmmmmmmmmm",
-  "....aarrrrmmmmmm",
-  ".......aaarrrrrr",
-  "..........aaaaaa"
+  ".....atttmra....",
+  ".....attttmra...",
+  ".....atttttmraaa",
+  "......attttmmrrr",
+  "......aammmmmmmm",
+  ".....ammmllllmmm",
+  ".....attmmmmllll",
+  "......aattttmmmm",
+  "........aaattttt",
+  "...........aaaaa"
 ];
 /** In one piece: its point falls back over the middle. */
 const HOOD_BACK = [
@@ -362,13 +363,14 @@ const HOOD_BACK = [
   ".....atttttmmmmm",
   ".....attttttmmmm",
   ".....atttttttttt",
-  ".....ammtttttttt",
+  "......aatttttttt",
+  "......ammaaaaaaa",
   ".....ammmmmmmmmm",
-  "....ammmmmmmmmmm",
-  "....ammmmmmmmmmm",
-  "....aarrrrmmmmmm",
-  ".......aaarrrrrr",
-  "..........aaaaaa"
+  ".....ammmllllmmm",
+  ".....attmmmmllll",
+  "......aattttmmmm",
+  "........aaattttt",
+  "...........aaaaa"
 ];
 const HOOD_SIDE = [
   "..........aaaaaaa",
@@ -390,24 +392,34 @@ const HOOD_SIDE = [
   "....attmmmmmmmmra",
   ".....attmmmmmmmra",
   ".....atttmmmmmmmra",
-  ".....attttmmmmmmmraa",
-  ".....atttttmmmmmmmra",
-  "....atttttmmmmmmmmma",
-  "....ammmmmmmmmmmmmma",
-  "....aarrrrrrrrrrrra",
-  ".....aaaaaaaaaaaaa"
+  ".....attttmmmmmmraa",
+  ".....atttttttttttra",
+  ".....aammmmmmmmmma",
+  ".....ammmmllllllmma",
+  ".....attmmmmmmllmma",
+  "......attttmmmmmma",
+  ".......aaatttttta",
+  "..........aaaaaa"
 ];
 const HOOD_Y = 1;
 
+/** The hood that takes the colors of the clothes, as if it were sewn on. */
+export const MATCHED_HOOD = "Assortie";
+/** The dark inside of a hood; the creator fades it down to the nose. */
+export const HOOD_SHADOW_COLOR = "#0A070C";
+
 const HOODS: { name: string; colors: Colors }[] = [
+  {
+    name: MATCHED_HOOD,
+    colors: { t: "#322421", m: "#3A4355", l: "#5B6B7F", r: "#5B6B7F" }
+  },
   {
     name: "Noire",
     colors: {
       t: "#322421",
       m: "#3A4355",
       l: "#5B6B7F",
-      r: "#E2051A",
-      d: "#1A1418"
+      r: "#E2051A"
     }
   },
   {
@@ -416,8 +428,7 @@ const HOODS: { name: string; colors: Colors }[] = [
       t: "#B09A8F",
       m: "#D8CAA4",
       l: "#F1E6CB",
-      r: "#FCE8B1",
-      d: "#1E120E"
+      r: "#FCE8B1"
     }
   },
   {
@@ -426,8 +437,7 @@ const HOODS: { name: string; colors: Colors }[] = [
       t: "#013124",
       m: "#1C5E3F",
       l: "#4C8759",
-      r: "#A97E02",
-      d: "#0B1A14"
+      r: "#A97E02"
     }
   },
   {
@@ -436,8 +446,7 @@ const HOODS: { name: string; colors: Colors }[] = [
       t: "#220E5B",
       m: "#252BA4",
       l: "#1A5CDF",
-      r: "#8BC1FF",
-      d: "#120A2C"
+      r: "#8BC1FF"
     }
   }
 ];
@@ -446,7 +455,7 @@ const isEmpty = (c: string | undefined) => !c || c === TRANSPARENT_CHAR;
 const isCloth = (c: string | undefined): c is string =>
   !isEmpty(c) && c !== "a";
 
-const mirrored = (rows: string[]): string[] =>
+export const mirrored = (rows: string[]): string[] =>
   rows.map((r) => r + [...r].reverse().join(""));
 
 /** The back of a top: no collar, laces or buckle, a seam down the middle. */
@@ -564,7 +573,10 @@ export const getClothes = (): LibraryElement[] => [
   ...TROUSERS.map(({ name, colors, front }) =>
     element(TROUSERS_CATEGORY, name, colors, front.y, [mirrored(front.r)])
   ),
-  ...HOODS.flatMap(({ name, colors }) => [
+  ...HOODS.map(({ name, colors }) => ({
+    name,
+    colors: { ...colors, d: HOOD_SHADOW_COLOR }
+  })).flatMap(({ name, colors }) => [
     element(HOOD_CATEGORY, name, colors, HOOD_Y, [mirrored(HOOD_FRONT)]),
     element(HOOD_CATEGORY, name + " (dos)", colors, HOOD_Y, [
       mirrored(HOOD_BACK)

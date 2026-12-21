@@ -9,6 +9,7 @@ import {
   fixState,
   indexLibrary,
   layerColors,
+  type LayeredGrid,
   mergedColors,
   NONE,
   pieceInView,
@@ -26,6 +27,13 @@ const state = fixState(DEFAULT_STATE, groups);
 /** Number of non-empty spots of a frame. */
 const filled = (colors: string[][]) =>
   colors.flat().filter((color) => color).length;
+
+/** Lowest row holding a pixel, between two columns. */
+const lowest = (g: LayeredGrid, from = 0) =>
+  g.reduce(
+    (last, row, y) => (row.slice(from).some((c) => c.length) ? y : last),
+    -1
+  );
 
 describe("Character creator", () => {
   it("builds every body on 8 frames", () => {
@@ -56,14 +64,48 @@ describe("Character creator", () => {
     expect(colors[38][16]).toBe("");
   });
 
-  it("shows the sole at the top of a step when walking", () => {
-    const walk = { ...state, anim: "marche" };
+  it("walks without sliding or hopping, from the front and the back", () => {
+    for (const taille of ["normal", "petit", "gros", "trapu"]) {
+      for (const direction of ["face", "dos"]) {
+        const s = fixState(
+          { ...state, taille, anim: "marche", direction },
+          groups
+        );
+        // The row of the sole of the right half's foot, on each frame.
+        const soles = buildFrames(s, library).map((g) => lowest(g, 16));
+        // On the ground for 4 frames, it only ever goes back under the body.
+        const back = direction === "face" ? -1 : 1;
+        for (let f = 1; f < 4; f++) {
+          expect((soles[f] - soles[f - 1]) * back).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("keeps the feet on the ground when the body goes up, from the side", () => {
+    // Bodies without a drawn walk: only their still image.
+    const still = indexLibrary(
+      getDefaultElements().map((el) =>
+        el.id.startsWith("corps/") ? { ...el, frames: [el.frames[0]] } : el
+      )
+    );
+    const s = { ...state, anim: "marche", direction: "droite" };
+    const rows = buildFrames(s, still).map((g) => ({
+      head: g.findIndex((row) => row.some((cell) => cell.length)),
+      sole: lowest(g)
+    }));
+    expect(new Set(rows.map((r) => r.sole)).size).toBe(1);
+    expect(rows[2].head).toBe(rows[0].head - 1);
+  });
+
+  it("shows the sole of a foot leaving the ground, from the back", () => {
+    const walk = { ...state, anim: "marche", direction: "dos" };
     const palette = creatorPalette(walk);
-    const down = mergedColors(buildFrame(walk, library, 0), palette);
-    const up = mergedColors(buildFrame(walk, library, 2), palette);
-    expect(up).not.toEqual(down);
+    const down = mergedColors(buildFrame(walk, library, 2), palette);
+    const up = mergedColors(buildFrame(walk, library, 4), palette);
     // The sole is drawn with the dark skin tone.
-    expect(up.slice(40).flat()).toContain(palette.k);
+    expect(down.slice(44).flat()).not.toContain(palette.k);
+    expect(up.slice(44).flat()).toContain(palette.k);
   });
 
   it("blinks on frames 5 and 6 when idle", () => {
@@ -275,7 +317,22 @@ describe("Character creator", () => {
     expect(chooseInState(full, groups, "haut", "haut/robe").tenue).toBe(NONE);
   });
 
-  it("hides the hair under a hood, and darkens the face", () => {
+  it("puts a matching hood on with a robe, which can be taken off", () => {
+    const mage = chooseInState(state, groups, "tenue", "tenue/mage");
+    expect(mage.capuche).toBe("capuche/assortie");
+    const colors = new Set(
+      buildFrame(mage, library, 0)
+        .flat(2)
+        .filter((p) => p.layer === "capuche")
+        .map((p) => p.c)
+    );
+    expect(colors).toContain("#5f267a");
+    const bare = chooseInState(mage, groups, "capuche", NONE);
+    expect(bare.tenue).toBe("tenue/mage");
+    expect(chooseInState(mage, groups, "tenue", NONE).capuche).toBe(NONE);
+  });
+
+  it("hides the hair under a hood, its shadow fading to the nose", () => {
     const light = (hex: string) =>
       [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
     for (const direction of ["face", "dos", "gauche", "droite"]) {
@@ -290,14 +347,16 @@ describe("Character creator", () => {
       const seen = g.flat().map((cell) => cell[cell.length - 1]?.layer);
       expect(seen).toContain("capuche");
       expect(seen).not.toContain("cheveux");
-      // The mouth is there, much darker than without the hood.
+      // The eyes are lost in the dark, the mouth is in the light.
       const before = mergedColors(buildFrame(bald, library, 0), palette);
       const after = mergedColors(g, palette);
       g.forEach((row, y) =>
         row.forEach((cell, x) => {
           if (cell.some((p) => p.layer === "bouche")) {
+            expect(after[y][x]).toBe(before[y][x]);
+          } else if (cell.some((p) => p.layer === "yeux")) {
             expect(after[y][x]).toMatch(/^#[0-9a-f]{6}$/);
-            expect(light(after[y][x])).toBeLessThan(light(before[y][x]) / 2);
+            expect(light(after[y][x])).toBeLessThan(260);
           }
         })
       );
