@@ -16,6 +16,10 @@ import type {
 import { Dom } from "@/utils/Dom";
 import { downloadProcreatePalette } from "@/service/ProcreatePackService";
 import { I18n } from "@/i18n/I18n";
+import {
+  PaletteConvert,
+  type PaletteConvertScope
+} from "@/tools/transform/PaletteConvert";
 import { Template } from "@/utils/Template";
 import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
@@ -103,6 +107,22 @@ export class PalettesListController {
       }
     );
 
+    const paletteConvert = new PaletteConvert();
+    Dom.getElement<HTMLElement>(".palettes-list-convert").addEventListener(
+      "click",
+      (evt) => {
+        const button = (evt.target as HTMLElement).closest<HTMLElement>(
+          ".palettes-list-convert-button"
+        );
+        if (button) {
+          this.convertToPalette_(
+            paletteConvert,
+            button.dataset.scope as PaletteConvertScope
+          );
+        }
+      }
+    );
+
     $.subscribe(
       Events.PALETTE_LIST_UPDATED,
       this.onPaletteListUpdated.bind(this)
@@ -142,6 +162,25 @@ export class PalettesListController {
     this.fillPaletteList();
     this.updateFromUserSettings();
     this.fillColorListContainer();
+  }
+
+  /** Gives the pixels in the scope the nearest colors of the selected palette. */
+  convertToPalette_(
+    paletteConvert: PaletteConvert,
+    scope: PaletteConvertScope
+  ): void {
+    const palette = this.getSelectedPalette_();
+    const colors = palette ? palette.getColors() : [];
+    let message = "Choose a palette with colors first.";
+    if (colors.length) {
+      const changed = paletteConvert.apply(scope, colors);
+      message = changed
+        ? "Colors converted to the palette (undo with Ctrl+Z)."
+        : "The colors already come from the palette.";
+    }
+    $.publish(Events.SHOW_NOTIFICATION, [
+      { content: I18n.t(message), hideDelay: 3000 }
+    ]);
   }
 
   fillPaletteList(): void {

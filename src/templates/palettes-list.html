@@ -43,6 +43,38 @@
   <div class="palettes-list-palette-shade-notice" hidden>
     Select a saved palette to use Palette shade.
   </div>
+  <div
+    class="palettes-list-convert"
+    title="Give each pixel the nearest color of this palette, for a sprite pasted with other colors"
+    rel="tooltip"
+    data-placement="top"
+  >
+    <span class="palettes-list-convert-label">Convert to the palette:</span>
+    <button
+      class="button palettes-list-convert-button"
+      data-scope="layer"
+      title="The current layer in the current frame"
+      data-test-id="palette-convert-layer"
+    >
+      Layer
+    </button>
+    <button
+      class="button palettes-list-convert-button"
+      data-scope="frame"
+      title="Every layer of the current frame"
+      data-test-id="palette-convert-frame"
+    >
+      Frame
+    </button>
+    <button
+      class="button palettes-list-convert-button"
+      data-scope="all"
+      title="Every layer of every frame"
+      data-test-id="palette-convert-all"
+    >
+      All
+    </button>
+  </div>
   <script type="text/template" id="palette-color-template">
     <div class="palettes-list-color"
          data-color="{{color}}"
