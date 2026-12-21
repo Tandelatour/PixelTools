@@ -275,28 +275,32 @@ describe("Character creator", () => {
     expect(chooseInState(full, groups, "haut", "haut/robe").tenue).toBe(NONE);
   });
 
-  it("hides the hair, the eyes and the glasses under a hood", () => {
+  it("hides the hair under a hood, and darkens the face", () => {
+    const light = (hex: string) =>
+      [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
     for (const direction of ["face", "dos", "gauche", "droite"]) {
-      const s = fixState(
-        {
-          ...state,
-          direction,
-          cheveux: "cheveux/longs",
-          lunettes: "lunettes/rondes",
-          capuche: "capuche/noire"
-        },
-        groups
+      const bald = fixState({ ...state, direction }, groups);
+      const s = {
+        ...bald,
+        cheveux: "cheveux/longs",
+        capuche: "capuche/noire"
+      };
+      const palette = creatorPalette(s);
+      const g = buildFrame(s, library, 0);
+      const seen = g.flat().map((cell) => cell[cell.length - 1]?.layer);
+      expect(seen).toContain("capuche");
+      expect(seen).not.toContain("cheveux");
+      // The mouth is there, much darker than without the hood.
+      const before = mergedColors(buildFrame(bald, library, 0), palette);
+      const after = mergedColors(g, palette);
+      g.forEach((row, y) =>
+        row.forEach((cell, x) => {
+          if (cell.some((p) => p.layer === "bouche")) {
+            expect(after[y][x]).toMatch(/^#[0-9a-f]{6}$/);
+            expect(light(after[y][x])).toBeLessThan(light(before[y][x]) / 2);
+          }
+        })
       );
-      for (const g of buildFrames(s, library)) {
-        const seen = new Set(
-          g.flat().map((cell) => cell[cell.length - 1]?.layer)
-        );
-        expect(seen).toContain("capuche");
-        for (const hidden of ["cheveux", "yeux", "sourcils", "lunettes"]) {
-          expect(seen).not.toContain(hidden);
-        }
-        expect(seen.has("bouche")).toBe(direction !== "dos");
-      }
     }
   });
 

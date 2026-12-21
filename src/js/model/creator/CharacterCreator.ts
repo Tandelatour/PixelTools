@@ -1439,25 +1439,60 @@ const showSideHand = function (g: LayeredGrid, hips: number, wide: boolean) {
   }
 };
 
-/** What never sticks out of a hood. */
-const UNDER_HOOD = ["cheveux", "yeux", "sourcils", "lunettes"];
+/** How dark the shadow of a hood is; the whites of the eyes gleam in it. */
+const HOOD_SHADOW = { brow: 0.92, chin: 0.82, gleam: 0.55 };
+/** A spot inside the hood, on its front and side drawings. */
+const HOOD_INSIDE = { y: 11, x: 19 };
+
+/** A see-through color: "#102030", 0.5 -> "rgba(16, 32, 48, 0.5)". */
+const veil = (hex: string, alpha: number): string =>
+  `rgba(${channels(hex).join(", ")}, ${alpha})`;
+const channels = (hex: string): number[] =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const VEIL = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/;
+
+/** A color as seen through a pixel: the pixel itself, or a shadow on it. */
+const seenThrough = function (over: string, under: string): string {
+  const match = VEIL.exec(over);
+  if (!match || !under) {
+    return over;
+  }
+  const alpha = Number(match[4]);
+  const mixed = channels(under).map((c, i) =>
+    Math.round(Number(match[i + 1]) * alpha + c * (1 - alpha))
+  );
+  return "#" + mixed.map((c) => c.toString(16).padStart(2, "0")).join("");
+};
 
 /**
- * A hood over the head. The hair and the eyes stay under it, on their own
- * layers; what would stick out is dropped. A beard comes out under the chin.
+ * A hood over the head. The hair stays under it, on its own layer; what
+ * would stick out is dropped. The face is in its shadow, a see-through one. A beard comes out under the chin.
  */
 const wearHood = function (
   g: LayeredGrid,
   hood: LibraryElement,
   dx: number,
-  dy: number
+  dy: number,
+  view: View
 ): void {
   paint(g, hood, HOOD, 0, dx, dy);
+  const dark = colorAt(hood, HOOD_INSIDE.y, HOOD_INSIDE.x);
+  const shadow = view === "dos" || !dark.startsWith("#") ? "" : dark;
   g.forEach((row, y) =>
     row.forEach((cell, x) => {
       const covered = cell.some((p) => p.layer === HOOD);
       if (!covered) {
-        row[x] = cell.filter((p) => !UNDER_HOOD.includes(p.layer));
+        row[x] = cell.filter((p) => p.layer !== "cheveux");
+        const face = row[x][row[x].length - 1];
+        const inShadow =
+          shadow && y <= CHIN.row + dy && face && face.layer !== "oreilles";
+        if (inShadow) {
+          putOn(g, y, x, veil(shadow, HOOD_SHADOW.chin), HOOD);
+        }
+      } else if (shadow && top(cell) === shadow && cell.length > 1) {
+        const gleams = top(cell.filter((p) => p.layer !== HOOD)) === "w";
+        const alpha = gleams ? HOOD_SHADOW.gleam : HOOD_SHADOW.brow;
+        putOn(g, y, x, veil(shadow, alpha), HOOD);
       } else if (y >= CHIN.row + dy && cell.some((p) => p.layer === "barbe")) {
         row[x] = cell.filter((p) => p.layer !== HOOD);
       }
@@ -1749,7 +1784,7 @@ export const buildFrame = function (
   FACE_AFTER_EYES.forEach((slug) => face(slug));
   const hood = piece(state[HOOD] ?? NONE);
   if (hood) {
-    wearHood(g, hood, hx, hy);
+    wearHood(g, hood, hx, hy, view);
   }
   for (const slug of extraCategories(library)) {
     const element = piece(state[slug] ?? NONE);
@@ -1805,8 +1840,10 @@ export const mergedColors = function (
 ): string[][] {
   return g.map((row) =>
     row.map((cell) => {
-      const c = top(cell);
-      return c === TRANSPARENT_CHAR ? "" : (palette[c] ?? c);
+      return cell.reduce(
+        (under, { c }) => seenThrough(palette[c] ?? c, under),
+        ""
+      );
     })
   );
 };

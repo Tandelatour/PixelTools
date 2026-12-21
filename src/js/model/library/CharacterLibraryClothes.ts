@@ -306,7 +306,10 @@ const TROUSERS: Garment[] = [
   }
 ];
 
-/** A hood pulled down to the nose: the eyes are lost in its shadow. */
+/**
+ * A hood whose shadow falls on the face. The creator lets the face show
+ * faintly through the dark inside (d), and darkens what is under it.
+ */
 const HOOD_TOP = [
   "..............aa",
   "............aamm",
@@ -338,17 +341,30 @@ const HOOD_FRONT = [
   ".......aaarrrrrr",
   "..........aaaaaa"
 ];
+/** In one piece: its point falls back over the middle. */
 const HOOD_BACK = [
-  ...HOOD_TOP,
+  "..............aa",
+  "............aamm",
+  "..........aammll",
+  ".........ammmlll",
+  "........ammmllll",
+  ".......ammmmllll",
+  ".......ammmmmlll",
+  "......ammmmmmlll",
   "......ammmmmmmll",
-  "......ammmmmmmml",
-  "......attmmmmmmm",
-  ...Array.from({ length: 7 }, () => ".....attmmmmmmmt"),
-  "......attmmmmmmt",
-  "......atttmmmmmt",
-  ".....attttmmmmmt",
+  "......ammmtmmmml",
+  ".....ammmmttmmmm",
+  ".....ammmmmttmmm",
+  ".....attmmmmttmm",
+  ".....attmmmmmtam",
+  ".....atttmmmmmta",
+  ".....attttmmmmtt",
+  ".....atttttmmmmm",
+  ".....attttttmmmm",
   ".....atttttttttt",
-  "....attttmmmmmmm",
+  ".....ammtttttttt",
+  ".....ammmmmmmmmm",
+  "....ammmmmmmmmmm",
   "....ammmmmmmmmmm",
   "....aarrrrmmmmmm",
   ".......aaarrrrrr",
@@ -358,11 +374,11 @@ const HOOD_SIDE = [
   "..........aaaaaaa",
   "........aammmmmllaa",
   "......aammmmmmmmmlaa",
-  ".....ammmmmmmmmmmllaa",
-  ".....ammmmmmmmmmmmllaa",
-  "....attmmmmmmmmmmmmlla",
-  "....attmmmmmmmmmmmmmra",
-  "....attmmmmmmmmmmmmraa",
+  "...aammmmmmmmmmmmllaa",
+  "..ammmmmmmmmmmmmmmllaa",
+  ".attmmmmmmmmmmmmmmmlla",
+  ".attaammmmmmmmmmmmmmra",
+  ".aaa.ammmmmmmmmmmmmraa",
   "....attmmmmmmmmmmmrada",
   "....attmmmmmmmmmmradda",
   "....attmmmmmmmmmraddda",
@@ -401,7 +417,7 @@ const HOODS: { name: string; colors: Colors }[] = [
       m: "#D8CAA4",
       l: "#F1E6CB",
       r: "#FCE8B1",
-      d: "#322421"
+      d: "#1E120E"
     }
   },
   {

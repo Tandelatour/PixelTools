@@ -41,8 +41,8 @@ character library.
   and the breathing: hands stay out, the boots move with the feet. The
   same tab has tops (shirt, vest, mail, armor, robe, doublet) and trousers
   with their shoes, to combine; choosing one takes the full outfit off, and
-  the other way round. Hoods go over anything: the hair is hidden, the eyes
-  are lost in the shadow, the lower half of the face and the beard show.
+  the other way round. Hoods go over anything: the hair is hidden, and the
+  face shows faintly under a see-through shadow, darker around the eyes.
 - `studio.creator-tabs` The choices are sorted in tabs: Body, Face, Hair,
   Outfit, Extras (glasses and the categories the user added) and Animation. Only
   the choices of one tab show; they scroll beside the preview. On a phone
