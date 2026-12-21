@@ -18,7 +18,8 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
   grass, the path, the cliff, the bridge) are one decor each. Every decor
   comes with a drawing at 32 px in the CosyRPG V2 palette (the plain
   water, the ripples and the grass redrawn by hand, the others converted
-  from the game image): they count as redrawn until the user saves
+  from the game image: edges smoothed, outlined in #030408, no ground
+  shadow): they count as redrawn until the user saves
   their own, and "Back to the
   model" then brings the provided drawing back.
 - `decor-library.size` Each decor is redrawn at the same size in tiles, at
