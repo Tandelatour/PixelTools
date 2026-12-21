@@ -614,5 +614,23 @@ export const DECOR_DRAWINGS: DecorDrawing[] = [
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAR0lEQVR4AcXBMQEAMAyAMIb/v5qmqpVB8pi/hCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk9gBStMCn/DopxIAAAAASUVORK5CYII="
     ],
     date: "2026-12-21"
+  },
+  {
+    id: "sols/herbe",
+    width: 32,
+    height: 32,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAR0lEQVR4AcXBAQEAIAyAME42A9jWeD4G29x3PiGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCS2+RQCii/UpPwAAAAASUVORK5CYII="
+    ],
+    date: "2026-12-21"
+  },
+  {
+    id: "sols/herbe-case-de-la-carte",
+    width: 32,
+    height: 32,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAR0lEQVR4AcXBAQEAIAyAME42A9jWeD4G29x3PiGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCS2+RQCii/UpPwAAAAASUVORK5CYII="
+    ],
+    date: "2026-12-21"
   }
 ];

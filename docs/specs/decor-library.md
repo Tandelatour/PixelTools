@@ -16,7 +16,7 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
   keeps all the images of its animation (the ripples of the water, the
   flames, the stages of a crop). Tile sheets (edges of the water, the
   grass, the path, the cliff, the bridge) are one decor each. Decors
-  already redrawn (the plain water, the ripples) come with their drawing:
+  already redrawn (the plain water, the ripples, the grass) come with their drawing:
   they are redrawn until the user saves their own, and "Back to the
   model" then brings the provided drawing back.
 - `decor-library.size` Each decor is redrawn at the same size in tiles, at
