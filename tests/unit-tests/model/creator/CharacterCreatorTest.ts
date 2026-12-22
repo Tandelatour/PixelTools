@@ -333,6 +333,26 @@ describe("Character creator", () => {
     expect(chooseInState(mage, groups, "tenue", NONE).capuche).toBe(NONE);
   });
 
+  it("puts a beard over the hood, with a dark contour", () => {
+    const mage = {
+      ...chooseInState(state, groups, "tenue", "tenue/mage"),
+      barbe: "barbe/longue"
+    };
+    for (const direction of ["face", "gauche", "droite"]) {
+      const g = buildFrame({ ...mage, direction }, library, 0);
+      const visible = (y: number, x: number) => g[y][x][g[y][x].length - 1];
+      // Under the chin, the beard starts and ends with its contour.
+      for (let y = 22; y < 27; y++) {
+        const beard = g[y]
+          .map((_, x) => x)
+          .filter((x) => visible(y, x)?.layer === "barbe");
+        expect(beard.length).toBeGreaterThan(4);
+        expect(visible(y, beard[0]).c).toBe("a");
+        expect(visible(y, beard[beard.length - 1]).c).toBe("a");
+      }
+    }
+  });
+
   it("dyes the cloth of the clothes, and the matching hood", () => {
     const seen = (s: typeof state, layer: string) =>
       new Set(

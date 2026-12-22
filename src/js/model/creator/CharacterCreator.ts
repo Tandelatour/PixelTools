@@ -1689,6 +1689,51 @@ const dye = function (
   }
 };
 
+/** First row of the jaw, on the normal body: a beard gets wide there. */
+const JAW_ROW = 18;
+
+/**
+ * A dark contour around a beard, where it leaves the face: over the clothes,
+ * the hood, the chest and the background.
+ */
+const outlineBeard = function (g: LayeredGrid, dy: number): void {
+  const isBeard = (cell: Cell | undefined) =>
+    cell?.[cell.length - 1]?.layer === "barbe";
+  const edge = new Set<Cell>();
+  g.forEach((row, y) => {
+    if (y < JAW_ROW + dy) {
+      return;
+    }
+    row.forEach((cell, x) => {
+      if (!isBeard(cell) || top(cell) === "a") {
+        return;
+      }
+      for (const [Y, X] of [
+        [y, x - 1],
+        [y, x + 1],
+        [y + 1, x]
+      ]) {
+        const next = g[Y]?.[X];
+        const layer = next?.[next.length - 1]?.layer;
+        // The shadow of a hood is see-through: the face is under it.
+        const onFace =
+          Y <= CHIN.row + dy && (layer === BODY || VEIL.test(top(next ?? [])));
+        if (
+          next &&
+          !isBeard(next) &&
+          !onFace &&
+          !FACE_AFTER_EYES.includes(layer ?? "")
+        ) {
+          edge.add(next);
+        }
+      }
+    });
+  });
+  for (const cell of edge) {
+    cell.push({ c: "a", layer: "barbe" });
+  }
+};
+
 /** The hood in the colors of the clothes, when there are some. */
 const matchHood = function (
   hood: LibraryElement,
@@ -1704,7 +1749,7 @@ const matchHood = function (
 /**
  * A hood over the head. The hair stays under it, on its own layer; what
  * would stick out is dropped. Its shadow fades on the face, down to the nose.
- * A beard comes out under the chin.
+ * A beard comes out over its edge, from the jaw down.
  */
 const wearHood = function (
   g: LayeredGrid,
@@ -1722,7 +1767,7 @@ const wearHood = function (
   g.forEach((row, y) =>
     row.forEach((cell, x) => {
       if (cloth[y][x]) {
-        if (y >= CHIN.row + dy && cell.some((p) => p.layer === "barbe")) {
+        if (y >= JAW_ROW + dy && cell.some((p) => p.layer === "barbe")) {
           row[x] = cell.filter((p) => p.layer !== HOOD);
         }
         return;
@@ -2041,6 +2086,9 @@ export const buildFrame = function (
     const own = state[HOOD] === MATCHED ? matchHood(hood, worn) : hood;
     wearHood(g, own, hx, hy, view);
     dye(g, own, HOOD, state[dyeKey(matchedGarment(state) ?? HOOD)]);
+  }
+  if (view !== "dos") {
+    outlineBeard(g, hy);
   }
   dye(g, outfit, OUTFIT, state[dyeKey(OUTFIT)]);
   dye(g, topPiece, TOP, state[dyeKey(TOP)]);
