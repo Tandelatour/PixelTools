@@ -1028,8 +1028,7 @@ const stepLeg = function (
 };
 
 /** While walking, the hand on one side goes up a pixel, the other down. */
-const swing = function (g: LayeredGrid, wide: boolean, leftUp: boolean): void {
-  const limit = wide ? 7 : 9;
+const swing = function (g: LayeredGrid, limit: number, leftUp: boolean): void {
   for (const left of [true, false]) {
     const xs = Array.from({ length: limit + 1 }, (_, i) =>
       left ? i : CREATOR_WIDTH - 1 - i
@@ -1080,22 +1079,22 @@ const normalRow = (y: number, chest: number, hips: number): number => {
  * as much; the ones after do not.
  */
 const FEMININE_ROWS: Record<number, [number, number[]]> = {
-  19: [10, [8, 9, 11]],
-  20: [10, [8, 9, 11]],
-  21: [10, [8, 9, 11]],
-  22: [10, [8, 9]],
-  23: [9, [7, 9, 10]],
+  21: [10, [9, 10]],
+  22: [9, [8]],
+  23: [8, [7]],
   24: [8, [6, 8, 9, 10]],
-  25: [8, [6, 7, 8, 10, 11]],
-  26: [8, [6, 7, 8, 10, 11]],
-  27: [8, [6, 7, 8, 10, 11]],
-  28: [8, [6, 7, 8, 10, 10, 12]],
-  29: [8, [6, 7, 8, 10, 10, 12]],
-  30: [7, [5, 6, 7, 8, 10, 11]],
-  31: [7, [6, 7, 7, 8, 10, 11]],
-  32: [9, [8]],
-  33: [6, [5, 6, 7, 8]],
-  34: [6, [5, 6, 7, 8]]
+  25: [7, [5, 7, 8, 9, 10, 11]],
+  26: [7, [5, 7, 8, 9, 10, 11]],
+  27: [7, [5, 7, 8, 9, 10, 11]],
+  28: [7, [5, 7, 8, 9, 10, 11]],
+  29: [7, [5, 7, 8, 9, 10, 11]],
+  30: [7, [5, 7, 8, 9, 10, 11]],
+  31: [7, [6, 7, 8, 9]],
+  32: [9, [9, 11]],
+  33: [9, [9, 11]],
+  34: [6, [5, 7, 8, 9, 11]],
+  35: [7, [7, 8, 9, 11]],
+  36: [9, [10, 11]]
 };
 /** The column of the drawing that comes in a column of the left half. */
 const feminineColumn = (row: number, x: number): number => {
@@ -1103,11 +1102,7 @@ const feminineColumn = (row: number, x: number): number => {
   if (!columns.length || x >= from + columns.length) {
     return x;
   }
-  return x >= from
-    ? columns[x - from]
-    : row === HIPS_TOP
-      ? x
-      : x - (from - columns[0]);
+  return x >= from ? columns[x - from] : x - (from - columns[0]);
 };
 
 const feminineFit =
@@ -1125,10 +1120,14 @@ const feminineFit =
   };
 
 /**
- * What a feminine head loses to be smaller, on the normal body: rows of the
- * crown and under the eyes, and a column on each side, off the eyes.
+ * Hair, faces and hoods are drawn on the masculine head. On a feminine one
+ * they lose rows of the crown and a column on each side, off the eyes, and go
+ * a row up: the row under the mouth comes twice. Rows and columns are the
+ * ones of the normal body.
  */
-const HEAD_ROWS = [5, 7, 15];
+const HEAD_FIT = { lost: [5, 7], twice: [19] };
+/** The goblin's head has no feminine drawing: it gets smaller with the rest. */
+const GOBLIN_HEAD_FIT = { lost: [5, 7, 15], twice: [] };
 const HEAD_COLUMNS: Record<View, [number, number]> = {
   face: [13, 18],
   dos: [13, 18],
@@ -1136,32 +1135,58 @@ const HEAD_COLUMNS: Record<View, [number, number]> = {
 };
 /** First row of the shoulders, on the normal body. */
 const SHOULDERS_ROW = 22;
+/** What is worn on the shoulders or under them, not on the head. */
+const TORSO_LAYERS = [BODY, UNDERWEAR, ...GARMENTS];
 
-/** A smaller head, with everything on it: hair, face, hat or hood. */
-const smallerHead = function (g: LayeredGrid, dy: number, view: View): void {
+/**
+ * A smaller head, with everything on it: hair, face, hat or hood. The body
+ * and the clothes stay as they are when the body is `drawn` with that head.
+ */
+const smallerHead = function (
+  g: LayeredGrid,
+  dy: number,
+  view: View,
+  { lost, twice }: { lost: number[]; twice: number[] },
+  drawn: boolean
+): void {
+  const kept = (p: Pixel) => drawn && TORSO_LAYERS.includes(p.layer);
+  const chin = CHIN.row + dy;
   const [left, right] = HEAD_COLUMNS[view];
-  for (let y = 0; y <= CHIN.row + dy; y++) {
-    const row = g[y];
-    g[y] = [
+  const head = g.slice(0, chin + 1).flatMap((cells, y) => {
+    const row = cells.map((cell) => cell.filter((p) => !kept(p)));
+    const narrow = [
       [],
       ...row.slice(0, left),
       ...row.slice(left + 1, right),
       ...row.slice(right + 1),
       []
     ];
+    const copies = lost.includes(y - dy) ? 0 : twice.includes(y - dy) ? 2 : 1;
+    return Array.from({ length: copies }, (_, copy) =>
+      narrow.map((cell) =>
+        // The shade under a jaw comes once, on its last row.
+        cell.map((p) =>
+          copy < copies - 1 && p.layer === BODY && p.c === "j"
+            ? { ...p, c: "u" }
+            : p
+        )
+      )
+    );
+  });
+  while (head.length <= chin) {
+    head.unshift(emptyRow());
   }
-  for (const row of HEAD_ROWS) {
-    // The rows above come down: the ones under it keep their place.
-    g.splice(row + dy, 1);
-    g.unshift(emptyRow());
-  }
+  head.splice(0, head.length - chin - 1);
+  head.forEach((row, y) => {
+    g[y] = row.map((cell, x) => [...g[y][x].filter(kept), ...cell]);
+  });
 };
 
 /** Long hair falls behind the shoulders and the arms, which stay visible. */
 const hairBehindArms = function (g: LayeredGrid, chest: number): void {
   for (let y = SHOULDERS_ROW + chest; y < CREATOR_HEIGHT; y++) {
     g[y] = g[y].map((cell) =>
-      cell.some((p) => [BODY, UNDERWEAR, ...GARMENTS].includes(p.layer))
+      cell.some((p) => TORSO_LAYERS.includes(p.layer))
         ? cell.filter((p) => p.layer !== "cheveux")
         : cell
     );
@@ -1499,9 +1524,8 @@ type Sleeve = (y: number, shaded: boolean) => string;
 const showHands = function (
   g: LayeredGrid,
   bare: LayeredGrid,
-  wide: boolean
+  limit: number
 ): void {
-  const limit = wide ? 7 : 9;
   for (const left of [true, false]) {
     const xs = Array.from({ length: limit + 1 }, (_, i) =>
       left ? i : CREATOR_WIDTH - 1 - i
@@ -2229,6 +2253,8 @@ export const buildFrame = function (
     walk && side && body.element.frames.length > 2 * CREATOR_FRAMES;
   paint(g, body.element, BODY, drawnWalk ? f + 1 : 0, 0, 0);
   const soles = side ? bottomRow(g) : feet(g);
+  // The last column of the left arm: feminine hips start a pixel sooner.
+  const armLimit = (body.wide ? 7 : 9) - (body.feminine ? 1 : 0);
   const fit =
     body.feminine && !side ? feminineFit(body.chest, py, body.wide) : undefined;
   const large = body.wide ? "-large" : "";
@@ -2271,7 +2297,7 @@ export const buildFrame = function (
   // The hands first: they are found by looking up from the feet, before the
   // legs move or trousers hide them.
   if (walk && !side && f % 4) {
-    swing(g, body.wide, f > 4);
+    swing(g, armLimit, f > 4);
   }
   const bareArms = g.map((row) => row.slice());
   if (trousers && !side) {
@@ -2284,7 +2310,7 @@ export const buildFrame = function (
       trousersShift(py),
       fit
     );
-    showHands(g, bareArms, body.wide);
+    showHands(g, bareArms, armLimit);
   }
   if (legs && !side) {
     // Before the walk, which then moves the boots with the feet.
@@ -2338,7 +2364,7 @@ export const buildFrame = function (
     // A cape hides the hands from the back, and the shoulders.
     const cape = outfit && !legs?.sleeves;
     if (view === "face" || (view === "dos" && !cape)) {
-      showHands(g, bareArms, body.wide);
+      showHands(g, bareArms, armLimit);
     } else if (drawnWalk) {
       const sleeve: Sleeve | undefined = !cape
         ? sleeveOf(worn, shift)
@@ -2441,7 +2467,14 @@ export const buildFrame = function (
     if (view === "face") {
       hairBehindArms(g, cy);
     }
-    smallerHead(g, hy, view);
+    const goblin = state.race === "gobelin";
+    smallerHead(
+      g,
+      hy,
+      view,
+      goblin ? GOBLIN_HEAD_FIT : HEAD_FIT,
+      !goblin && !side
+    );
   }
 
   if (drawnWalk) {

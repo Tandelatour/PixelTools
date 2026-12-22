@@ -84,13 +84,13 @@ describe("Character creator", () => {
           (cell) => cell.length
         ).length
     );
-    expect(widths[1]).toBe(widths[0] - 4);
+    expect(widths[1]).toBe(widths[0] - 2);
     expect(widths[2]).toBeLessThan(widths[0]);
     // Her head is smaller, and long hair stays behind her arms.
     const top = (g: LayeredGrid) => g.findIndex((r) => r.some((c) => c.length));
     const bald = { ...woman, cheveux: NONE };
     expect(top(buildFrame(bald, library, 0))).toBe(
-      top(buildFrame({ ...state, cheveux: NONE }, library, 0)) + 3
+      top(buildFrame({ ...state, cheveux: NONE }, library, 0)) + 1
     );
     const long = buildFrame(
       { ...woman, cheveux: "cheveux/longue-criniere" },

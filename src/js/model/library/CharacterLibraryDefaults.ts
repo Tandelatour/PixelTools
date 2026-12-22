@@ -208,31 +208,56 @@ const SIDE_BASE = [
   "............aaaaaaaaa...........",
   "................................"
 ];
-// The feminine body, rows 16 to 34 (left half, mirrored), after Tan's model:
-// a finer jaw, narrow shoulders, slim arms along the body, and a waist well
-// inside the hips.
+// The feminine body, rows 3 to 46 (left half, mirrored), drawn by Tan: a
+// smaller head with a pointed chin, round narrow shoulders, slim arms off the
+// torso, a waist and hips.
 const FEMALE_BODY: Mask = {
-  y: 16,
+  y: 3,
   r: [
-    "........aa......",
-    ".........a......",
-    ".........aa.....",
-    "..........aa....",
-    "...........aa...",
+    "................",
     "............aaaa",
-    "..........aa....",
+    "...........aa...",
+    "..........a.....",
+    ".........a......",
+    ".........a......",
+    ".........a......",
+    ".........a......",
+    "........aa......",
+    "........a.......",
+    "........a.......",
+    "........a.......",
+    ".........a......",
+    ".........a......",
+    "..........a.....",
+    "...........a....",
+    "............a...",
+    "...........aaa..",
+    "..........aa..aa",
     ".........a......",
     "........a.......",
     "........a..a....",
-    "........a..a....",
-    "........a..a....",
-    "........a..aa...",
-    "........a..aa...",
-    ".......a...a....",
-    ".......a...a....",
-    "......a...a.....",
-    "......a...a.....",
-    "......a...a....."
+    ".......a..aa....",
+    ".......a..aa....",
+    ".......a..aa....",
+    ".......a..aa....",
+    ".......a..aa....",
+    ".......a..aa....",
+    ".......a..a.....",
+    "......a..a......",
+    ".....a...a......",
+    "......a..a......",
+    ".......aaa....aa",
+    ".........a....a.",
+    "..........a...a.",
+    "..........a...a.",
+    "..........a...a.",
+    "..........a...a.",
+    "..........a...a.",
+    "..........a...a.",
+    "..........a...a.",
+    ".........a....a.",
+    ".........a....a.",
+    ".........aaaaaa."
   ]
 };
 // Row 21 of a widened body, which closes the shoulders around the neck.
@@ -1350,12 +1375,10 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
   }
   if (female) {
     // Slim arms: the light on their inner side, or they would be all shade.
-    const inner = wide ? 8 : 10;
     for (let y = 24; y <= 31; y++) {
+      const inner = g[y].indexOf("a", g[y].indexOf("a") + 1) - 1;
       for (const x of [inner, LIBRARY_WIDTH - 1 - inner]) {
-        if (g[y][x] === "j") {
-          g[y][x] = "u";
-        }
+        g[y][x] = "u";
       }
     }
   } else {
