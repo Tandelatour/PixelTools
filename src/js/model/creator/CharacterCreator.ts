@@ -1792,7 +1792,10 @@ const wearHood = function (
       ) {
         return;
       }
-      const rim = cloth[y][x - 1] || cloth[y][x + 1] ? RIM_SHADOW : 0;
+      // The beard covers the edge of the hood: no shadow from it.
+      const over = y >= JAW_ROW - 1 + dy && face.layer === "barbe";
+      const rim =
+        !over && (cloth[y][x - 1] || cloth[y][x + 1]) ? RIM_SHADOW : 0;
       const alpha = Math.min(1, (HOOD_SHADOW[y - dy] ?? 0) + rim);
       row[x] = row[x].filter((p) => p.layer !== HOOD);
       if (alpha > 0) {
