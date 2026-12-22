@@ -1720,7 +1720,7 @@ const outlineBeard = function (g: LayeredGrid, from: number, dy: number): void {
           next &&
           !isBeard(next) &&
           !onFace &&
-          top(next) !== HOOD_SHADOW_COLOR.toLowerCase() &&
+          top(next) !== OUTLINE &&
           !FACE_AFTER_EYES.includes(layer ?? "")
         ) {
           edge.add(next);
@@ -1863,7 +1863,15 @@ const wearHood = function (
     squareBeard(g, dx, dy, view);
   }
   paint(g, hood, HOOD, 0, dx, dy);
-  const dark = HOOD_SHADOW_COLOR.toLowerCase();
+  // The inside is as dark as the outlines, not darker. It keeps its own
+  // color here, not the outline's letter, to be told from the hood's edge.
+  const dark = OUTLINE;
+  const drawn = HOOD_SHADOW_COLOR.toLowerCase();
+  g.forEach((row, y) => {
+    g[y] = row.map((cell) =>
+      cell.map((p) => (p.c === drawn ? { ...p, c: dark } : p))
+    );
+  });
   const chin = CHIN.row + dy;
   g.forEach((row, y) => {
     const inHood = row.map((cell) => cell.some((p) => p.layer === HOOD));

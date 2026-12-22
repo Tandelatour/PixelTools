@@ -357,6 +357,7 @@ describe("Character creator", () => {
     const mage = chooseInState(state, groups, "tenue", "tenue/mage");
     for (const barbe of ["barbe/courte", "barbe/longue"]) {
       const g = buildFrame({ ...mage, barbe }, library, 0);
+      const visible = (y: number, x: number) => g[y][x][g[y][x].length - 1];
       const layers = (y: number) =>
         g[y].slice(8, 24).map((cell) => cell[cell.length - 1]?.layer);
       for (const y of [17, 18, 19]) {
@@ -365,6 +366,9 @@ describe("Character creator", () => {
           ...Array(12).fill("barbe"),
           ...Array(2).fill("capuche")
         ]);
+        // As dark as the outlines, then see-through beside the face.
+        expect(visible(y, 8).c).toBe("#2e1816");
+        expect(visible(y, 9).c).toMatch(/^rgba\(46, 24, 22, 0\.75\)$/);
       }
     }
   });
