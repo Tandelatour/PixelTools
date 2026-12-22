@@ -1348,7 +1348,17 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
       g[20][x] = "k";
     }
   }
-  if (!female) {
+  if (female) {
+    // Slim arms: the light on their inner side, or they would be all shade.
+    const inner = wide ? 8 : 10;
+    for (let y = 24; y <= 31; y++) {
+      for (const x of [inner, LIBRARY_WIDTH - 1 - inner]) {
+        if (g[y][x] === "j") {
+          g[y][x] = "u";
+        }
+      }
+    }
+  } else {
     const [x0, x1] = torso(wide);
     g[26][x0 + 1] = "k";
     g[26][x1 - 1] = "k";

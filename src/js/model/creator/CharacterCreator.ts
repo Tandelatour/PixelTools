@@ -1124,6 +1124,50 @@ const feminineFit =
     return [...left, ...left.map((x) => CREATOR_WIDTH - 1 - x).reverse()];
   };
 
+/**
+ * What a feminine head loses to be smaller, on the normal body: rows of the
+ * crown and under the eyes, and a column on each side, off the eyes.
+ */
+const HEAD_ROWS = [5, 7, 15];
+const HEAD_COLUMNS: Record<View, [number, number]> = {
+  face: [13, 18],
+  dos: [13, 18],
+  cote: [9, 15]
+};
+/** First row of the shoulders, on the normal body. */
+const SHOULDERS_ROW = 22;
+
+/** A smaller head, with everything on it: hair, face, hat or hood. */
+const smallerHead = function (g: LayeredGrid, dy: number, view: View): void {
+  const [left, right] = HEAD_COLUMNS[view];
+  for (let y = 0; y <= CHIN.row + dy; y++) {
+    const row = g[y];
+    g[y] = [
+      [],
+      ...row.slice(0, left),
+      ...row.slice(left + 1, right),
+      ...row.slice(right + 1),
+      []
+    ];
+  }
+  for (const row of HEAD_ROWS) {
+    // The rows above come down: the ones under it keep their place.
+    g.splice(row + dy, 1);
+    g.unshift(emptyRow());
+  }
+};
+
+/** Long hair falls behind the shoulders and the arms, which stay visible. */
+const hairBehindArms = function (g: LayeredGrid, chest: number): void {
+  for (let y = SHOULDERS_ROW + chest; y < CREATOR_HEIGHT; y++) {
+    g[y] = g[y].map((cell) =>
+      cell.some((p) => [BODY, UNDERWEAR, ...GARMENTS].includes(p.layer))
+        ? cell.filter((p) => p.layer !== "cheveux")
+        : cell
+    );
+  }
+};
+
 /** A top without sleeves: nothing is drawn on the arms. */
 const isSleeveless = (piece: LibraryElement): boolean =>
   piece.frames[0].every((row) => !/[^.]/.test(row.slice(0, 10)));
@@ -2391,6 +2435,13 @@ export const buildFrame = function (
     const element = piece(state[slug] ?? NONE);
     const hips = element && CharacterLibrary.anchorOf(element) === "hips";
     paint(g, element, slug, 0, hips ? px : hx, hips ? py : hy);
+  }
+
+  if (body.feminine) {
+    if (view === "face") {
+      hairBehindArms(g, cy);
+    }
+    smallerHead(g, hy, view);
   }
 
   if (drawnWalk) {

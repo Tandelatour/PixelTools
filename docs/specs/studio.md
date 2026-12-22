@@ -30,7 +30,7 @@ character library.
   category the user added becomes one more choice, with "None".
 - `studio.creator-choices` The creator picks the race, silhouette
   (masculine, or feminine: narrow shoulders, a marked waist, wider hips and
-  a finer jaw), build (human: normal, short, wide, or short and wide), chest
+  a smaller head, with long hair behind the arms), build (human: normal, short, wide, or short and wide), chest
   (none, 1, 2 or 3), skin, hair and its color, eyes, eyebrows, mouth,
   beard, ears, nose, cheeks, glasses and underwear color. Every choice is
   open to every body: no piece depends on the silhouette, and the clothes take its

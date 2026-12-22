@@ -86,6 +86,24 @@ describe("Character creator", () => {
     );
     expect(widths[1]).toBe(widths[0] - 4);
     expect(widths[2]).toBeLessThan(widths[0]);
+    // Her head is smaller, and long hair stays behind her arms.
+    const top = (g: LayeredGrid) => g.findIndex((r) => r.some((c) => c.length));
+    const bald = { ...woman, cheveux: NONE };
+    expect(top(buildFrame(bald, library, 0))).toBe(
+      top(buildFrame({ ...state, cheveux: NONE }, library, 0)) + 3
+    );
+    const long = buildFrame(
+      { ...woman, cheveux: "cheveux/longue-criniere" },
+      library,
+      0
+    );
+    long.slice(22).forEach((row) =>
+      row.forEach((cell) => {
+        if (cell.some((p) => p.layer === "corps")) {
+          expect(cell.some((p) => p.layer === "cheveux")).toBe(false);
+        }
+      })
+    );
   });
 
   it("wears a top without sleeves from every side, arms bare", () => {
