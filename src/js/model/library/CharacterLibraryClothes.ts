@@ -30,6 +30,8 @@ type Colors = Record<string, string>;
 /** First row of the drawing, then its left half, row by row. */
 type Half = { y: number; r: string[] };
 type Garment = { name: string; colors: Colors; front: Half };
+/** Tops without sleeves have their own back; the creator makes their side. */
+type Sleeveless = Garment & { back: string[] };
 
 const TOPS: Garment[] = [
   {
@@ -306,6 +308,57 @@ const TROUSERS: Garment[] = [
   }
 ];
 
+const TANK_BODY = "...........tmmmm";
+const SLEEVELESS: Sleeveless[] = [
+  {
+    name: "Débardeur court",
+    colors: { t: "#3A4355", m: "#5B6B7F", l: "#8494A9" },
+    front: {
+      y: 22,
+      r: [
+        "............m...",
+        "............m...",
+        "............mm..",
+        "...........tmmtt",
+        "...........tmlmm",
+        "...........tmmmm",
+        "...........ttmmt",
+        "...........ttttt"
+      ]
+    },
+    back: [
+      "............m...",
+      "............m...",
+      "............mmmm",
+      ...Array.from({ length: 4 }, () => TANK_BODY),
+      "...........ttttt"
+    ]
+  },
+  {
+    name: "Débardeur",
+    colors: { t: "#322421", m: "#3A4355", l: "#5B6B7F" },
+    front: {
+      y: 22,
+      r: [
+        "............mm..",
+        "............mm..",
+        "............mmm.",
+        TANK_BODY,
+        "...........tmlmm",
+        TANK_BODY,
+        TANK_BODY,
+        ...Array.from({ length: 4 }, () => TANK_BODY)
+      ]
+    },
+    back: [
+      "............mm..",
+      "............mm..",
+      "............mmmm",
+      ...Array.from({ length: 8 }, () => TANK_BODY)
+    ]
+  }
+];
+
 /**
  * A hood with its cowl, draped on the shoulders. Its inside is black (d),
  * over the brow and on both sides of the face; the creator fades it on the
@@ -566,6 +619,10 @@ export const getClothes = (): LibraryElement[] => [
       sideOf(front, true),
       sideOf(front, false)
     ])
+  ]),
+  ...SLEEVELESS.flatMap(({ name, colors, front, back }) => [
+    element(TOP_CATEGORY, name, colors, front.y, [mirrored(front.r)]),
+    element(TOP_CATEGORY, name + " (dos)", colors, front.y, [mirrored(back)])
   ]),
   ...TROUSERS.map(({ name, colors, front }) =>
     element(TROUSERS_CATEGORY, name, colors, front.y, [mirrored(front.r)])

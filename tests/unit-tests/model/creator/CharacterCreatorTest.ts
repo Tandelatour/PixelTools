@@ -69,21 +69,36 @@ describe("Character creator", () => {
     const woman = chooseInState(state, groups, "epaules", "etroites");
     expect(woman.poitrine).toBe("2");
     expect(woman.yeux).toBe("yeux/longs-cils");
-    expect(woman.bouche).toBe("bouche/levres");
+    expect(woman.bouche).toBe("bouche/sourire");
+    expect(woman.haut).toBe("haut/debardeur-court");
     expect(chooseInState(woman, groups, "epaules", "larges")).toEqual(state);
     // A choice made by the user stays.
     const own = { ...state, yeux: "yeux/joyeux" };
     expect(chooseInState(own, groups, "epaules", "etroites").yeux).toBe(
       "yeux/joyeux"
     );
-    const tops = { ...woman, cheveux: NONE, haut: "haut/gilet" };
-    for (const s of [{ ...woman, cheveux: NONE }, tops]) {
-      const colors = mergedColors(buildFrame(s, library, 0), creatorPalette(s));
-      // The background shows between the arm and the waist.
-      expect(colors[29][10]).toBe("");
-      expect(colors[29][21]).toBe("");
-      expect(colors[29][8]).not.toBe("");
-      expect(colors[29][12]).not.toBe("");
+    // Her arms are inside the ones of the other body, on the chest.
+    const widths = [state, woman, { ...woman, haut: "haut/gilet" }].map(
+      (s) =>
+        buildFrame({ ...s, cheveux: NONE }, library, 0)[27].filter(
+          (cell) => cell.length
+        ).length
+    );
+    expect(widths[1]).toBe(widths[0] - 4);
+    expect(widths[2]).toBeLessThan(widths[0]);
+  });
+
+  it("wears a top without sleeves from every side, arms bare", () => {
+    for (const direction of ["face", "dos", "gauche", "droite"]) {
+      for (const anim of ["attente", "marche"]) {
+        const s = { ...state, direction, anim, haut: "haut/debardeur" };
+        const g = buildFrame(s, library, 2);
+        const worn = (cell: LayeredGrid[number][number]) =>
+          cell.some((p) => p.layer === "haut");
+        expect(g.flat().filter(worn).length).toBeGreaterThan(12);
+        // No cloth on the hands.
+        expect(g.slice(34).flat().some(worn)).toBe(false);
+      }
     }
   });
 
@@ -320,7 +335,7 @@ describe("Character creator", () => {
       (groups.find((group) => group.key === key)?.choices ?? [])
         .map((choice) => choice.value)
         .filter((value) => value !== NONE);
-    expect(ids("haut").length).toBe(6);
+    expect(ids("haut").length).toBe(8);
     expect(ids("pantalon").length).toBe(4);
     for (const [race, taille] of [
       ["humain", "normal"],

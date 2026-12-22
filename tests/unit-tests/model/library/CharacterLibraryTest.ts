@@ -34,8 +34,11 @@ describe("Character library", () => {
       if (["Tenue", "Haut", "Pantalon", "Capuche"].includes(element.category)) {
         const roles: string[] = Object.values(CHARACTER_ROLE_COLORS);
         expect(
-          Object.values(element.legend).filter((color) => roles.includes(color))
-        ).toEqual(["#030408"]);
+          Object.values(element.legend).filter(
+            // A top without sleeves has no outline of its own.
+            (color) => color !== "#030408" && roles.includes(color)
+          )
+        ).toEqual([]);
       } else {
         Object.values(element.legend).forEach((color) =>
           expect(Object.values(CHARACTER_ROLE_COLORS)).toContain(color)

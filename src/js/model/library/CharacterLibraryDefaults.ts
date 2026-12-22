@@ -20,7 +20,7 @@ import { SIDE_WALK, SIDE_WALK_ARMS } from "./CharacterSideWalk";
  *
  * Letters, in the "role" colors (see CHARACTER_ROLE_COLORS):
  * a outline, u j k skin (base, shade, dark), r cheeks, p mouth, w white,
- * s z cloth (base, shade), H h o hair (base, shade, dark). Hair and beards
+ * s z cloth (base, shade), H h o L hair (base, shade, dark, light). Hair and beards
  * get the outline on their outer edge (see outlined).
  */
 
@@ -41,7 +41,8 @@ export const CHARACTER_ROLE_COLORS: Record<string, string> = {
   z: "#744DC2",
   H: "#AF6B26",
   h: "#82420F",
-  o: "#4B1A01"
+  o: "#4B1A01",
+  L: "#DC9757"
 };
 
 /**
@@ -207,41 +208,33 @@ const SIDE_BASE = [
   "............aaaaaaaaa...........",
   "................................"
 ];
-// The feminine body, rows 16 to 41 (left half, mirrored): a finer jaw, narrow
-// sloping shoulders, a waist well inside the hips, and thighs that touch. "-"
-// is a hole: the background seen between the waist and the arm.
+// The feminine body, rows 16 to 34 (left half, mirrored), after Tan's model:
+// a finer jaw, narrow shoulders, slim arms along the body, and a waist well
+// inside the hips.
 const FEMALE_BODY: Mask = {
   y: 16,
   r: [
     "........aa......",
+    ".........a......",
     ".........aa.....",
-    "..........a.....",
-    "...........a....",
-    "............aa..",
-    "...........a.aaa",
-    ".........aa.....",
+    "..........aa....",
+    "...........aa...",
+    "............aaaa",
+    "..........aa....",
+    ".........a......",
     "........a.......",
-    ".......a........",
-    ".......a..a.....",
+    "........a..a....",
+    "........a..a....",
+    "........a..a....",
+    "........a..aa...",
+    "........a..aa...",
+    ".......a...a....",
+    ".......a...a....",
     "......a...a.....",
-    "......a..aa.....",
-    "......a..a-a....",
-    "......a..a-a....",
-    "......a..a-a....",
-    "......a..aa.....",
-    "......a..aa.....",
-    "......a..a......",
-    "......a..a......",
-    ".......aaa......",
-    ".........a.....a",
-    ".........a.....a",
-    ".........a.....a",
-    "..........a....a",
-    "..........a...a.",
-    "..........a...a."
+    "......a...a.....",
+    "......a...a....."
   ]
 };
-const HOLE = "-";
 // Row 21 of a widened body, which closes the shoulders around the neck.
 const WIDE_ROW_21 = {
   male: ".......aaaaa.aaaaaa.aaaaa.......",
@@ -686,40 +679,6 @@ const HAIR: Record<string, Mask> = {
       ".....o.........."
     ]
   },
-  "Crinière ondulée": {
-    y: 1,
-    r: [
-      "...........ooooo",
-      ".........ooHHHHh",
-      ".......ooHHHHHHh",
-      "......oHHHHHHHhH",
-      ".....oHHHHHHHhHH",
-      ".....oHHHHHHhHHo",
-      "....oHHHHHHhHoo.",
-      "....oHHHHHhooo..",
-      "....oHHHHho.....",
-      "...oHHHHho......",
-      "...oHhHHo.......",
-      "...oHhHo........",
-      "..oHHhHo........",
-      "..oHHhHo........",
-      "..oHhHHo........",
-      "...ohHHo........",
-      "...oHHhoo.......",
-      "..oHHhHHo.......",
-      "..oHhHHHHo......",
-      "..oHhHHhHo......",
-      "...oHHhHHo......",
-      "...oHhHHo.......",
-      "..oHHhHo........",
-      "..oHhHHo........",
-      "...ohHHo........",
-      "...oHHho........",
-      "....ohHo........",
-      "....oHho........",
-      ".....oo........."
-    ]
-  },
   "Queue haute": {
     y: 1,
     r: [
@@ -747,77 +706,78 @@ const HAIR: Record<string, Mask> = {
       "...oho..........................",
       "....o..........................."
     ]
+  },
+  "Grande mèche": {
+    y: 2,
+    r: [
+      "............aaaaaaaa............",
+      "..........aaHHHHHHHHaa..........",
+      ".........aHHHHHHHHHHHHa.........",
+      "........aHHHHHHHHHHHHHHa........",
+      ".......aHHLLLHHHHHHooHHHa.......",
+      ".......aHLLLLHLHHHo..ohHa.......",
+      "......aHHHHHHHHHHo....oHHa......",
+      "......aHHHHHHHHHo.....oHHa......",
+      "......aHHHHHHHHo......oHHa......",
+      ".....ahHHHHHHHo.......oHHa......",
+      "....aHHHHHHHoo........oHHa......",
+      ".....ahHHhoo..........oHHa......",
+      "......aaoo............oHHa......",
+      "......ahHo............ohHa......",
+      ".....ahHHo............oHHa......",
+      "....ahHHHo............oHHa......",
+      "....aaahHo............oHHHa.....",
+      "......ahHhoo........oohHHHa.....",
+      "......ahHHhoo......oohhHHHa.....",
+      ".....ahHHHhaa......aahhHHHHa....",
+      "....ahHHhHa..........ahHHaaa....",
+      "....aaahHa............ahHHa.....",
+      "......ahHa............ahHHa.....",
+      "......ahHHa..........ahhHa......",
+      "......ahhHa..........ahHHa......",
+      ".......ahHa..........ahha.......",
+      "........aa............aa........"
+    ]
+  },
+  "Longue crinière": {
+    y: 2,
+    r: [
+      "............aaaaaaaa............",
+      "..........aaHHHHHHHHaa..........",
+      ".........aHHHHHHHHHHHHa.........",
+      "........aHHHHHHHHHHHHHHa........",
+      ".......aHHhLLHHHHHHooHHHa.......",
+      ".......aHHHLLLHHHHo..ohHHa......",
+      "......aHHhHHHHHHHo....oHHa......",
+      "......aHhHHHHHHHo.....oHHa......",
+      ".....ahHhHHHHHHo......oHHHa.....",
+      ".....aHhHHHHHoo.......ohHHa.....",
+      "....ahHhHHhoo.........ohHHa.....",
+      "....aHHhoo............ohHHa.....",
+      "....aHHho.............ohHHa.....",
+      "....ahHHo.............ohHHHa....",
+      ".....ahHo.............oohHHa....",
+      ".....ahHHo............oohHHHa...",
+      ".....aHHHoo..........oohHHHHa...",
+      "....ahHHhhoo........oohhHhHHa...",
+      "....aHHHhhhoo......oohhhHhHa....",
+      "...ahHHahhhaa......aahhaHHa.....",
+      "...aHHHahhha........ahhahHHa....",
+      "...aHHhahha..........ahhahHHa...",
+      "...ahHHHaa............aahHHHa...",
+      "....ahHhha............ahHhHHa...",
+      ".....aHHha............ahhHHha...",
+      ".....ahHha............ahHHha....",
+      "....ahHHa..............ahHha....",
+      "....ahHha..............ahha.....",
+      ".....ahha...............aa......",
+      "......aa........................"
+    ]
   }
 };
 
 /** Hair seen from the side (facing right) and the back, outline included. */
 const HAIR_VIEWS: Record<string, Mask> = {
-  "Crinière ondulée (côté)": {
-    y: 1,
-    r: [
-      "...........aaaaaaaa.............",
-      ".........aaHHHHHHhhaa...........",
-      ".......aaHHHHHHHhHHHHa..........",
-      "......aHHHHHHHHhHHHHHHa.........",
-      ".....aHHHHHHHHhHHHHHHHa.........",
-      ".....aHHHHHHHhHHHHHHHoa.........",
-      "....aHHHHHHHhHHHHHHoo...........",
-      "....aHHhHHHhHHHHHoo.............",
-      "....aHHhHHhHHHHoo...............",
-      "...aHHhHHHhHHHo.................",
-      "...aHHhHHhHHHo..................",
-      "...aHhHHHhHHo...................",
-      "..aHHhHHHhHHo...................",
-      "..aHHhHHhHHHo...................",
-      "..aHhHHHhHHHo...................",
-      "...ahHHHhHHo....................",
-      "...aHHhHHhHHo...................",
-      "..aHHhHHHhHHo...................",
-      "..aHHhHHhHHHo...................",
-      "..aHhHHHhHHo....................",
-      "...ahHHhHHHo....................",
-      "...aHHhHHhHo....................",
-      "..aHHhHHhHHo....................",
-      "..aHhHHhHHo.....................",
-      "...ahHHhHHo.....................",
-      "...aHHhHHa......................",
-      "....ahHhHa......................",
-      ".....aaaa......................."
-    ]
-  },
-  "Crinière ondulée (dos)": {
-    y: 1,
-    r: [
-      "...........aaaaaaaaaa...........",
-      ".........aaHHHHHHHHHHaa.........",
-      ".......aaHHHHHHHHHHHHHHaa.......",
-      "......aHHHHHHHHHHHHHHHHHHa......",
-      ".....aHHHHHHHHHHHHHHHHHHHHa.....",
-      ".....ahHHhHHhHHhHHHhHHhHHha.....",
-      "....ahHHhHHhHHhHHHhHHhHHhHHa....",
-      "....ahHHhHHhHHhHHHhHHhHHhHHa....",
-      "....ahHHhHHhHHhHHHhHHhHHhHHa....",
-      "...aHHhHHhHHhHHhHHHhHHhHHhHHa...",
-      "...aHHhHHhHHhHHhHHHhHHhHHhHHa...",
-      "...aHHHhHHhHHhHHhHHHhHHhHHhHa...",
-      "..aHHHHhHHhHHhHHhHHHhHHhHHhHHa..",
-      "..aHHHHhHHhHHhHHhHHHhHHhHHhHHa..",
-      "..aHHHhHHhHHhHHhHHHhHHhHHhHHHa..",
-      "...aHHhHHhHHhHHhHHHhHHhHHhHHa...",
-      "...aHhHHhHHhHHhHHHhHHhHHhHHHa...",
-      "..aHHhHHhHHhHHhHHHhHHhHHhHHHHa..",
-      "..aHHhHHhHHhHHhHHHhHHhHHhHHHHa..",
-      "..aHHHhHHhHHhHHhHHHhHHhHHhHHHa..",
-      "...aHHhHHhHHhHHhHHHhHHhHHhHHa...",
-      "...aHHHhHHhHHhHHhHHHhHHhHHhHa...",
-      "....aHHhHHhHHhHHhHHHhHHhHHha....",
-      "....aHHhHHhHHhHHhHHHhHHhHHha....",
-      ".....aaHHhHHhHHhHHHhHHhHHaa.....",
-      ".......aahHHhHHhHHHhHHhaa.......",
-      ".........aaaHHhHHHhHaaa.........",
-      "............aaaaaaaa............"
-    ]
-  },
   "Queue haute (côté)": {
     y: 1,
     r: [
@@ -870,6 +830,133 @@ const HAIR_VIEWS: Record<string, Mask> = {
       "..........................aHa...",
       "..........................aha...",
       "...........................a...."
+    ]
+  },
+  "Grande mèche (côté)": {
+    y: 1,
+    r: [
+      "...........aaaaaaaa.............",
+      ".........aaHHHHHHhhaa...........",
+      ".......aaHHHHHHHhHHHHa..........",
+      "......aHHHHHHHHhHHHHHHa.........",
+      ".....aHHLLLLLHhHHHHHHHa.........",
+      ".....aHHLLLLHhHHHHHHHoa.........",
+      "....aHHHHHHHhHHHHHHoo...........",
+      "....aHHhHHHhHHHHHoo.............",
+      "....aHHhHHhHHHHoo...............",
+      "...aHHhHHHhHHHo.................",
+      "...aHHhHHhHHHo..................",
+      "...aHhHHHhHHo...................",
+      "..aHHhHHHhHHo...................",
+      "..aHHhHHhHHHo...................",
+      "..aHhHHHhHHHo...................",
+      "...ahHHHhHHo....................",
+      "...ahHHhHHHo....................",
+      "...aHHhHHhHo....................",
+      "..aHHhHHhHHo....................",
+      "..aHhHHhHHo.....................",
+      "...ahHHhHHo.....................",
+      "...aHHhHHa......................",
+      "....ahHhHa......................",
+      ".....aaaa......................."
+    ]
+  },
+  "Grande mèche (dos)": {
+    y: 2,
+    r: [
+      "............aaaaaaaa............",
+      "..........aaHHHHHHHHaa..........",
+      ".........aHHHHHHHHHHHHa.........",
+      "........aHHHHHHHHHHHHHHa........",
+      ".......aHHLLLLLHHHHHHHHHa.......",
+      ".......aHHHLLLLHHHHHHHHHa.......",
+      "......aHhHHhHHhHHHhHHhHHha......",
+      "......aHhHHhHHhHHHhHHhHHha......",
+      "......aHHhHHhHHhHHHhHHhHHa......",
+      "......aHHhHHhHHhHHHhHHhHHha.....",
+      "......ahHHhHHhHHhHHHhHHhHHha....",
+      "......ahHHhHHhHHhHHHhHHhHHa.....",
+      "......ahHHhHHhHHhHHHhHHhHa......",
+      "......aHHhHHhHHhHHHhHHhHHa......",
+      "......aHHhHHhHHhHHHhHHhHHha.....",
+      "......aHhHHhHHhHHHhHHhHHhHHa....",
+      ".....aHHhHHhHHhHHHhHHhHHhHaa....",
+      ".....aHHhHHhHHhHHHhHHhHHha......",
+      ".....ahHHhHHhHHhHHHhHHhHHa......",
+      "....aHhHHhHHhHHhHHHhHHhHHha.....",
+      "....aHHhHHhHHhHHhHHHhHHhHHha....",
+      ".....aHhHHhHHhHHhHHHhHHhHHa.....",
+      ".....aahHHhHHhHHhHHHhHHhHa......",
+      ".......aahHHhHHhHHHhHHhaa.......",
+      ".........aaahHHhHHHhaaa.........",
+      "............aaaaaaaa............"
+    ]
+  },
+  "Longue crinière (côté)": {
+    y: 1,
+    r: [
+      "...........aaaaaaaa.............",
+      ".........aaHHHHHHhhaa...........",
+      ".......aaHHHHHHHhHHHHa..........",
+      "......aHHHHHHHHhHHHHHHa.........",
+      ".....aHHLLLLLHhHHHHHHHa.........",
+      ".....aHHLLLLHhHHHHHHHoa.........",
+      "....aHHHHHHHhHHHHHHoo...........",
+      "....aHHhHHHhHHHHHoo.............",
+      "....aHHhHHhHHHHoo...............",
+      "...aHHhHHHhHHHo.................",
+      "...aHHhHHhHHHo..................",
+      "...aHhHHHhHHo...................",
+      "..aHHhHHHhHHo...................",
+      "..aHHhHHhHHHo...................",
+      "..aHhHHHhHHHo...................",
+      "...ahHHHhHHo....................",
+      "...aHHhHHhHHo...................",
+      "..aHHhHHHhHHo...................",
+      "..aHHhHHhHHHo...................",
+      "..aHhHHHhHHo....................",
+      "...ahHHhHHHo....................",
+      "...aHHhHHhHo....................",
+      "..aHHhHHhHHo....................",
+      "..aHhHHhHHo.....................",
+      "...ahHHhHHo.....................",
+      "...aHHhHHa......................",
+      "....ahHhHa......................",
+      ".....aaaa......................."
+    ]
+  },
+  "Longue crinière (dos)": {
+    y: 2,
+    r: [
+      "............aaaaaaaa............",
+      "..........aaHHHHHHHHaa..........",
+      ".........aHHHHHHHHHHHHa.........",
+      "........aHHHHHHHHHHHHHHa........",
+      ".......aHHLLLLLHHHHHHHHHa.......",
+      "......aHHHHLLLLHHHHHHHHHa.......",
+      "......aHhHHhHHhHHHhHHhHHha......",
+      "......aHhHHhHHhHHHhHHhHHha......",
+      ".....ahHHhHHhHHhHHHhHHhHHha.....",
+      ".....ahHHhHHhHHhHHHhHHhHHha.....",
+      ".....aHhHHhHHhHHhHHHhHHhHHha....",
+      ".....aHhHHhHHhHHhHHHhHHhHHha....",
+      ".....aHhHHhHHhHHhHHHhHHhHHha....",
+      "....aHhHHhHHhHHhHHHhHHhHHhHa....",
+      "....aHhHHhHHhHHhHHHhHHhHHha.....",
+      "...aHhHHhHHhHHhHHHhHHhHHhHa.....",
+      "...aHhHHhHHhHHhHHHhHHhHHhHa.....",
+      "...aHhHHhHHhHHhHHHhHHhHHhHHa....",
+      "....aHhHHhHHhHHhHHHhHHhHHhHa....",
+      ".....ahHHhHHhHHhHHHhHHhHHhHHa...",
+      "....aHHhHHhHHhHHhHHHhHHhHHhHa...",
+      "...aHHHhHHhHHhHHhHHHhHHhHHhHa...",
+      "...aHHHhHHhHHhHHhHHHhHHhHHhHa...",
+      "...aaHhHHhHHhHHhHHHhHHhHHhHa....",
+      ".....ahHHhHHhHHhHHHhHHhHHha.....",
+      ".....aaHhHHhHHhHHHhHHhHHhaa.....",
+      ".......aaHHhHHhHHHhHHhHaa.......",
+      ".........aaaHHhHHHhHaaa.........",
+      "............aaaaaaaa............"
     ]
   }
 };
@@ -1254,9 +1341,7 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
     }
     rows[21] = female ? WIDE_ROW_21.female : WIDE_ROW_21.male;
   }
-  const g = fillOutline(rows).map((r) =>
-    r.map((c) => (c === HOLE ? TRANSPARENT_CHAR : c))
-  );
+  const g = fillOutline(rows);
   // Shadow under the chin.
   for (let x = 12; x <= 19; x++) {
     if (g[20][x] !== "a") {
@@ -1387,7 +1472,7 @@ const eyesGrid = (style: string, closed: boolean): Grid => {
     both(g, 13, L + 1, "a");
     if (style === "Longs cils") {
       both(g, 13, L - 1, "a");
-      both(g, 14, L - 2, "a");
+      both(g, 12, L - 2, "a");
     }
     return g;
   }
@@ -1405,15 +1490,14 @@ const eyesGrid = (style: string, closed: boolean): Grid => {
       both(g, 13, L + 1, "a");
       break;
     case "Longs cils":
-      // A thick line of lashes, flicked up at the outer corner.
-      both(g, 10, L - 2, "a");
-      [L - 1, L, L + 1].forEach((x) => both(g, 11, x, "a"));
-      [12, 13].forEach((y) => {
-        both(g, y, L, "a");
+      // Large eyes: a thick line of lashes flicked up at the outer corner,
+      // over the white and a tall pupil.
+      both(g, 11, L - 2, "a");
+      [L - 1, L, L + 1].forEach((x) => both(g, 12, x, "a"));
+      [13, 14].forEach((y) => {
+        both(g, y, L, "w");
         both(g, y, L + 1, "a");
       });
-      g[12][L] = "w";
-      g[12][19] = "w";
       break;
     case "Joyeux":
       both(g, 12, L, "a");

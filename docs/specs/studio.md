@@ -34,8 +34,9 @@ character library.
   (none, 1, 2 or 3), skin, hair and its color, eyes, eyebrows, mouth,
   beard, ears, nose, cheeks, glasses and underwear color. Every choice is
   open to every body: no piece depends on the silhouette, and the clothes take its
-  shape. Choosing the feminine silhouette also gives a chest, wavy hair,
-  long lashes, thin eyebrows and full lips in place of the ones a masculine
+  shape. Choosing the feminine silhouette also gives a chest, long
+  wavy hair with a side lock, long lashes, thin eyebrows, a smile and a crop
+  top in place of the ones a masculine
   character starts with; going back takes them away. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
@@ -44,7 +45,7 @@ character library.
   or "Ermite" (brown robe with a rope belt). It has its own tab and layer,
   fits every body, is drawn for the front, back and side, and follows the
   walk and the breathing: hands stay out, the boots move with the feet. The
-  same tab has tops (shirt, vest, mail, armor, robe, doublet) and trousers
+  same tab has tops (shirt, vest, mail, armor, robe, doublet, tank tops) and trousers
   with their shoes, to combine; choosing one takes the full outfit off, and
   the other way round. Hoods go over anything and end in a cowl on the
   shoulders: the hair is hidden, and a shadow goes from black at the top of
