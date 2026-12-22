@@ -216,7 +216,7 @@ const backBody = function (element: LibraryElement): LibraryElement {
     };
     // The shoulders: the first row under the head as wide as them.
     const shoulders = g.findIndex(
-      (r, y) => y > NAPE && r.filter((c) => c === ink).length >= 10
+      (r, y) => y > NAPE && r.filter((c) => c === ink).length >= 8
     );
     if (shoulders > 0) {
       // The torso's sides, on the chest.

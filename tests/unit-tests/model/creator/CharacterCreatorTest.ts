@@ -65,6 +65,28 @@ describe("Character creator", () => {
     expect(colors[38][16]).toBe("");
   });
 
+  it("gives a feminine character her own shape, dressed or not", () => {
+    const woman = chooseInState(state, groups, "epaules", "etroites");
+    expect(woman.poitrine).toBe("2");
+    expect(woman.yeux).toBe("yeux/longs-cils");
+    expect(woman.bouche).toBe("bouche/levres");
+    expect(chooseInState(woman, groups, "epaules", "larges")).toEqual(state);
+    // A choice made by the user stays.
+    const own = { ...state, yeux: "yeux/joyeux" };
+    expect(chooseInState(own, groups, "epaules", "etroites").yeux).toBe(
+      "yeux/joyeux"
+    );
+    const tops = { ...woman, cheveux: NONE, haut: "haut/gilet" };
+    for (const s of [{ ...woman, cheveux: NONE }, tops]) {
+      const colors = mergedColors(buildFrame(s, library, 0), creatorPalette(s));
+      // The background shows between the arm and the waist.
+      expect(colors[29][10]).toBe("");
+      expect(colors[29][21]).toBe("");
+      expect(colors[29][8]).not.toBe("");
+      expect(colors[29][12]).not.toBe("");
+    }
+  });
+
   it("walks without sliding or hopping, from the front and the back", () => {
     for (const taille of ["normal", "petit", "gros", "trapu"]) {
       for (const direction of ["face", "dos"]) {

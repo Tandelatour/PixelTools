@@ -461,11 +461,11 @@ export const creatorGroups = function (
     },
     {
       key: "epaules",
-      label: "Shoulders",
+      label: "Silhouette",
       kind: "chips",
       choices: chips([
-        ["larges", "Broad"],
-        ["etroites", "Narrow"]
+        ["larges", "Masculine"],
+        ["etroites", "Feminine"]
       ])
     },
     {
@@ -638,10 +638,20 @@ export const fixState = function (
   return fixed;
 };
 
+/** What each silhouette starts with: the choice, masculine then feminine. */
+const SILHOUETTE_LOOKS: [string, string, string][] = [
+  ["poitrine", "0", "2"],
+  ["cheveux", NONE, "cheveux/criniere-ondulee"],
+  ["yeux", "yeux/ronds", "yeux/longs-cils"],
+  ["sourcils", "sourcils/normaux", "sourcils/fins"],
+  ["bouche", "bouche/petite", "bouche/levres"]
+];
+
 const isGoblinPiece = (id: string) => id.split("/")[1]?.startsWith("gobelin");
 
 /**
- * Change one choice. Choosing a race also fits the skin (goblins are green),
+ * Change one choice. Choosing a silhouette changes the chest, the hair and the
+ * face left as the other one starts with. Choosing a race also fits the skin (goblins are green),
  * the ears and the nose. A full outfit takes the place of the top and the
  * trousers, and the other way round.
  */
@@ -666,6 +676,15 @@ export const chooseInState = function (
         next[slot] = slot + "/gobelin";
       } else if (!goblin && isGoblin) {
         next[slot] = NONE;
+      }
+    }
+  }
+  if (key === "epaules" && value !== state.epaules) {
+    // The default face and chest of the other silhouette make way.
+    const [from, to] = value === "etroites" ? [0, 1] : [1, 0];
+    for (const [slot, ...looks] of SILHOUETTE_LOOKS) {
+      if (next[slot] === looks[from]) {
+        next[slot] = looks[to];
       }
     }
   }
@@ -836,6 +855,8 @@ const put = (g: LayeredGrid, y: number, x: number, c: string) => {
 
 /** Rows shifted by `dy`, or a function giving the shift of each row (null drops it). */
 type Shift = number | ((y: number) => number | null);
+/** On a row of the image, the column of the drawing seen in each column. */
+type Fit = (y: number) => number[];
 
 const paint = function (
   g: LayeredGrid,
@@ -843,7 +864,8 @@ const paint = function (
   layer: string,
   frameIndex: number,
   dx: number,
-  dy: Shift
+  dy: Shift,
+  fit?: Fit
 ): void {
   if (!element) {
     return;
@@ -859,15 +881,12 @@ const paint = function (
     if (Y < 0 || Y >= CREATOR_HEIGHT) {
       return;
     }
-    for (let x = 0; x < line.length; x++) {
-      const X = x + dx;
+    const columns = fit?.(Y);
+    for (let i = 0; i < line.length; i++) {
+      const X = i + dx;
+      const x = columns ? columns[i] : i;
       const color = element.legend[line[x]];
-      if (
-        line[x] === TRANSPARENT_CHAR ||
-        !color ||
-        X < 0 ||
-        X >= CREATOR_WIDTH
-      ) {
+      if (!color || X < 0 || X >= CREATOR_WIDTH) {
         continue;
       }
       const c = roleOf(color.toUpperCase(), element);
@@ -888,9 +907,10 @@ const bottomRow = (g: LayeredGrid): number => {
 
 /**
  * Legs apart, each with its own outline, and feet seen from the front, one
- * pixel wider than the leg on each side. Returns the row of the soles.
+ * pixel wider than the leg on each side. The legs are apart from row `apart`
+ * down. Returns the row of the soles.
  */
-const feet = function (g: LayeredGrid): number {
+const feet = function (g: LayeredGrid, apart = 30): number {
   const yb = bottomRow(g);
   const leg = g[yb - 4];
   let L = 0;
@@ -899,7 +919,7 @@ const feet = function (g: LayeredGrid): number {
   }
   const shade = top(leg[L + 1]);
   const base = top(leg[L + 2]);
-  for (let y = 30; y <= yb - 3; y++) {
+  for (let y = apart; y <= yb - 3; y++) {
     const r = g[y].map(top);
     if (
       r[15] === "a" &&
@@ -995,8 +1015,7 @@ const stepLeg = function (
 };
 
 /** While walking, the hand on one side goes up a pixel, the other down. */
-const swing = function (g: LayeredGrid, wide: boolean, leftUp: boolean): void {
-  const limit = wide ? 7 : 9;
+const swing = function (g: LayeredGrid, limit: number, leftUp: boolean): void {
   for (const left of [true, false]) {
     const xs = Array.from({ length: limit + 1 }, (_, i) =>
       left ? i : CREATOR_WIDTH - 1 - i
@@ -1024,6 +1043,82 @@ const swing = function (g: LayeredGrid, wide: boolean, leftUp: boolean): void {
     }
   }
 };
+
+/* ---------- Feminine bodies ---------- */
+
+/** First row of the hips and of the parted legs, on the normal body. */
+const HIPS_TOP = 32;
+const LEGS_APART = 40;
+
+/** The row of the normal body that a row of this body comes from. */
+const normalRow = (y: number, chest: number, hips: number): number => {
+  if (y - hips < HIPS_TOP) {
+    return Math.min(y - chest, HIPS_TOP - 1);
+  }
+  // Short legs lose their rows 41 and 42.
+  return hips > 0 && y - hips > LEGS_APART ? y : y - hips;
+};
+
+/** What is fitted: underwear or trousers, a top, or a full outfit. */
+type Fitted = "legs" | "top" | "outfit";
+/** No column of the drawing: the background between the arm and the waist. */
+const GAP = -1;
+
+/**
+ * The underwear and the clothes are drawn on the masculine body. On a row of
+ * the feminine one, the column of the drawing that comes in column x, on the
+ * left half: in on the shoulders and the waist, out on the hips. An outfit
+ * covers the gap at the waist; underwear and trousers follow the thighs.
+ */
+const feminineColumn = (row: number, x: number, piece: Fitted): number => {
+  if (row <= 25 && piece === "legs") {
+    // A bra is inside the outline of the chest.
+    return x;
+  }
+  if (row >= 21 && row <= 24) {
+    return x <= 11 ? x - 1 : x;
+  }
+  if (row === 25) {
+    return x <= 7 ? x - 1 : x;
+  }
+  if (row >= 28 && row <= 30 && piece !== "outfit") {
+    // The outline of the body shows on each side of the gap.
+    return x >= 9 && x <= 11 ? GAP : x;
+  }
+  if (row === 33 || row === 34) {
+    return x <= 6 ? x - 1 : x === 9 || x === 10 ? x + 1 : x;
+  }
+  if (row === 35) {
+    // No crotch line yet: the cloth goes on in the middle.
+    const middle = piece === "legs" ? 13 : x;
+    return x === 9 || x === 10 ? x + 1 : Math.min(x, middle);
+  }
+  if (row >= 36 && row <= 38) {
+    // The thighs come closer in the middle too.
+    return x <= 10 ? x + 1 : x >= 14 && piece === "legs" ? x - 1 : x;
+  }
+  return x;
+};
+
+const feminineFit =
+  (chest: number, hips: number, wide: boolean, piece: Fitted): Fit =>
+  (y) => {
+    const row = normalRow(y, chest, hips);
+    const half = Array.from({ length: CREATOR_WIDTH / 2 }, (_, x) =>
+      feminineColumn(row, x, piece)
+    );
+    // A wide body has column 12 three times, and starts on column 2.
+    const left = wide
+      ? [
+          ...half.slice(2, 13).map((x) => (x === GAP ? x : x - 2)),
+          11,
+          12,
+          ...half.slice(13)
+        ]
+      : half;
+    const right = left.map((x) => (x < 0 ? GAP : CREATOR_WIDTH - 1 - x));
+    return [...left, ...right.reverse()];
+  };
 
 /* ---------- Seen from the side ---------- */
 
@@ -1322,9 +1417,8 @@ type Sleeve = (y: number, shaded: boolean) => string;
 const showHands = function (
   g: LayeredGrid,
   bare: LayeredGrid,
-  wide: boolean
+  limit: number
 ): void {
-  const limit = wide ? 7 : 9;
   for (const left of [true, false]) {
     const xs = Array.from({ length: limit + 1 }, (_, i) =>
       left ? i : CREATOR_WIDTH - 1 - i
@@ -1951,6 +2045,7 @@ type Body = {
   element: LibraryElement;
   wide: boolean;
   short: boolean;
+  feminine: boolean;
   head: [number, number];
   /** How many rows down the chest goes, above the hips (the head's shift,
    * but on a goblin, whose head sits lower than its shoulders). */
@@ -2004,6 +2099,7 @@ const bodyOf = function (
       state.race === "nain" ||
       (human && ["gros", "trapu"].includes(state.taille)),
     short: !human || ["petit", "trapu"].includes(state.taille),
+    feminine: state.epaules === "etroites",
     head: element.anchors?.head ?? [0, Math.max(0, headTop - 3)],
     hips: element.anchors?.hips ?? [0, 0],
     chest:
@@ -2049,7 +2145,15 @@ export const buildFrame = function (
   const drawnWalk =
     walk && side && body.element.frames.length > 2 * CREATOR_FRAMES;
   paint(g, body.element, BODY, drawnWalk ? f + 1 : 0, 0, 0);
-  const soles = side ? bottomRow(g) : feet(g);
+  const soles = side
+    ? bottomRow(g)
+    : feet(g, body.feminine ? LEGS_APART + py : undefined);
+  const fitted = body.feminine && !side;
+  const fit = fitted
+    ? feminineFit(body.chest, py, body.wide, "legs")
+    : undefined;
+  // The last column of the left arm.
+  const armLimit = (body.wide ? 7 : 9) - (fitted ? 1 : 0);
   const large = body.wide ? "-large" : "";
   const outfitId = state[OUTFIT] ?? NONE;
   const outfit = piece(outfitId);
@@ -2064,7 +2168,7 @@ export const buildFrame = function (
   if (side && !pants) {
     sideBriefs(g, py);
   } else {
-    paint(g, pants, UNDERWEAR, 0, px, py);
+    paint(g, pants, UNDERWEAR, 0, px, py, fit);
   }
   // A short body lost two belly rows (30 and 31): the chest above them sits
   // lower than the hips under them.
@@ -2077,14 +2181,14 @@ export const buildFrame = function (
     if (side && !bra) {
       sideBra(g, Number(state.poitrine), cy);
     } else {
-      paint(g, bra, UNDERWEAR, 0, hx, chest);
+      paint(g, bra, UNDERWEAR, 0, hx, chest, fit);
     }
   }
 
   // The hands first: they are found by looking up from the feet, before the
   // legs move or trousers hide them.
   if (walk && !side && f % 4) {
-    swing(g, body.wide, f > 4);
+    swing(g, armLimit, f > 4);
   }
   const bareArms = g.map((row) => row.slice());
   if (trousers && !side) {
@@ -2094,9 +2198,10 @@ export const buildFrame = function (
       TROUSERS,
       0,
       0,
-      trousersShift(py)
+      trousersShift(py),
+      fit
     );
-    showHands(g, bareArms, body.wide);
+    showHands(g, bareArms, armLimit);
   }
   if (legs && !side) {
     // Before the walk, which then moves the boots with the feet.
@@ -2137,7 +2242,10 @@ export const buildFrame = function (
       layer,
       drawnWalk ? 1 : 0,
       0,
-      shift
+      shift,
+      fitted
+        ? feminineFit(cy, py, body.wide, outfit ? "outfit" : "top")
+        : undefined
     );
     g.forEach((row, y) =>
       row.forEach((_, x) => {
@@ -2149,7 +2257,7 @@ export const buildFrame = function (
     // A cape hides the hands from the back, and the shoulders.
     const cape = outfit && !legs?.sleeves;
     if (view === "face" || (view === "dos" && !cape)) {
-      showHands(g, bareArms, body.wide);
+      showHands(g, bareArms, armLimit);
     } else if (drawnWalk) {
       const sleeve: Sleeve | undefined = !cape
         ? sleeveOf(worn, shift)

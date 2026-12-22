@@ -28,11 +28,15 @@ character library.
 - `studio.creator-pieces` The choices come from the character library, as
   it is when the creator opens, retouched and added elements included. A
   category the user added becomes one more choice, with "None".
-- `studio.creator-choices` The creator picks the race, shoulders (broad
-  or narrow), build (human: normal, short, wide, or short and wide), chest
+- `studio.creator-choices` The creator picks the race, silhouette
+  (masculine, or feminine: narrow shoulders, a marked waist, wider hips and
+  a finer jaw), build (human: normal, short, wide, or short and wide), chest
   (none, 1, 2 or 3), skin, hair and its color, eyes, eyebrows, mouth,
   beard, ears, nose, cheeks, glasses and underwear color. Every choice is
-  open to every body: no piece depends on the shoulders. Choosing the
+  open to every body: no piece depends on the silhouette, and the clothes take its
+  shape. Choosing the feminine silhouette also gives a chest, wavy hair,
+  long lashes, thin eyebrows and full lips in place of the ones a masculine
+  character starts with; going back takes them away. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
   The outfit is an option, "None" at first: "Aventurier" (scarf, cape,
@@ -81,8 +85,8 @@ character library.
   and pieces that suit its race. "Start again" brings back the default one.
 - `studio.creator-kept` The character is kept between visits. A piece
   missing from the library goes back to the default choice.
-  A character kept with the former man or woman body gets the broad or
-  narrow shoulders, and its chest if it was a woman.
+  A character kept with the former man or woman body gets the masculine
+  or feminine silhouette, and its chest if it was a woman.
 - `studio.creator-open` "Open in the editor", after the same confirmation
   as a new sprite, replaces the sprite with the character: 8 frames of
   32×48 in the chosen direction, or 32 with "The 4 directions" (front,
