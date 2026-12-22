@@ -1745,6 +1745,9 @@ const matchHood = function (
   return { ...hood, legend: { ...hood.legend, ...cloth } };
 };
 
+/** How dark the inside of a hood is on the line that touches the face. */
+const INNER_SHADOW = 0.75;
+
 /** The eyes in a hood: black marks in the shadow, on these rows, columns. */
 const HOODED_EYES = {
   rows: [13, 14],
@@ -1814,6 +1817,37 @@ const squareBeard = function (
 };
 
 /**
+ * Soften the dark inside of a hood along the face: its innermost line lets
+ * the color beside it (skin or beard) show through.
+ */
+const softenHood = function (g: LayeredGrid, dy: number, dark: string): void {
+  const soft: [number, number, Pixel][] = [];
+  g.forEach((row, y) =>
+    row.forEach((cell, x) => {
+      if (y > CHIN.row + dy || top(cell) !== dark) {
+        return;
+      }
+      for (const beside of [row[x - 1], row[x + 1], g[y + 1]?.[x]]) {
+        const seen = beside?.filter((p) => p.layer !== HOOD) ?? [];
+        const isFace = seen.length > 0 && top(beside) !== dark;
+        const isCloth = beside?.some(
+          (p) => p.layer === HOOD && !VEIL.test(p.c)
+        );
+        if (isFace && !isCloth) {
+          soft.push([y, x, seen[seen.length - 1]]);
+          return;
+        }
+      }
+    })
+  );
+  for (const [y, x, under] of soft) {
+    const light = (1 - INNER_SHADOW) * (1 - (HOOD_SHADOW[y - dy] ?? 0));
+    const shadow = { c: veil(dark, 1 - light), layer: HOOD };
+    g[y][x] = light > 0 ? [under, shadow] : g[y][x];
+  }
+};
+
+/**
  * A hood over the head. The hair stays under it, on its own layer; what
  * would stick out is dropped. Its shadow fades on the face, down to the nose.
  * A beard comes out over the cowl, under the chin.
@@ -1867,6 +1901,9 @@ const wearHood = function (
       }
     });
   });
+  if (view !== "dos") {
+    softenHood(g, dy, dark);
+  }
   for (const y of HOODED_EYES.rows) {
     for (const x of HOODED_EYES.columns[view]) {
       if (top(g[y + dy][x + dx]) !== TRANSPARENT_CHAR) {

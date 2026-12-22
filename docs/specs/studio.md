@@ -47,7 +47,7 @@ character library.
   the face to nothing under the nose. The "Assortie" hood takes the colors
   of the clothes; choosing a robe puts it on, and it can be taken off.
   The opening is an arch, black over the brow and on both sides of the
-  face. A full beard fills its width, straight on the sides with a dark
+  face, softer (75%) on the line that touches it. A full beard fills its width, straight on the sides with a dark
   moustache, then comes out over the cowl with a dark contour.
   A garment that is worn shows a row of colors under it: its original ones,
   or 16 CosyRPG V4 colors for its cloth, with their shade and light.
