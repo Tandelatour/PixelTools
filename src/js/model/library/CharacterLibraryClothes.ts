@@ -308,8 +308,8 @@ const TROUSERS: Garment[] = [
 
 /**
  * A hood with its cowl, draped on the shoulders. Its inside is black (d);
- * the creator fades it on the face, down to the nose. The opening has no rim:
- * the cloth stops at the face.
+ * the creator fades it on the face, down to the nose. The opening is wider
+ * than the head: the dark inside shows around it.
  */
 const HOOD_TOP = [
   "..............aa",
@@ -322,19 +322,19 @@ const HOOD_TOP = [
 ];
 const HOOD_FRONT = [
   ...HOOD_TOP,
-  "......ammmmmmmmm",
-  "......ammmmddddd",
-  "......attmdddddd",
+  "......ammmmmdddd",
+  "......ammmdddddd",
+  "......atmddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
+  ".....atmdddddddd",
   ".....attmddddddd",
-  ".....attmddddddd",
-  ".....attmddddddd",
-  ".....attm.......",
-  ".....attm.......",
-  ".....attm.......",
-  ".....attmm......",
-  ".....atttmm.....",
-  ".....attttm.....",
-  ".....atttttm....",
+  ".....atttmdddddd",
   "......attttttttt",
   "......aammmmmmmm",
   ".....ammmllllmmm",
@@ -381,18 +381,18 @@ const HOOD_SIDE = [
   "..ammmmmmmmmmmmmmmllaa",
   ".attmmmmmmmmmmmmmmmlla",
   ".attaammmmmmmmmmmmmmma",
-  ".aaa.ammmmmmmmmmmmmmaa",
-  "....attmmmmmmmmmmmddda",
-  "....attmmmmmmmmmmdddda",
-  "....attmmmmmmmmmddddda",
+  ".aaa.ammmmmmmmmmmmddaa",
   "....attmmmmmmmmmddddda",
   "....attmmmmmmmmdddddda",
-  "....attmmmmmmmm",
-  "....attmmmmmmmm",
-  "....attmmmmmmmm",
-  "....attmmmmmmmm",
-  ".....attmmmmmmm",
-  ".....atttmmmmmmm",
+  "....attmmmmmmmddddddda",
+  "....attmmmmmmmddddddda",
+  "....attmmmmmmmddddddda",
+  "....attmmmmmmmdddddd",
+  "....attmmmmmmmdddddd",
+  "....attmmmmmmmdddddd",
+  "....attmmmmmmmdddddd",
+  ".....attmmmmmmdddddd",
+  ".....atttmmmmmmddddd",
   ".....attttmmmmmmmaa",
   ".....atttttttttttta",
   ".....aammmmmmmmmma",

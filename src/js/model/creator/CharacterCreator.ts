@@ -1599,6 +1599,8 @@ const showSideHand = function (g: LayeredGrid, hips: number, wide: boolean) {
  * the opening: black over the brow, gone under the nose.
  */
 const HOOD_SHADOW: Record<number, number> = {
+  7: 1,
+  8: 1,
   9: 1,
   10: 1,
   11: 0.95,
@@ -1608,8 +1610,8 @@ const HOOD_SHADOW: Record<number, number> = {
   15: 0.3,
   16: 0.12
 };
-/** What the rim of the hood adds on the face beside it, down to the chin. */
-const RIM_SHADOW = 0.28;
+/** What the edge of the hood adds on the two pixels of face beside it. */
+const RIM_SHADOW = [0.65, 0.3];
 
 /** A see-through color: "#102030", 0.5 -> "rgba(16, 32, 48, 0.5)". */
 const veil = (hex: string, alpha: number): string =>
@@ -1784,31 +1786,36 @@ const wearHood = function (
         return;
       }
       const inside = top(cell) === dark;
-      const under = cell.filter((p) => p.layer !== HOOD);
       // From the side, only the tip of a long ear would show behind.
-      row[x] = inside
-        ? cell
-        : under.filter(
-            (p) =>
-              p.layer !== "cheveux" &&
-              !(view === "cote" && p.layer === "oreilles")
-          );
-      const face = row[x][row[x].length - 1];
+      const head = cell.filter(
+        (p) =>
+          p.layer !== HOOD &&
+          p.layer !== "cheveux" &&
+          !(view === "cote" && p.layer === "oreilles")
+      );
+      const face = head[head.length - 1];
       if (
         view === "dos" ||
-        !under.length ||
         !face ||
         face.layer === "oreilles" ||
+        GARMENTS.includes(face.layer) ||
         y > CHIN.row + dy
       ) {
+        // Around the head, the dark inside of the hood.
+        row[x] = inside ? cell : head;
         return;
       }
+      row[x] = head;
       // The beard covers the edge of the hood: no shadow from it.
       const over = y >= JAW_ROW - 1 + dy && face.layer === "barbe";
-      const rim =
-        !over && (cloth[y][x - 1] || cloth[y][x + 1]) ? RIM_SHADOW : 0;
+      const rim = over
+        ? 0
+        : cloth[y][x - 1] || cloth[y][x + 1]
+          ? RIM_SHADOW[0]
+          : cloth[y][x - 2] || cloth[y][x + 2]
+            ? RIM_SHADOW[1]
+            : 0;
       const alpha = Math.min(1, (HOOD_SHADOW[y - dy] ?? 0) + rim);
-      row[x] = row[x].filter((p) => p.layer !== HOOD);
       if (alpha > 0) {
         putOn(g, y, x, alpha === 1 ? dark : veil(dark, alpha), HOOD);
       }
