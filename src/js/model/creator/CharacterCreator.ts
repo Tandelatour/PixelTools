@@ -1921,6 +1921,25 @@ const wearHood = function (
   }
 };
 
+/** Where the bodies seen from the side have their ear, on the normal body. */
+const SIDE_BODY_EAR = { top: 11, bottom: 17, right: 15 };
+
+/**
+ * Side bodies are drawn with a round ear. Under other ears it goes away: the
+ * side of the head becomes plain skin, but for the shade along its back.
+ */
+const removeBodyEar = function (g: LayeredGrid, dx: number, dy: number): void {
+  for (let y = SIDE_BODY_EAR.top + dy; y <= SIDE_BODY_EAR.bottom + dy; y++) {
+    const back = g[y].findIndex((cell) => cell.some((p) => p.layer === BODY));
+    if (back < 0) {
+      continue;
+    }
+    for (let x = back + 2; x <= SIDE_BODY_EAR.right + dx; x++) {
+      g[y][x] = g[y][x].map((p) => (p.layer === BODY ? { ...p, c: "u" } : p));
+    }
+  }
+};
+
 /** Frames where the character breathes in, for each breathing choice. */
 const BREATHING: Record<string, number[]> = {
   aucune: [],
@@ -2190,6 +2209,9 @@ export const buildFrame = function (
       hx,
       slug === "barbe" ? beard : hy
     );
+  if (side && piece(state.oreilles ?? NONE)) {
+    removeBodyEar(g, hx, hy);
+  }
   FACE_BEFORE_EYES.forEach((slug) => face(slug));
   const eyes = piece(state.yeux ?? NONE);
   const closed = !walk && (f === 5 || f === 6);

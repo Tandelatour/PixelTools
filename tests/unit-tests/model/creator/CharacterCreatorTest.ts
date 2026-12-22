@@ -136,6 +136,27 @@ describe("Character creator", () => {
     expect(human.oreilles).toBe(NONE);
   });
 
+  it("shows only the goblin ear from the side, not the body's round one", () => {
+    const goblin = {
+      ...chooseInState(state, groups, "race", "gobelin"),
+      direction: "droite"
+    };
+    /** Outline pixels of the body inside the head, where its ear is. */
+    const roundEar = (st: typeof state, f: number) =>
+      buildFrame(st, library, f)
+        .slice(17, 24)
+        .flatMap((row) => row.slice(10, 16))
+        .filter((cell) => cell.some((p) => p.layer === "corps" && p.c === "a"))
+        .length;
+    expect(roundEar({ ...goblin, oreilles: NONE }, 0)).toBeGreaterThan(0);
+    for (const oreilles of ["gobelin", "gobelin-2", "gobelin-3"]) {
+      for (const anim of ["attente", "marche"]) {
+        const st = { ...goblin, oreilles: "oreilles/" + oreilles, anim };
+        expect(roundEar(st, 0)).toBe(0);
+      }
+    }
+  });
+
   it("picks a goblin nose for a random goblin, another for the others", () => {
     for (let seed = 0; seed < 20; seed++) {
       let n = seed;

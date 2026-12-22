@@ -84,6 +84,74 @@ export const DRAWN_PIECES: DrawnPiece[] = [
       }
     ]
   },
+  // Goblin ears from the side, pointing back on the side of the head.
+  {
+    from: "oreilles/gobelin-cote",
+    category: "Oreilles",
+    name: "Gobelin (côté)",
+    shift: 0,
+    frames: [
+      {
+        y: 10,
+        r: [
+          "......aa",
+          "......auaa",
+          "......auuuaa",
+          ".......ajuuua",
+          ".......ajuuuu",
+          ".......ajuuuu",
+          "........aaauu",
+          ".........ajuuuu"
+        ]
+      }
+    ]
+  },
+  {
+    from: "oreilles/gobelin-2-cote",
+    category: "Oreilles",
+    name: "Gobelin 2 (côté)",
+    shift: 0,
+    frames: [
+      {
+        y: 9,
+        r: [
+          "......aa",
+          "......auaa",
+          "......auuaa",
+          "......ajuuua",
+          ".......ajkuua",
+          ".......ajkkuu",
+          ".......ajukkk",
+          "........ajukku",
+          ".........ajuuuu"
+        ]
+      }
+    ]
+  },
+  {
+    from: "oreilles/gobelin-3-cote",
+    category: "Oreilles",
+    name: "Gobelin 3 (côté)",
+    shift: 0,
+    frames: [
+      {
+        y: 7,
+        r: [
+          "...aa",
+          "...auaa",
+          "....auuaa",
+          "....ajuuuaa",
+          ".....ajkuuua",
+          ".....ajkkuuua",
+          "......ajkkkuua",
+          "......ajukkkuu",
+          ".......ajukkku",
+          "........ajukku",
+          ".........ajuuuu"
+        ]
+      }
+    ]
+  },
   {
     from: "cheveux/courts",
     category: "Cheveux",

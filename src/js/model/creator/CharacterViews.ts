@@ -553,11 +553,18 @@ const sideNose = function (
   return withFrames(element, "cote", legend, frames);
 };
 
-/** Ears from the side: the left ear only, sticking out behind the head. */
+/** How far the ear seen from the front moves, to start on the side of the head. */
+const EAR_SHIFT = 5;
+
+/** Ears from the side: the left ear only, on the side of the head. */
 const sideEars = function (element: LibraryElement): LibraryElement {
   const frames = element.frames.map((rows) =>
     toGrid(rows).map((r) =>
-      r.map((c, x) => (x < r.length / 2 - 4 ? c : TRANSPARENT_CHAR))
+      r.map((_, x) =>
+        x >= EAR_SHIFT && x - EAR_SHIFT < r.length / 2 - 4
+          ? r[x - EAR_SHIFT]
+          : TRANSPARENT_CHAR
+      )
     )
   );
   return withFrames(element, "cote", { ...element.legend }, frames);
