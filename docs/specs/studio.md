@@ -46,7 +46,7 @@ character library.
   shoulders: the hair is hidden, and a shadow goes from black at the top of
   the face to nothing under the nose. The "Assortie" hood takes the colors
   of the clothes; choosing a robe puts it on, and it can be taken off.
-  A beard goes over the edge of the hood from the jaw down, with a dark
+  The opening has no visible rim. A beard goes over its edge, with a dark
   contour where it leaves the face.
   A garment that is worn shows a row of colors under it: its original ones,
   or 16 CosyRPG V4 colors for its cloth, with their shade and light.

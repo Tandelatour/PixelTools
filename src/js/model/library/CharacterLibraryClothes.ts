@@ -308,7 +308,8 @@ const TROUSERS: Garment[] = [
 
 /**
  * A hood with its cowl, draped on the shoulders. Its inside is black (d);
- * the creator fades it on the face, down to the nose.
+ * the creator fades it on the face, down to the nose. The opening has no rim:
+ * the cloth stops at the face.
  */
 const HOOD_TOP = [
   "..............aa",
@@ -321,20 +322,20 @@ const HOOD_TOP = [
 ];
 const HOOD_FRONT = [
   ...HOOD_TOP,
-  "......ammmmmrrrr",
-  "......ammmraaddd",
-  "......attmradddd",
-  ".....attmraddddd",
-  ".....attmraddddd",
-  ".....attmraddddd",
-  ".....attmra.....",
-  ".....attmra.....",
-  ".....attmra.....",
-  ".....attmmra....",
-  ".....atttmra....",
-  ".....attttmra...",
-  ".....atttttmraaa",
-  "......attttmmrrr",
+  "......ammmmmmmmm",
+  "......ammmmddddd",
+  "......attmdddddd",
+  ".....attmddddddd",
+  ".....attmddddddd",
+  ".....attmddddddd",
+  ".....attm.......",
+  ".....attm.......",
+  ".....attm.......",
+  ".....attmm......",
+  ".....atttmm.....",
+  ".....attttm.....",
+  ".....atttttm....",
+  "......attttttttt",
   "......aammmmmmmm",
   ".....ammmllllmmm",
   ".....attmmmmllll",
@@ -379,21 +380,21 @@ const HOOD_SIDE = [
   "...aammmmmmmmmmmmllaa",
   "..ammmmmmmmmmmmmmmllaa",
   ".attmmmmmmmmmmmmmmmlla",
-  ".attaammmmmmmmmmmmmmra",
-  ".aaa.ammmmmmmmmmmmmraa",
-  "....attmmmmmmmmmmmrada",
-  "....attmmmmmmmmmmradda",
-  "....attmmmmmmmmmraddda",
-  "....attmmmmmmmmmraddda",
-  "....attmmmmmmmmradddda",
-  "....attmmmmmmmmra",
-  "....attmmmmmmmmra",
-  "....attmmmmmmmmra",
-  "....attmmmmmmmmra",
-  ".....attmmmmmmmra",
-  ".....atttmmmmmmmra",
-  ".....attttmmmmmmraa",
-  ".....atttttttttttra",
+  ".attaammmmmmmmmmmmmmma",
+  ".aaa.ammmmmmmmmmmmmmaa",
+  "....attmmmmmmmmmmmddda",
+  "....attmmmmmmmmmmdddda",
+  "....attmmmmmmmmmddddda",
+  "....attmmmmmmmmmddddda",
+  "....attmmmmmmmmdddddda",
+  "....attmmmmmmmm",
+  "....attmmmmmmmm",
+  "....attmmmmmmmm",
+  "....attmmmmmmmm",
+  ".....attmmmmmmm",
+  ".....atttmmmmmmm",
+  ".....attttmmmmmmmaa",
+  ".....atttttttttttta",
   ".....aammmmmmmmmma",
   ".....ammmmllllllmma",
   ".....attmmmmmmllmma",
@@ -411,15 +412,14 @@ export const HOOD_SHADOW_COLOR = "#0A070C";
 const HOODS: { name: string; colors: Colors }[] = [
   {
     name: MATCHED_HOOD,
-    colors: { t: "#322421", m: "#3A4355", l: "#5B6B7F", r: "#5B6B7F" }
+    colors: { t: "#322421", m: "#3A4355", l: "#5B6B7F" }
   },
   {
     name: "Noire",
     colors: {
       t: "#322421",
       m: "#3A4355",
-      l: "#5B6B7F",
-      r: "#E2051A"
+      l: "#5B6B7F"
     }
   },
   {
@@ -427,8 +427,7 @@ const HOODS: { name: string; colors: Colors }[] = [
     colors: {
       t: "#B09A8F",
       m: "#D8CAA4",
-      l: "#F1E6CB",
-      r: "#FCE8B1"
+      l: "#F1E6CB"
     }
   },
   {
@@ -436,8 +435,7 @@ const HOODS: { name: string; colors: Colors }[] = [
     colors: {
       t: "#013124",
       m: "#1C5E3F",
-      l: "#4C8759",
-      r: "#A97E02"
+      l: "#4C8759"
     }
   },
   {
@@ -445,8 +443,7 @@ const HOODS: { name: string; colors: Colors }[] = [
     colors: {
       t: "#220E5B",
       m: "#252BA4",
-      l: "#1A5CDF",
-      r: "#8BC1FF"
+      l: "#1A5CDF"
     }
   }
 ];
