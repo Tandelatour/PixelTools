@@ -1599,19 +1599,15 @@ const showSideHand = function (g: LayeredGrid, hips: number, wide: boolean) {
  * the opening: black over the brow, gone under the nose.
  */
 const HOOD_SHADOW: Record<number, number> = {
-  7: 1,
-  8: 1,
   9: 1,
   10: 1,
-  11: 0.95,
-  12: 0.86,
+  11: 1,
+  12: 0.85,
   13: 0.72,
-  14: 0.5,
-  15: 0.3,
-  16: 0.12
+  14: 0.6,
+  15: 0.42,
+  16: 0.1
 };
-/** What the edge of the hood adds on the two pixels of face beside it. */
-const RIM_SHADOW = [0.65, 0.3];
 
 /** A see-through color: "#102030", 0.5 -> "rgba(16, 32, 48, 0.5)". */
 const veil = (hex: string, alpha: number): string =>
@@ -1693,8 +1689,6 @@ const dye = function (
 
 /** First row of the jaw, on the normal body: a beard gets wide there. */
 const JAW_ROW = 18;
-/** First row of the whiskers: they go over the hood, up its opening. */
-const WHISKERS_ROW = 15;
 
 /**
  * A dark contour around a beard, where it leaves the face: over the clothes,
@@ -1726,6 +1720,7 @@ const outlineBeard = function (g: LayeredGrid, from: number, dy: number): void {
           next &&
           !isBeard(next) &&
           !onFace &&
+          top(next) !== HOOD_SHADOW_COLOR.toLowerCase() &&
           !FACE_AFTER_EYES.includes(layer ?? "")
         ) {
           edge.add(next);
@@ -1750,10 +1745,78 @@ const matchHood = function (
   return { ...hood, legend: { ...hood.legend, ...cloth } };
 };
 
+/** The eyes in a hood: black marks in the shadow, on these rows, columns. */
+const HOODED_EYES = {
+  rows: [13, 14],
+  columns: { face: [12, 19], cote: [17], dos: [] } as Record<View, number[]>
+};
+
+/**
+ * A full beard in a hood: as wide as the opening, straight on its sides,
+ * with a dark moustache over the mouth. Rows and columns on the normal body.
+ */
+const FULL_BEARD = {
+  top: 17,
+  /** A beard is a full one when it has this many pixels on this row. */
+  row: 19,
+  pixels: 7,
+  face: { left: 10, right: 21 },
+  cote: { left: 15, right: 22 },
+  /** Row, columns and color of the moustache, then of the mouth. */
+  moustache: {
+    face: [
+      [17, 14, 17, "o"],
+      [18, 13, 18, "o"],
+      [18, 15, 16, "p"]
+    ],
+    cote: [
+      [17, 21, 22, "o"],
+      [18, 20, 21, "o"],
+      [18, 22, 22, "p"]
+    ]
+  } as Record<"face" | "cote", [number, number, number, string][]>
+};
+
+const squareBeard = function (
+  g: LayeredGrid,
+  dx: number,
+  dy: number,
+  view: "face" | "cote"
+): void {
+  const isBeard = (p: Pixel) => p.layer === "barbe";
+  const { top: first, row, pixels, moustache } = FULL_BEARD;
+  const { left, right } = FULL_BEARD[view];
+  const width = g[row + dy].filter((cell) => cell.some(isBeard)).length;
+  if (width < (view === "face" ? pixels : pixels / 2)) {
+    return;
+  }
+  for (let y = 0; y <= CHIN.row + dy; y++) {
+    g[y] = g[y].map((cell, x) => {
+      const own = cell.find(isBeard);
+      const rest = cell.filter((p) => !isBeard(p) && p.layer !== "bouche");
+      if (y < first + dy || x < left + dx || x > right + dx) {
+        return rest;
+      }
+      const kept = y === CHIN.row + dy && own && own.c !== "a" ? own.c : "H";
+      // A witch's nose stays over the beard.
+      return [
+        ...rest.filter((p) => p.layer !== "nez"),
+        { c: kept, layer: "barbe" },
+        ...rest.filter((p) => p.layer === "nez")
+      ];
+    });
+  }
+  for (const [y, from, to, c] of moustache[view]) {
+    for (let x = from + dx; x <= to + dx; x++) {
+      g[y + dy][x] = g[y + dy][x].map((p) => (isBeard(p) ? { ...p, c } : p));
+    }
+  }
+};
+
 /**
  * A hood over the head. The hair stays under it, on its own layer; what
  * would stick out is dropped. Its shadow fades on the face, down to the nose.
- * A beard comes out over its edge, from the whiskers down.
+ * A beard comes out over the cowl, under the chin.
  */
 const wearHood = function (
   g: LayeredGrid,
@@ -1762,65 +1825,55 @@ const wearHood = function (
   dy: number,
   view: View
 ): void {
-  // The whiskers were drawn on the edge of the head, as its outline: here
-  // the hood is around them.
-  for (let y = WHISKERS_ROW + dy; y < JAW_ROW + dy; y++) {
-    g[y] = g[y].map((cell) =>
-      cell.map((p) =>
-        p.layer === "barbe" && p.c === "a" ? { ...p, c: "h" } : p
-      )
-    );
+  if (view !== "dos") {
+    squareBeard(g, dx, dy, view);
   }
   paint(g, hood, HOOD, 0, dx, dy);
   const dark = HOOD_SHADOW_COLOR.toLowerCase();
-  // The cloth of the hood, without its dark inside.
-  const cloth = g.map((row) =>
-    row.map((cell) => cell.some((p) => p.layer === HOOD) && top(cell) !== dark)
-  );
-  g.forEach((row, y) =>
+  const chin = CHIN.row + dy;
+  g.forEach((row, y) => {
+    const inHood = row.map((cell) => cell.some((p) => p.layer === HOOD));
+    const [first, last] = [inHood.indexOf(true), inHood.lastIndexOf(true)];
     row.forEach((cell, x) => {
-      if (cloth[y][x]) {
-        if (y >= WHISKERS_ROW + dy && cell.some((p) => p.layer === "barbe")) {
+      if (inHood[x]) {
+        if (y > chin && cell.some((p) => p.layer === "barbe")) {
           row[x] = cell.filter((p) => p.layer !== HOOD);
         }
         return;
       }
-      const inside = top(cell) === dark;
       // From the side, only the tip of a long ear would show behind.
-      const head = cell.filter(
+      row[x] = cell.filter(
         (p) =>
-          p.layer !== HOOD &&
           p.layer !== "cheveux" &&
+          p.layer !== "yeux" &&
           !(view === "cote" && p.layer === "oreilles")
       );
-      const face = head[head.length - 1];
-      if (
-        view === "dos" ||
-        !face ||
-        face.layer === "oreilles" ||
-        GARMENTS.includes(face.layer) ||
-        y > CHIN.row + dy
-      ) {
-        // Around the head, the dark inside of the hood.
-        row[x] = inside ? cell : head;
+      const face = row[x][row[x].length - 1];
+      const opening = y >= JAW_ROW + dy && x > first && x < last;
+      if (view === "dos" || y > chin || (!face && !opening)) {
         return;
       }
-      row[x] = head;
-      // The beard covers the edge of the hood: no shadow from it.
-      const over = y >= JAW_ROW - 1 + dy && face.layer === "barbe";
-      const rim = over
-        ? 0
-        : cloth[y][x - 1] || cloth[y][x + 1]
-          ? RIM_SHADOW[0]
-          : cloth[y][x - 2] || cloth[y][x + 2]
-            ? RIM_SHADOW[1]
-            : 0;
-      const alpha = Math.min(1, (HOOD_SHADOW[y - dy] ?? 0) + rim);
+      if (face?.layer === "oreilles" && !opening) {
+        return;
+      }
+      if (!face || GARMENTS.includes(face.layer)) {
+        // Beside the jaw, the dark inside of the hood.
+        putOn(g, y, x, dark, HOOD);
+        return;
+      }
+      const alpha = HOOD_SHADOW[y - dy] ?? 0;
       if (alpha > 0) {
         putOn(g, y, x, alpha === 1 ? dark : veil(dark, alpha), HOOD);
       }
-    })
-  );
+    });
+  });
+  for (const y of HOODED_EYES.rows) {
+    for (const x of HOODED_EYES.columns[view]) {
+      if (top(g[y + dy][x + dx]) !== TRANSPARENT_CHAR) {
+        putOn(g, y + dy, x + dx, dark, "yeux");
+      }
+    }
+  }
 };
 
 /** Frames where the character breathes in, for each breathing choice. */
@@ -2109,7 +2162,7 @@ export const buildFrame = function (
     dye(g, own, HOOD, state[dyeKey(matchedGarment(state) ?? HOOD)]);
   }
   if (view !== "dos") {
-    outlineBeard(g, hood ? WHISKERS_ROW : JAW_ROW, hy);
+    outlineBeard(g, hood ? FULL_BEARD.top : JAW_ROW, hy);
   }
   dye(g, outfit, OUTFIT, state[dyeKey(OUTFIT)]);
   dye(g, topPiece, TOP, state[dyeKey(TOP)]);

@@ -307,9 +307,9 @@ const TROUSERS: Garment[] = [
 ];
 
 /**
- * A hood with its cowl, draped on the shoulders. Its inside is black (d);
- * the creator fades it on the face, down to the nose. The opening is wider
- * than the head: the dark inside shows around it.
+ * A hood with its cowl, draped on the shoulders. Its inside is black (d),
+ * over the brow and on both sides of the face; the creator fades it on the
+ * face, down to the nose.
  */
 const HOOD_TOP = [
   "..............aa",
@@ -322,19 +322,19 @@ const HOOD_TOP = [
 ];
 const HOOD_FRONT = [
   ...HOOD_TOP,
+  "......ammmmmmmmm",
+  "......ammmmmmmmm",
   "......ammmmmdddd",
-  "......ammmdddddd",
-  "......atmddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....atmdddddddd",
-  ".....attmddddddd",
-  ".....atttmdddddd",
+  ".....atmmmdddddd",
+  ".....atmmdddd...",
+  ".....atmddd.....",
+  ".....atmdd......",
+  ".....atmdd......",
+  ".....atmdd......",
+  ".....atmdd......",
+  ".....atmdd......",
+  ".....atmdd......",
+  ".....attmd......",
   "......attttttttt",
   "......aammmmmmmm",
   ".....ammmllllmmm",
@@ -381,19 +381,19 @@ const HOOD_SIDE = [
   "..ammmmmmmmmmmmmmmllaa",
   ".attmmmmmmmmmmmmmmmlla",
   ".attaammmmmmmmmmmmmmma",
-  ".aaa.ammmmmmmmmmmmddaa",
-  "....attmmmmmmmmmddddda",
+  ".aaa.ammmmmmmmmmmmmmaa",
+  "....attmmmmmmmmmmmmmma",
+  "....attmmmmmmmmmmdddda",
   "....attmmmmmmmmdddddda",
-  "....attmmmmmmmddddddda",
-  "....attmmmmmmmddddddda",
-  "....attmmmmmmmddddddda",
-  "....attmmmmmmmdddddd",
-  "....attmmmmmmmdddddd",
-  "....attmmmmmmmdddddd",
-  "....attmmmmmmmdddddd",
-  ".....attmmmmmmdddddd",
-  ".....atttmmmmmmddddd",
-  ".....attttmmmmmmmaa",
+  "....attmmmmmmmddd",
+  "....attmmmmmmdd",
+  "....attmmmmmmdd",
+  "....attmmmmmmdd",
+  "....attmmmmmmdd",
+  "....attmmmmmmdd",
+  ".....attmmmmmdd",
+  ".....atttmmmmdd",
+  ".....attttmmmmdd",
   ".....atttttttttttta",
   ".....aammmmmmmmmma",
   ".....ammmmllllllmma",

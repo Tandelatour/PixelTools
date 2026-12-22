@@ -353,6 +353,22 @@ describe("Character creator", () => {
     }
   });
 
+  it("cuts a full beard straight inside a hood, dark on both sides", () => {
+    const mage = chooseInState(state, groups, "tenue", "tenue/mage");
+    for (const barbe of ["barbe/courte", "barbe/longue"]) {
+      const g = buildFrame({ ...mage, barbe }, library, 0);
+      const layers = (y: number) =>
+        g[y].slice(8, 24).map((cell) => cell[cell.length - 1]?.layer);
+      for (const y of [17, 18, 19]) {
+        expect(layers(y)).toEqual([
+          ...Array(2).fill("capuche"),
+          ...Array(12).fill("barbe"),
+          ...Array(2).fill("capuche")
+        ]);
+      }
+    }
+  });
+
   it("dyes the cloth of the clothes, and the matching hood", () => {
     const seen = (s: typeof state, layer: string) =>
       new Set(
