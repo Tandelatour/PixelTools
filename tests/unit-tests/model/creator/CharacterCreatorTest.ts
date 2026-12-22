@@ -106,6 +106,31 @@ describe("Character creator", () => {
     );
   });
 
+  it("shows each size of a feminine chest, in underwear and in a top", () => {
+    const woman = { ...state, epaules: "etroites", haut: NONE };
+    for (const taille of ["normal", "gros", "petit", "trapu"]) {
+      for (const haut of [NONE, "haut/debardeur", "haut/chemise"]) {
+        for (const direction of ["face", "droite"]) {
+          const drawings = ["1", "2", "3"].map((poitrine) => {
+            const s = { ...woman, taille, haut, direction, poitrine };
+            return JSON.stringify(
+              mergedColors(buildFrame(s, library, 0), creatorPalette(s))
+            );
+          });
+          expect(new Set(drawings).size).toBe(3);
+        }
+        // Centered: the same on both sides.
+        const s = { ...woman, taille, haut, poitrine: "3" };
+        const layer = haut === NONE ? "sous-vetements" : "haut";
+        layerColors(
+          buildFrame(s, library, 0),
+          layer,
+          creatorPalette(s)
+        ).forEach((row) => expect(row).toEqual([...row].reverse()));
+      }
+    }
+  });
+
   it("wears a top without sleeves from every side, arms bare", () => {
     for (const direction of ["face", "dos", "gauche", "droite"]) {
       for (const anim of ["attente", "marche"]) {

@@ -1496,6 +1496,63 @@ const braGrid = (size: number, wide: boolean): Grid => {
   return g;
 };
 
+/**
+ * Bras drawn on the feminine body, by size, then on the wide one: the larger
+ * one comes out of the chest's outline, on each side.
+ */
+const FEMININE_BRAS: Record<string, Mask> = {
+  "Brassière 1 féminine": {
+    y: 25,
+    r: ["............ssss", "............ssss", "............zzzz"]
+  },
+  "Brassière 2 féminine": {
+    y: 24,
+    r: [
+      ".............ss.",
+      "............sssz",
+      "............sssz",
+      "............zssz",
+      ".............zz."
+    ]
+  },
+  "Brassière 3 féminine": {
+    y: 23,
+    r: [
+      ".............ss.",
+      "............sssz",
+      "...........ssssz",
+      "...........ssssz",
+      "...........zsssz",
+      "............zzz."
+    ]
+  },
+  "Brassière 1 féminine large": {
+    y: 25,
+    r: ["..........ssssss", "..........ssssss", "..........zzzzzz"]
+  },
+  "Brassière 2 féminine large": {
+    y: 24,
+    r: [
+      "...........sss..",
+      "..........ssssss",
+      "..........sssssz",
+      "..........zssssz",
+      "...........zzz.."
+    ]
+  },
+  "Brassière 3 féminine large": {
+    y: 23,
+    r: [
+      "...........sss..",
+      "..........sssss.",
+      ".........ssssssz",
+      ".........ssssssz",
+      ".........zssssz.",
+      "..........zzzz.."
+    ]
+  }
+};
+
 /** Open eyes, or closed for the blink. */
 const eyesGrid = (style: string, closed: boolean): Grid => {
   const g = emptyGrid();
@@ -1739,6 +1796,18 @@ const buildDefaults = (): LibraryElement[] => [
   ...[1, 2, 3].map((n) =>
     element("Sous-vêtements", "Brassière " + n + " large", [braGrid(n, true)])
   ),
+  ...Object.keys(FEMININE_BRAS).flatMap((name) => [
+    element("Sous-vêtements", name, [paint(emptyGrid(), FEMININE_BRAS[name])]),
+    // From the back, the band only.
+    element("Sous-vêtements", name + BACK_SUFFIX, [
+      paint(
+        emptyGrid(),
+        FEMININE_BRAS[
+          "Brassière 1 féminine" + (name.endsWith("large") ? " large" : "")
+        ]
+      )
+    ])
+  ]),
   ...getOutfits(),
   ...getClothes()
 ];

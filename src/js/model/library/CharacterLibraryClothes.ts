@@ -319,10 +319,10 @@ const SLEEVELESS: Sleeveless[] = [
         "............m...",
         "............m...",
         "............mm..",
-        "...........tmmtt",
+        TANK_BODY,
         "...........tmlmm",
         "...........tmmmm",
-        "...........ttmmt",
+        TANK_BODY,
         "...........ttttt"
       ]
     },
@@ -336,7 +336,7 @@ const SLEEVELESS: Sleeveless[] = [
   },
   {
     name: "Débardeur",
-    colors: { t: "#322421", m: "#3A4355", l: "#5B6B7F" },
+    colors: { t: "#220E5B", m: "#3A4355", l: "#5B6B7F" },
     front: {
       y: 22,
       r: [

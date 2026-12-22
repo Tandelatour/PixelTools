@@ -1278,9 +1278,16 @@ const sideBriefs = function (g: LayeredGrid, py: number): void {
  * A bra on a body seen from the side: a band around the torso, behind the
  * arm, and the chest in front, one pixel deeper for each size.
  */
-const sideBra = function (g: LayeredGrid, size: number, cy: number): void {
-  const [b0, b1] = size === 3 ? [24, 28] : [25, 27];
-  const [c0, c1] = size === 3 ? [23, 29] : size === 2 ? [24, 28] : [b0, b1];
+const sideBra = function (
+  g: LayeredGrid,
+  size: number,
+  cy: number,
+  feminine: boolean
+): void {
+  // The same rows as from the front, where the feminine chest is drawn apart.
+  const [b0, b1] = size === 3 && !feminine ? [24, 28] : [25, 27];
+  const [c0, c1] =
+    size === 3 ? [23, feminine ? 28 : 29] : size === 2 ? [24, 28] : [b0, b1];
   const cells = torsoCells(g, c0 + cy, c1 + cy);
   const front: Record<number, number> = {};
   for (const [y, x] of cells) {
@@ -1315,12 +1322,14 @@ const sideBra = function (g: LayeredGrid, size: number, cy: number): void {
 
 /**
  * A top without sleeves seen from the side: it covers the torso behind the
- * arm, and the chest, in the colors the front has at the same height.
+ * arm, and the chest, in the colors the front has at the same height. `bare`
+ * is the body before its chest: the outline of the chest would hide the torso.
  */
 const sideSleeveless = function (
   g: LayeredGrid,
   piece: LibraryElement,
-  shift: Shift
+  shift: Shift,
+  bare: LayeredGrid
 ): void {
   piece.frames[0].forEach((row, y) => {
     const dy = typeof shift === "function" ? shift(y) : shift;
@@ -1329,7 +1338,7 @@ const sideSleeveless = function (
       return;
     }
     const Y = y + dy;
-    const spots = torsoCells(g, Y, Y).map(([, x]) => x);
+    const spots = torsoCells(bare, Y, Y).map(([, x]) => x);
     g[Y].forEach((cell, x) => {
       const chest = cell[cell.length - 1];
       if (chest?.layer === UNDERWEAR && chest.c !== "a") {
@@ -1341,6 +1350,95 @@ const sideSleeveless = function (
       putOn(g, Y, x, colorAt(piece, y, x === back ? 11 : 13), TOP);
     }
   });
+};
+
+/** A feminine chest under a top, by size: its first and last rows. */
+const BUST_ROWS: Record<string, [number, number]> = {
+  2: [25, 27],
+  3: [24, 28]
+};
+
+/**
+ * The chest under a top, from the front: a shade under it, and for the large
+ * one the cloth comes out of the outline of the chest.
+ */
+const bustInTop = function (
+  g: LayeredGrid,
+  piece: LibraryElement,
+  size: string,
+  wide: boolean,
+  cy: number
+): void {
+  const rows = BUST_ROWS[size];
+  const cloth = clothOf(piece);
+  if (!rows || !cloth) {
+    return;
+  }
+  const isTop = (cell: Cell) =>
+    cell[cell.length - 1]?.layer === TOP && top(cell) !== "a";
+  const first = wide ? 10 : 12;
+  const shade = roleOf(cloth.t.toUpperCase(), piece);
+  const mirrorOf = (x: number) => CREATOR_WIDTH - 1 - x;
+  if (size === "3") {
+    for (let y = rows[0] + 1 + cy; y < rows[1] + cy; y++) {
+      for (const [x, from] of [
+        [first - 1, first],
+        [mirrorOf(first - 1), mirrorOf(first)]
+      ]) {
+        if (isTop(g[y][from])) {
+          putOn(g, y, x, top(g[y][from]), TOP);
+        }
+      }
+    }
+  }
+  for (let x = first; x <= 14; x++) {
+    for (const X of [x, mirrorOf(x)]) {
+      if (isTop(g[rows[1] + cy][X])) {
+        putOn(g, rows[1] + cy, X, shade, TOP);
+      }
+    }
+  }
+};
+
+/** The chest under a top with sleeves, from the side: it comes forward. */
+const sideBustInTop = function (
+  g: LayeredGrid,
+  size: string,
+  cy: number
+): void {
+  const rows = BUST_ROWS[size];
+  if (!rows) {
+    return;
+  }
+  const depth = Number(size) - 1;
+  const [y0, y1] = [rows[0] + cy, rows[1] + cy];
+  const frontOf = (y: number) =>
+    g[y].reduce(
+      (last, cell, x) => (cell.some((p) => p.layer === TOP) ? x : last),
+      -1
+    );
+  for (let y = y0; y <= y1; y++) {
+    const edge = frontOf(y);
+    if (edge < 2) {
+      continue;
+    }
+    const color = top(g[y][edge - 2]);
+    // The first and last rows are rounder.
+    const d = depth > 1 && (y === y0 || y === y1) ? depth - 1 : depth;
+    for (let x = edge - 1; x < edge + d; x++) {
+      putOn(g, y, x, color, TOP);
+    }
+    putOn(g, y, edge + d, "a", TOP);
+  }
+  // The outline over and under the chest.
+  for (const [y, beside] of [
+    [y0 - 1, y0],
+    [y1 + 1, y1]
+  ]) {
+    for (let x = frontOf(y) + 1; x < frontOf(beside); x++) {
+      putOn(g, y, x, "a", TOP);
+    }
+  }
 };
 
 /**
@@ -2278,20 +2376,24 @@ export const buildFrame = function (
   const cy = body.chest;
   const chest: Shift =
     cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
+  const torso = g.map((row) => row.slice());
   const sleeveless = topPiece && isSleeveless(topPiece) ? topPiece : undefined;
   // Any body can have a chest; an outfit covers it.
   const covered = side ? outfit || (topPiece && !sleeveless) : sleeveless;
   if (state.poitrine !== "0" && !covered) {
-    const bra = piece(`${UNDERWEAR}/brassiere-${state.poitrine}${large}`);
+    const name = `${UNDERWEAR}/brassiere-${state.poitrine}`;
+    // Drawn on the feminine body: nothing to fit.
+    const own = fit && piece(`${name}-feminine${large}`);
+    const bra = own ?? piece(name + large);
     if (side && !bra) {
-      sideBra(g, Number(state.poitrine), cy);
+      sideBra(g, Number(state.poitrine), cy, body.feminine);
     } else {
-      paint(g, bra, UNDERWEAR, 0, hx, chest, fit);
+      paint(g, bra, UNDERWEAR, 0, hx, chest, own ? undefined : fit);
     }
   }
 
   if (side && sleeveless) {
-    sideSleeveless(g, sleeveless, outfitShift(cy, py));
+    sideSleeveless(g, sleeveless, outfitShift(cy, py), torso);
   }
 
   // The hands first: they are found by looking up from the feet, before the
@@ -2354,6 +2456,11 @@ export const buildFrame = function (
       shift,
       fit
     );
+    if (topPiece && body.feminine && view === "face") {
+      bustInTop(g, topPiece, state.poitrine, body.wide, cy);
+    } else if (topPiece && body.feminine && side) {
+      sideBustInTop(g, state.poitrine, cy);
+    }
     g.forEach((row, y) =>
       row.forEach((_, x) => {
         if (isHead(y, x)) {
