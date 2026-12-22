@@ -381,7 +381,7 @@ const HOOD_SIDE = [
   "..ammmmmmmmmmmmmmmllaa",
   ".attmmmmmmmmmmmmmmmlla",
   ".attaammmmmmmmmmmmmmma",
-  ".aaa.ammmmmmmmmmmmmmaa",
+  ".aaaaammmmmmmmmmmmmmaa",
   "....attmmmmmmmmmmmmmma",
   "....attmmmmmmmmmmdddda",
   "....attmmmmmmmmdddddda",
