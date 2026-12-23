@@ -123,7 +123,7 @@ const DARK_SKINS = ["fonce", "brun", "vert_fonce"];
 
 const HAIR_COLORS: Record<string, [string, string, string]> = {
   brun: ["#6b4636", "#4f3226", "#2a1912"],
-  noir: ["#3a3340", "#29232e", "#141018"],
+  noir: ["#2e2834", "#201b25", "#0f0c12"],
   chatain: ["#a0704a", "#7e5436", "#3e2518"],
   blond: ["#f0c66a", "#d0a04a", "#6e4a20"],
   roux: ["#d8703a", "#b0522a", "#5a2210"],
