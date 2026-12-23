@@ -70,11 +70,10 @@ describe("Character creator", () => {
     expect(woman.poitrine).toBe("2");
     expect(woman.yeux).toBe("yeux/longs-cils");
     expect(woman.bouche).toBe("bouche/sourire");
-    expect(woman.tenue).toBe("tenue/robe-de-village");
-    const inShirt = { ...state, haut: "haut/chemise" };
-    expect(chooseInState(inShirt, groups, "epaules", "etroites").tenue).toBe(
-      NONE
-    );
+    // Like a man, she starts without hair nor clothes.
+    for (const slot of ["cheveux", "tenue", "haut", "pantalon"]) {
+      expect(woman[slot]).toBe(NONE);
+    }
     expect(chooseInState(woman, groups, "epaules", "larges")).toEqual(state);
     // A choice made by the user stays.
     const own = { ...state, yeux: "yeux/joyeux" };
@@ -220,6 +219,27 @@ describe("Character creator", () => {
         creatorPalette(bald)
       )[19].filter(Boolean).length;
     expect(chin("etroites")).toBeLessThan(chin("larges"));
+  });
+
+  it("joins the head and the neck from the back, on every body", () => {
+    for (const race of ["humain", "nain", "gobelin"]) {
+      for (const epaules of ["larges", "etroites"]) {
+        for (const taille of ["normal", "petit", "gros", "trapu"]) {
+          const s = { ...state, race, epaules, taille, direction: "dos" };
+          const ink = creatorPalette(s).a;
+          const colors = mergedColors(
+            buildFrame(s, library, 0),
+            creatorPalette(s)
+          );
+          // Down the middle of the head and the back, no outline.
+          const head = colors.findIndex((row) => row[16]);
+          for (let y = head + 1; y < head + 22; y++) {
+            expect(colors[y][16]).not.toBe("");
+            expect(colors[y][16]).not.toBe(ink);
+          }
+        }
+      }
+    }
   });
 
   it("wears a top without sleeves from every side, arms bare", () => {

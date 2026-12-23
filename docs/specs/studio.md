@@ -34,11 +34,11 @@ character library.
   (none, 1, 2 or 3), skin, hair and its color, eyes, eyebrows, mouth,
   beard, ears, nose, cheeks, glasses and underwear color. Every choice is
   open to every body: no piece depends on the silhouette, and the clothes take its
-  shape. Choosing the feminine silhouette also gives a chest, long
-  wavy hair with a side lock, long lashes, thin eyebrows, a smile and a
-  village gown in place of the ones a masculine
-  character starts with; going back takes them away. A feminine jaw
-  narrows to a small chin, from the front and the side; hair falls behind it. Choosing the
+  shape. Choosing the feminine silhouette also gives a chest,
+  long lashes, thin eyebrows and a smile in place of the ones a masculine
+  character starts with, in underwear and without hair like him; going back
+  takes them away. A feminine jaw narrows to a small chin, from the front and
+  the side; hair falls behind it. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
   The outfit is an option, "None" at first: "Aventurier" (scarf, cape,

@@ -260,10 +260,141 @@ const FEMALE_BODY: Mask = {
     ".........aaaaaa."
   ]
 };
+// The feminine head from the side, down to the neck, drawn by Tan: the rest of
+// the side body is the shared one.
+const FEMALE_SIDE_HEAD: Mask = {
+  y: 3,
+  r: [
+    "...........aaaaaaaaa............",
+    "..........ajuuuuuuujaa..........",
+    ".........ajuuuuuuuuujja.........",
+    "........ajuuuuuuuuuuuja.........",
+    "........ajuuuuuuuuuuuja.........",
+    "........ajuuuuuuuuuuuja.........",
+    "........ajuuuuuuuuuuuja.........",
+    "........ajuuuuuuuuuuuja.........",
+    "........ajuujjuuuuuuuja.........",
+    "........ajujaajuuuuuuuja........",
+    "........ajjauuuuuuuuuuja........",
+    "........ajjajkuuuuuuuja.........",
+    "........ajjaukuuuuuuuja.........",
+    ".........ajajjuuuuuuuja.........",
+    ".........ajjaajuuuuuuja.........",
+    "..........ajjjjuuuuuua..........",
+    "...........ajujjjjjja...........",
+    "...........ajujaaaaa............"
+  ]
+};
+// Both bodies from the back, rows 3 to 46 (left half, mirrored), drawn by Tan:
+// no line between the head and the neck, shoulder blades and a spine.
+const BACK_BODY: Record<"male" | "female", Mask> = {
+  male: {
+    y: 3,
+    r: [
+      "............aaaa",
+      "...........aajuu",
+      "..........aajuuu",
+      ".........aajuuuu",
+      "........aajuuuuu",
+      "........ajuuuuuu",
+      "........ajuuuuuu",
+      "........ajuuuuuu",
+      "........ajuuuuuu",
+      ".......aajuuuuuu",
+      ".......ajjuuuuuu",
+      ".......ajjuuuuuu",
+      ".......aajjuuuuu",
+      "........aajuuuuu",
+      ".........aajuuuu",
+      "..........ajjjuu",
+      "..........aajjjj",
+      "...........aajjj",
+      ".........aaajjuu",
+      "........aajjjuuu",
+      ".......aajuuuuuu",
+      "......aajujuuuuu",
+      "......ajujajjuuu",
+      "......ajujajjuuj",
+      "......ajjaajuuuj",
+      "......ajjaajuuuj",
+      "......ajjaajuuuj",
+      "......ajjaajuuuu",
+      "......ajjaajuuuu",
+      "......ajjaajuuuu",
+      ".....ajujaajuuuk",
+      ".....ajjjaajuuuk",
+      "......aaaaajukaa",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      ".........ajuuja.",
+      ".........ajuuja.",
+      ".........aaaaaa."
+    ]
+  },
+  female: {
+    y: 3,
+    r: [
+      "................",
+      "............aaaa",
+      "...........aajuu",
+      "..........ajuuuu",
+      ".........ajuuuuu",
+      ".........ajuuuuu",
+      ".........ajuuuuu",
+      ".........ajuuuuu",
+      "........aajuuuuu",
+      "........ajuuuuuu",
+      "........ajuuuuuu",
+      "........ajuuuuuu",
+      ".........ajuuuuu",
+      ".........ajuuuuu",
+      "..........ajuuuu",
+      "...........ajuuu",
+      "............ajju",
+      "...........aaajj",
+      "..........aajjjj",
+      ".........ajuuuuu",
+      "........ajujuuuu",
+      "........ajuajuuu",
+      ".......ajuaajjuu",
+      ".......ajuaajjuu",
+      ".......ajuaajuuj",
+      ".......ajuaajuuj",
+      ".......ajuaajuuj",
+      ".......ajuaajuuj",
+      ".......ajuajuuuu",
+      "......ajjajuuuuk",
+      ".....ajujajuuuuk",
+      "......ajjajuuukk",
+      ".......aaajuukaa",
+      ".........ajuuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      "..........ajuja.",
+      ".........ajuuja.",
+      ".........ajuuja.",
+      ".........aaaaaa."
+    ]
+  }
+};
 // Row 21 of a widened body, which closes the shoulders around the neck.
 const WIDE_ROW_21 = {
   male: ".......aaaaa.aaaaaa.aaaaa.......",
   female: "........aaaa.aaaaaa.aaaa........"
+};
+const WIDE_BACK_ROW_21 = {
+  male: ".......aaaaajjuuuujjaaaaa.......",
+  female: "........aaaajjjjjjjjaaaa........"
 };
 // Rows removed to make a short body: two belly rows, two leg rows. The head
 // and chest then sit 4 rows lower, the hips 2 rows lower.
@@ -311,6 +442,19 @@ const GOBLIN_NARROW_SHOULDERS = [
   ".........ajaaakkkkaaaja.........",
   "........ajuujaaaaaajuuja........"
 ];
+
+// The same from the back, without a line under the head: its last two rows on
+// the broad and on the narrow shoulders.
+const GOBLIN_BACK_SHOULDERS = {
+  male: [
+    "........aajaajjjjjjaajaa........",
+    ".......aajuujjuuuujjuujaa......."
+  ],
+  female: [
+    ".........ajaajjjjjjaaja.........",
+    "........ajuujjjjjjjjuuja........"
+  ]
+};
 
 const HAIR: Record<string, Mask> = {
   Rasés: {
@@ -1381,12 +1525,27 @@ const bodyGrid = function (female: boolean, wide: boolean): Grid {
         g[y][x] = "u";
       }
     }
-  } else {
-    const [x0, x1] = torso(wide);
-    g[26][x0 + 1] = "k";
-    g[26][x1 - 1] = "k";
   }
+  const chest = female ? 25 : 26;
+  const middle = LIBRARY_WIDTH / 2;
+  const side = g[chest].lastIndexOf("a", middle);
+  g[chest][side + 2] = "k";
+  g[chest][LIBRARY_WIDTH - 3 - side] = "k";
   return g;
+};
+
+/** The body seen from the back. */
+const backBodyGrid = function (female: boolean, wide: boolean): Grid {
+  const sex = female ? "female" : "male";
+  const g = paint(emptyGrid(), BACK_BODY[sex]);
+  if (!wide) {
+    return g;
+  }
+  return g.map((row, y) =>
+    y < 21 || y > 46
+      ? row
+      : [...(y === 21 ? WIDE_BACK_ROW_21[sex] : widen(row.join("")))]
+  );
 };
 
 /**
@@ -1403,18 +1562,27 @@ const widenSide = (rows: string[]): string[] =>
   );
 
 /** The body seen from the side, facing right. */
-const sideBodyGrid = (wide: boolean, rows: string[] = SIDE_BASE): Grid =>
+const sideBodyGrid = (wide: boolean, rows: string[]): Grid =>
   (wide ? widenSide(rows) : rows).map((r) => [...r]);
 
 /**
  * The still body from the side, then its 8 walk frames without the near
  * arm, then that arm alone on each of them.
  */
-const sideBodyFrames = (wide: boolean): Grid[] => [
-  sideBodyGrid(wide),
-  ...SIDE_WALK.map((rows) => sideBodyGrid(wide, rows)),
-  ...SIDE_WALK_ARMS.map((rows) => sideBodyGrid(wide, rows))
-];
+const sideBodyFrames = (wide: boolean, female = false): Grid[] => {
+  const { y: top, r: head } = FEMALE_SIDE_HEAD;
+  // The head is the same on every frame.
+  const withHead = (rows: string[]) =>
+    female
+      ? [...rows.slice(0, top), ...head, ...rows.slice(top + head.length)]
+      : rows;
+  return [
+    ...[SIDE_BASE, ...SIDE_WALK].map((rows) =>
+      sideBodyGrid(wide, withHead(rows))
+    ),
+    ...SIDE_WALK_ARMS.map((rows) => sideBodyGrid(wide, rows))
+  ];
+};
 
 /** The short side body with the goblin's head, two rows lower, without a neck. */
 const goblinSideGrid = function (g0: Grid): Grid {
@@ -1684,13 +1852,18 @@ const body = (name: string, female: boolean, wide: boolean, short: boolean) => {
  * A short body with the goblin's lower head, on broad or narrow shoulders:
  * both goblins have the same height and the same head.
  */
-const goblinBody = (name: string, narrow: boolean) => {
-  const g = shorten(bodyGrid(narrow, false));
+const goblinBody = (name: string, narrow: boolean, back = false) => {
+  const g = shorten(
+    back ? backBodyGrid(narrow, false) : bodyGrid(narrow, false)
+  );
   g[GOBLIN_HEAD_Y - 2] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
   g[GOBLIN_HEAD_Y - 1] = Array<string>(LIBRARY_WIDTH).fill(TRANSPARENT_CHAR);
-  const rows = narrow
-    ? [...GOBLIN_HEAD.slice(0, -2), ...GOBLIN_NARROW_SHOULDERS]
-    : GOBLIN_HEAD;
+  const shoulders = back
+    ? GOBLIN_BACK_SHOULDERS[narrow ? "female" : "male"]
+    : narrow
+      ? GOBLIN_NARROW_SHOULDERS
+      : GOBLIN_HEAD.slice(-2);
+  const rows = [...GOBLIN_HEAD.slice(0, -2), ...shoulders];
   rows.forEach((row, i) => {
     g[GOBLIN_HEAD_Y + i] = [...row];
   });
@@ -1702,54 +1875,57 @@ export const SIDE_SUFFIX = " (côté)";
 /** The name of an element seen from the back: "Courts (dos)". */
 export const BACK_SUFFIX = " (dos)";
 
+/** The human and dwarf bodies: name, feminine, wide, short. */
+const BODIES: [string, boolean, boolean, boolean][] = [
+  ["Normal masculin", false, false, false],
+  ["Petit masculin", false, false, true],
+  ["Gros masculin", false, true, false],
+  ["Normal féminin", true, false, false],
+  ["Petit féminin", true, false, true],
+  ["Gros féminin", true, true, false],
+  ["Nain masculin", false, true, true],
+  ["Nain féminin", true, true, true]
+];
+
 /** Every body seen from the side. Chests come from the underwear. */
-const sideBodies = (): LibraryElement[] => {
-  const side = (name: string, wide: boolean, short: boolean) => {
-    const frames = sideBodyFrames(wide);
+const sideBodies = (): LibraryElement[] => [
+  ...BODIES.map(([name, female, wide, short]) => {
+    const frames = sideBodyFrames(wide, female);
     return element(
       "Corps",
       name + SIDE_SUFFIX,
       short ? frames.map(shorten) : frames,
-      {
-        anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
-      }
+      { anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS }
     );
-  };
-  const goblin = (name: string) =>
+  }),
+  ...["Gobelin masculin", "Gobelin féminin"].map((name) =>
     element(
       "Corps",
       name + SIDE_SUFFIX,
       sideBodyFrames(false).map(goblinSideGrid),
-      {
-        anchors: GOBLIN_ANCHORS
-      }
-    );
-  return [
-    side("Normal masculin", false, false),
-    side("Petit masculin", false, true),
-    side("Gros masculin", true, false),
-    side("Normal féminin", false, false),
-    side("Petit féminin", false, true),
-    side("Gros féminin", true, false),
-    side("Nain masculin", true, true),
-    side("Nain féminin", true, true),
-    goblin("Gobelin masculin"),
-    goblin("Gobelin féminin")
-  ];
-};
+      { anchors: GOBLIN_ANCHORS }
+    )
+  )
+];
+
+/** Every body seen from the back. */
+const backBodies = (): LibraryElement[] => [
+  ...BODIES.map(([name, female, wide, short]) => {
+    const g = backBodyGrid(female, wide);
+    return element("Corps", name + BACK_SUFFIX, [short ? shorten(g) : g], {
+      anchors: short ? SHORT_ANCHORS : NORMAL_ANCHORS
+    });
+  }),
+  goblinBody("Gobelin masculin" + BACK_SUFFIX, false, true),
+  goblinBody("Gobelin féminin" + BACK_SUFFIX, true, true)
+];
 
 const buildDefaults = (): LibraryElement[] => [
-  body("Normal masculin", false, false, false),
-  body("Petit masculin", false, false, true),
-  body("Gros masculin", false, true, false),
-  body("Normal féminin", true, false, false),
-  body("Petit féminin", true, false, true),
-  body("Gros féminin", true, true, false),
-  body("Nain masculin", false, true, true),
-  body("Nain féminin", true, true, true),
+  ...BODIES.map((args) => body(...args)),
   goblinBody("Gobelin masculin", false),
   goblinBody("Gobelin féminin", true),
   ...sideBodies(),
+  ...backBodies(),
   element("Oreilles", "Gobelin", [paint(emptyGrid(), GOBLIN_EARS)]),
   ...Object.keys(HAIR).map((name) =>
     element("Cheveux", name, [outlined(paint(emptyGrid(), HAIR[name]))])

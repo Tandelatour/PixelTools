@@ -641,18 +641,16 @@ export const fixState = function (
 /** What each silhouette starts with: the choice, masculine then feminine. */
 const SILHOUETTE_LOOKS: [string, string, string][] = [
   ["poitrine", "0", "2"],
-  ["cheveux", NONE, "cheveux/grande-meche"],
   ["yeux", "yeux/ronds", "yeux/longs-cils"],
   ["sourcils", "sourcils/normaux", "sourcils/fins"],
-  ["bouche", "bouche/petite", "bouche/sourire"],
-  ["tenue", NONE, "tenue/robe-de-village"]
+  ["bouche", "bouche/petite", "bouche/sourire"]
 ];
 
 const isGoblinPiece = (id: string) => id.split("/")[1]?.startsWith("gobelin");
 
 /**
- * Change one choice. Choosing a silhouette changes the chest, the hair and the
- * face left as the other one starts with. Choosing a race also fits the skin (goblins are green),
+ * Change one choice. Choosing a silhouette changes the chest and the face
+ * left as the other one starts with. Choosing a race also fits the skin (goblins are green),
  * the ears and the nose. A full outfit takes the place of the top and the
  * trousers, and the other way round.
  */
@@ -683,12 +681,8 @@ export const chooseInState = function (
   if (key === "epaules" && value !== state.epaules) {
     // The default face and chest of the other silhouette make way.
     const [from, to] = value === "etroites" ? [0, 1] : [1, 0];
-    const dressed = [TOP, TROUSERS].some(
-      (slot) => (next[slot] ?? NONE) !== NONE
-    );
     for (const [slot, ...looks] of SILHOUETTE_LOOKS) {
-      // A gown does not go over the clothes the user chose.
-      if (next[slot] === looks[from] && !(slot === OUTFIT && dressed)) {
+      if (next[slot] === looks[from]) {
         next[slot] = looks[to];
       }
     }
@@ -1190,9 +1184,17 @@ const masculineOutfit = function (element: LibraryElement): LibraryElement {
  * a row up: the row under the mouth comes twice. Rows and columns are the
  * ones of the normal body.
  */
-const HEAD_FIT = { lost: [5, 7], twice: [19] };
+type HeadFit = {
+  lost: number[];
+  twice: number[];
+  /** The face keeps its columns: only the back of the head is narrower. */
+  keepsFront?: boolean;
+};
+const HEAD_FIT: HeadFit = { lost: [5, 7], twice: [19] };
+/** From the side, the feminine head is as high as the masculine one. */
+const SIDE_HEAD_FIT: HeadFit = { lost: [5], twice: [19], keepsFront: true };
 /** The goblin's head has no feminine drawing: it gets smaller with the rest. */
-const GOBLIN_HEAD_FIT = { lost: [5, 7, 15], twice: [] };
+const GOBLIN_HEAD_FIT: HeadFit = { lost: [5, 7, 15], twice: [] };
 const HEAD_COLUMNS: Record<View, [number, number]> = {
   face: [13, 18],
   dos: [13, 18],
@@ -1211,7 +1213,7 @@ const smallerHead = function (
   g: LayeredGrid,
   dy: number,
   view: View,
-  { lost, twice }: { lost: number[]; twice: number[] },
+  { lost, twice, keepsFront }: HeadFit,
   drawn: boolean
 ): void {
   const kept = (p: Pixel) => drawn && TORSO_LAYERS.includes(p.layer);
@@ -1222,9 +1224,9 @@ const smallerHead = function (
     const narrow = [
       [],
       ...row.slice(0, left),
-      ...row.slice(left + 1, right),
-      ...row.slice(right + 1),
-      []
+      ...(keepsFront
+        ? row.slice(left + 1)
+        : [...row.slice(left + 1, right), ...row.slice(right + 1), []])
     ];
     const copies = lost.includes(y - dy) ? 0 : twice.includes(y - dy) ? 2 : 1;
     return Array.from({ length: copies }, (_, copy) =>
@@ -1243,7 +1245,11 @@ const smallerHead = function (
   }
   head.splice(0, head.length - chin - 1);
   head.forEach((row, y) => {
-    g[y] = row.map((cell, x) => [...g[y][x].filter(kept), ...cell]);
+    g[y] = row.map((cell, x) => {
+      const all = [...g[y][x].filter(kept), ...cell];
+      // The shadow of a hood needs a face under it.
+      return all.every((p) => VEIL.test(p.c)) ? [] : all;
+    });
   });
 };
 
@@ -1273,57 +1279,6 @@ const hairBehindJaw = function (g: LayeredGrid, dy: number): void {
         : cell
     );
   }
-};
-
-/**
- * The jaw of the side body, which is square, after `smallerHead`: its first
- * row, then what it is and what it becomes on a feminine head. The jaw goes
- * up from a small chin to the ear, clear of the neck.
- */
-const SIDE_JAW = {
-  top: 17,
-  square: [
-    "..........ajuuuuuuuuja",
-    "...........auuuuuuuua",
-    "...........ajjjjjjjja",
-    "...........ajujaaaaa"
-  ],
-  feminine: [
-    "..........ajujjuuuuuja",
-    "...........ajujajuuua",
-    "...........ajujaajja",
-    "...........ajuja.aa"
-  ]
-};
-
-const feminineSideJaw = function (
-  g: LayeredGrid,
-  dx: number,
-  dy: number
-): void {
-  const { top: first, square, feminine } = SIDE_JAW;
-  const bodyOn = (y: number, x: number): string =>
-    g[y]?.[x]?.find((p) => p.layer === BODY)?.c ?? TRANSPARENT_CHAR;
-  // A side body drawn by the user keeps its jaw.
-  const isSquare = square.every((row, i) =>
-    [...row].every((c, x) => bodyOn(first + i + dy, x + dx) === c)
-  );
-  if (!isSquare) {
-    return;
-  }
-  square.forEach((row, i) => {
-    for (let x = 0; x < row.length; x++) {
-      const c = feminine[i][x] ?? TRANSPARENT_CHAR;
-      const cell = g[first + i + dy][x + dx];
-      if (c === TRANSPARENT_CHAR) {
-        g[first + i + dy][x + dx] = cell.filter((p) => p.layer !== BODY);
-      } else {
-        g[first + i + dy][x + dx] = cell.map((p) =>
-          p.layer === BODY ? { ...p, c } : p
-        );
-      }
-    }
-  });
 };
 
 /** A top without sleeves: nothing is drawn on the arms. */
@@ -2841,13 +2796,11 @@ export const buildFrame = function (
       g,
       hy,
       view,
-      goblin ? GOBLIN_HEAD_FIT : HEAD_FIT,
-      !goblin && !side
+      goblin ? GOBLIN_HEAD_FIT : side ? SIDE_HEAD_FIT : HEAD_FIT,
+      !goblin
     );
     if (!goblin && view === "face") {
       hairBehindJaw(g, hy);
-    } else if (!goblin && side) {
-      feminineSideJaw(g, hx, hy);
     }
   }
 
