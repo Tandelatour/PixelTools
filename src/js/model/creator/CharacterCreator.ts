@@ -640,7 +640,6 @@ export const fixState = function (
 
 /** What each silhouette starts with: the choice, masculine then feminine. */
 const SILHOUETTE_LOOKS: [string, string, string][] = [
-  ["poitrine", "0", "2"],
   ["yeux", "yeux/ronds", "yeux/longs-cils"],
   ["sourcils", "sourcils/normaux", "sourcils/fins"],
   ["bouche", "bouche/petite", "bouche/sourire"]
@@ -649,8 +648,8 @@ const SILHOUETTE_LOOKS: [string, string, string][] = [
 const isGoblinPiece = (id: string) => id.split("/")[1]?.startsWith("gobelin");
 
 /**
- * Change one choice. Choosing a silhouette changes the chest and the face
- * left as the other one starts with. Choosing a race also fits the skin (goblins are green),
+ * Change one choice. Choosing a silhouette changes the face left as
+ * the other one starts with; both start bare-chested. Choosing a race also fits the skin (goblins are green),
  * the ears and the nose. A full outfit takes the place of the top and the
  * trousers, and the other way round.
  */
@@ -679,7 +678,7 @@ export const chooseInState = function (
     }
   }
   if (key === "epaules" && value !== state.epaules) {
-    // The default face and chest of the other silhouette make way.
+    // The default face of the other silhouette make way.
     const [from, to] = value === "etroites" ? [0, 1] : [1, 0];
     for (const [slot, ...looks] of SILHOUETTE_LOOKS) {
       if (next[slot] === looks[from]) {

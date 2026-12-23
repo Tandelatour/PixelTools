@@ -67,7 +67,8 @@ describe("Character creator", () => {
 
   it("gives a feminine character her own shape, dressed or not", () => {
     const woman = chooseInState(state, groups, "epaules", "etroites");
-    expect(woman.poitrine).toBe("2");
+    // Like a man, she starts bare-chested; the chest sizes stay a choice.
+    expect(woman.poitrine).toBe("0");
     expect(woman.yeux).toBe("yeux/longs-cils");
     expect(woman.bouche).toBe("bouche/sourire");
     // Like a man, she starts without hair nor clothes.
