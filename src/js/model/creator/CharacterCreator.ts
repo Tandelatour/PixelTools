@@ -123,7 +123,7 @@ const DARK_SKINS = ["fonce", "brun", "vert_fonce"];
 
 const HAIR_COLORS: Record<string, [string, string, string]> = {
   brun: ["#6b4636", "#4f3226", "#2a1912"],
-  noir: ["#3a3340", "#29232e", "#141018"],
+  noir: ["#504a5a", "#3b3545", "#1c1722"],
   chatain: ["#a0704a", "#7e5436", "#3e2518"],
   blond: ["#f0c66a", "#d0a04a", "#6e4a20"],
   roux: ["#d8703a", "#b0522a", "#5a2210"],
@@ -793,6 +793,12 @@ export const randomState = function (
 /** The mouth in a dark beard, and in a light one. */
 const MOUTHS_ON_BEARD = ["#ff9e90", "#4a0f14"];
 
+/**
+ * Black hair is a lighter, faux black, so that a pure black mouth shows on it.
+ */
+const BLACK_HAIR = "noir";
+const BLACK_MOUTH = "#000000";
+
 /** Relative luminance of a color, as in the WCAG contrast formula. */
 const luminance = (hex: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -829,7 +835,7 @@ export const creatorPalette = function (
     k: skin[2],
     r: CHEEKS,
     p: DARK_SKINS.includes(state.peau) ? "#3e1c16" : "#96504a",
-    P: mouthOnBeard(hair[0]),
+    P: state.couleur === BLACK_HAIR ? BLACK_MOUTH : mouthOnBeard(hair[0]),
     s: cloth[0],
     z: cloth[1],
     H: hair[0],

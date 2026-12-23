@@ -346,11 +346,9 @@ describe("Character creator", () => {
       return new Set(colors.flat().filter((color) => color));
     };
     for (const bouche of ["bouche/neutre", "bouche/petite-3"]) {
-      for (const couleur of ["brun", "noir"]) {
-        expect([...mouth("barbe/longue", couleur, bouche)]).toEqual([
-          "#ff9e90"
-        ]);
-      }
+      expect([...mouth("barbe/longue", "brun", bouche)]).toEqual(["#ff9e90"]);
+      // Pure black on the faux black of the hair.
+      expect([...mouth("barbe/longue", "noir", bouche)]).toEqual(["#000000"]);
       for (const couleur of ["blond", "gris", "roux", "rose"]) {
         expect([...mouth("barbe/longue", couleur, bouche)]).toEqual([
           "#4a0f14"
