@@ -347,42 +347,27 @@ describe("Character creator", () => {
     };
     for (const bouche of ["bouche/neutre", "bouche/petite-3"]) {
       expect([...mouth("barbe/longue", "brun", bouche)]).toEqual(["#ff9e90"]);
-      // Pure black on the faux black of the hair.
-      expect([...mouth("barbe/longue", "noir", bouche)]).toEqual(["#000000"]);
       for (const couleur of ["blond", "gris", "roux", "rose"]) {
         expect([...mouth("barbe/longue", couleur, bouche)]).toEqual([
           "#4a0f14"
         ]);
       }
     }
+    // In a black beard: black when it is open, the skin when it is closed.
+    for (const open of ["grand-sourire", "surprise", "petite-2", "petite-3"]) {
+      expect([...mouth("barbe/longue", "noir", "bouche/" + open)]).toEqual([
+        "#000000"
+      ]);
+    }
+    for (const closed of ["petite", "sourire", "neutre", "triste"]) {
+      expect([...mouth("barbe/longue", "noir", "bouche/" + closed)]).toEqual([
+        "#f8c098"
+      ]);
+    }
     // A goatee does not surround the mouth.
     expect(mouth("barbe/bouc", "brun", "bouche/neutre")).toEqual(
       mouth(NONE, "brun", "bouche/neutre")
     );
-  });
-
-  it("draws a black beard a shade lighter than the hair", () => {
-    const colors = (couleur: string, layer: string) => {
-      const s = fixState(
-        {
-          ...state,
-          couleur,
-          cheveux: "cheveux/courts",
-          barbe: "barbe/longue"
-        },
-        groups
-      );
-      return layerColors(
-        buildFrame(s, library, 0),
-        layer,
-        creatorPalette(s)
-      ).flat();
-    };
-    expect(colors("noir", "cheveux")).toContain("#3f3947");
-    expect(colors("noir", "barbe")).toContain("#474151");
-    expect(colors("noir", "barbe")).not.toContain("#3f3947");
-    // The other colors are shared.
-    expect(colors("blond", "barbe")).toContain("#f0c66a");
   });
 
   it("keeps the whole chest on short bodies", () => {

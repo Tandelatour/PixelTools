@@ -123,7 +123,7 @@ const DARK_SKINS = ["fonce", "brun", "vert_fonce"];
 
 const HAIR_COLORS: Record<string, [string, string, string]> = {
   brun: ["#6b4636", "#4f3226", "#2a1912"],
-  noir: ["#3f3947", "#2d2834", "#16121b"],
+  noir: ["#3a3340", "#29232e", "#141018"],
   chatain: ["#a0704a", "#7e5436", "#3e2518"],
   blond: ["#f0c66a", "#d0a04a", "#6e4a20"],
   roux: ["#d8703a", "#b0522a", "#5a2210"],
@@ -794,11 +794,10 @@ export const randomState = function (
 const MOUTHS_ON_BEARD = ["#ff9e90", "#4a0f14"];
 
 /**
- * A black beard is a shade lighter than the hair (base, shade), a faux black
- * on which a pure black mouth shows.
+ * In a black beard, an open mouth is pure black and a closed one is in the
+ * color of the skin (see mouthRole).
  */
 const BLACK_HAIR = "noir";
-const BLACK_BEARD = ["#474151", "#352f3d"];
 const BLACK_MOUTH = "#000000";
 
 /** Relative luminance of a color, as in the WCAG contrast formula. */
@@ -844,8 +843,6 @@ export const creatorPalette = function (
     h: hair[1],
     o: hair[2],
     L: lighter(hair[0]),
-    B: state.couleur === BLACK_HAIR ? BLACK_BEARD[0] : hair[0],
-    b: state.couleur === BLACK_HAIR ? BLACK_BEARD[1] : hair[1],
     q: half(skin[2])
   };
 };
@@ -2161,13 +2158,35 @@ const outlineBeard = function (g: LayeredGrid, from: number, dy: number): void {
   }
 };
 
+/** An open mouth, from the front, is filled at least 2 pixels wide and high. */
+const isOpenMouth = function (mouth: LibraryElement): boolean {
+  const rows = mouth.frames[0] ?? [];
+  const inside = (y: number, x: number) => {
+    const color = mouth.legend[rows[y]?.[x]];
+    return !!color && "paw".includes(roleOf(color.toUpperCase(), mouth));
+  };
+  return rows.some((row, y) =>
+    [...row].some(
+      (_, x) =>
+        inside(y, x) &&
+        inside(y, x + 1) &&
+        inside(y + 1, x) &&
+        inside(y + 1, x + 1)
+    )
+  );
+};
+
+/** The role of a mouth in a beard of this color. */
+const mouthRole = (mouth: LibraryElement, hair: string): string =>
+  hair === BLACK_HAIR && !isOpenMouth(mouth) ? "u" : "P";
+
 /**
- * Make the mouth stand out from the beard around it: it takes the color that
- * contrasts with the hair (see mouthOnBeard), and the last spots of skin
+ * Make the mouth stand out from the beard around it: it takes a color that
+ * contrasts with the hair (see mouthOnBeard and mouthRole), and the last spots of skin
  * around it, which blur its shape, are covered. A beard that does not
  * surround the mouth (goatee, moustache) changes nothing.
  */
-const mouthInBeard = function (g: LayeredGrid): void {
+const mouthInBeard = function (g: LayeredGrid, role: string): void {
   const has = (cell: Cell | undefined, layer: string) =>
     !!cell?.some((p) => p.layer === layer);
   const rows = g.flatMap((row, y) =>
@@ -2180,7 +2199,7 @@ const mouthInBeard = function (g: LayeredGrid): void {
     g[y].forEach((cell, x) => {
       if (has(cell, "bouche")) {
         g[y][x] = cell.map((p) =>
-          p.layer === "bouche" && "pa".includes(p.c) ? { ...p, c: "P" } : p
+          p.layer === "bouche" && "pa".includes(p.c) ? { ...p, c: role } : p
         );
       } else if (
         has(cell, BODY) &&
@@ -2191,20 +2210,6 @@ const mouthInBeard = function (g: LayeredGrid): void {
         const body = cell.filter((p) => p.layer === BODY);
         const over = cell.filter((p) => p.layer !== BODY);
         g[y][x] = [...body, { c: "H", layer: "barbe" }, ...over];
-      }
-    });
-  }
-};
-
-/** Give the beard its own roles: it can have another shade than the hair. */
-const beardShades = function (g: LayeredGrid): void {
-  const roles: Record<string, string> = { H: "B", h: "b" };
-  for (const row of g) {
-    row.forEach((cell, x) => {
-      if (cell.some((p) => p.layer === "barbe")) {
-        row[x] = cell.map((p) =>
-          p.layer === "barbe" && roles[p.c] ? { ...p, c: roles[p.c] } : p
-        );
       }
     });
   }
@@ -2737,7 +2742,10 @@ export const buildFrame = function (
     face("yeux", closed ? 1 : 0);
   }
   FACE_AFTER_EYES.forEach((slug) => face(slug));
-  mouthInBeard(g);
+  const mouth = pieceOf(library, state.bouche ?? NONE);
+  if (mouth) {
+    mouthInBeard(g, mouthRole(mouth, state.couleur));
+  }
   const hood = piece(state[HOOD] ?? NONE);
   if (hood) {
     const own = state[HOOD] === MATCHED ? matchHood(hood, worn) : hood;
@@ -2795,7 +2803,6 @@ export const buildFrame = function (
       g.unshift(emptyRow());
     }
   }
-  beardShades(g);
   if (state.direction === "gauche") {
     for (const row of g) {
       row.reverse();
