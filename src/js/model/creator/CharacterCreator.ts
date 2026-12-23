@@ -123,7 +123,7 @@ const DARK_SKINS = ["fonce", "brun", "vert_fonce"];
 
 const HAIR_COLORS: Record<string, [string, string, string]> = {
   brun: ["#6b4636", "#4f3226", "#2a1912"],
-  noir: ["#504a5a", "#3b3545", "#1c1722"],
+  noir: ["#3f3947", "#2d2834", "#16121b"],
   chatain: ["#a0704a", "#7e5436", "#3e2518"],
   blond: ["#f0c66a", "#d0a04a", "#6e4a20"],
   roux: ["#d8703a", "#b0522a", "#5a2210"],
@@ -794,9 +794,11 @@ export const randomState = function (
 const MOUTHS_ON_BEARD = ["#ff9e90", "#4a0f14"];
 
 /**
- * Black hair is a lighter, faux black, so that a pure black mouth shows on it.
+ * A black beard is a shade lighter than the hair (base, shade), a faux black
+ * on which a pure black mouth shows.
  */
 const BLACK_HAIR = "noir";
+const BLACK_BEARD = ["#504a5a", "#3b3545"];
 const BLACK_MOUTH = "#000000";
 
 /** Relative luminance of a color, as in the WCAG contrast formula. */
@@ -842,6 +844,8 @@ export const creatorPalette = function (
     h: hair[1],
     o: hair[2],
     L: lighter(hair[0]),
+    B: state.couleur === BLACK_HAIR ? BLACK_BEARD[0] : hair[0],
+    b: state.couleur === BLACK_HAIR ? BLACK_BEARD[1] : hair[1],
     q: half(skin[2])
   };
 };
@@ -2192,6 +2196,20 @@ const mouthInBeard = function (g: LayeredGrid): void {
   }
 };
 
+/** Give the beard its own roles: it can have another shade than the hair. */
+const beardShades = function (g: LayeredGrid): void {
+  const roles: Record<string, string> = { H: "B", h: "b" };
+  for (const row of g) {
+    row.forEach((cell, x) => {
+      if (cell.some((p) => p.layer === "barbe")) {
+        row[x] = cell.map((p) =>
+          p.layer === "barbe" && roles[p.c] ? { ...p, c: roles[p.c] } : p
+        );
+      }
+    });
+  }
+};
+
 /** The hood in the colors of the clothes, when there are some. */
 const matchHood = function (
   hood: LibraryElement,
@@ -2777,6 +2795,7 @@ export const buildFrame = function (
       g.unshift(emptyRow());
     }
   }
+  beardShades(g);
   if (state.direction === "gauche") {
     for (const row of g) {
       row.reverse();

@@ -361,6 +361,30 @@ describe("Character creator", () => {
     );
   });
 
+  it("draws a black beard a shade lighter than the hair", () => {
+    const colors = (couleur: string, layer: string) => {
+      const s = fixState(
+        {
+          ...state,
+          couleur,
+          cheveux: "cheveux/courts",
+          barbe: "barbe/longue"
+        },
+        groups
+      );
+      return layerColors(
+        buildFrame(s, library, 0),
+        layer,
+        creatorPalette(s)
+      ).flat();
+    };
+    expect(colors("noir", "cheveux")).toContain("#3f3947");
+    expect(colors("noir", "barbe")).toContain("#504a5a");
+    expect(colors("noir", "barbe")).not.toContain("#3f3947");
+    // The other colors are shared.
+    expect(colors("blond", "barbe")).toContain("#f0c66a");
+  });
+
   it("keeps the whole chest on short bodies", () => {
     const rows = (taille: string, poitrine: string) => {
       const s = fixState(
