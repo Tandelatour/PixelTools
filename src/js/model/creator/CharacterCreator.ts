@@ -805,6 +805,8 @@ export const creatorPalette = function (
     k: skin[2],
     r: CHEEKS,
     p: DARK_SKINS.includes(state.peau) ? "#3e1c16" : "#96504a",
+    // The lips in a beard: light on dark skins, where the beard is dark too.
+    P: DARK_SKINS.includes(state.peau) ? "#d07a68" : "#96504a",
     s: cloth[0],
     z: cloth[1],
     H: hair[0],
@@ -2126,6 +2128,49 @@ const outlineBeard = function (g: LayeredGrid, from: number, dy: number): void {
   }
 };
 
+/**
+ * Open the beard around the mouth: a line of skin on its sides and below, so
+ * that the mouth does not melt into the hair. The moustache stays above. A
+ * beard that does not surround the mouth (goatee, moustache) is left as is.
+ */
+const openBeard = function (g: LayeredGrid): void {
+  const has = (cell: Cell, layer: string) =>
+    cell.some((p) => p.layer === layer);
+  const rows = g.flatMap((row, y) =>
+    row.some((cell) => has(cell, "bouche")) ? [y] : []
+  );
+  if (!rows.some((y) => g[y].some((cell) => has(cell, "barbe")))) {
+    return;
+  }
+  /** First and last column of the skin on each row. */
+  const spans = new Map<number, [number, number]>();
+  const widen = (y: number, from: number, to: number) => {
+    const [left, right] = spans.get(y) ?? [from, to];
+    spans.set(y, [Math.min(left, from), Math.max(right, to)]);
+  };
+  for (const y of rows) {
+    g[y].forEach((cell, x) => {
+      if (has(cell, "bouche")) {
+        widen(y, x - 1, x + 1);
+        widen(y + 1, x, x);
+      }
+    });
+  }
+  for (const [y, [from, to]] of spans) {
+    for (let x = from; x <= to; x++) {
+      const cell = g[y]?.[x];
+      // From the side, the beard goes further than the face: no hole there.
+      if (cell && has(cell, BODY)) {
+        g[y][x] = cell
+          .filter((p) => p.layer !== "barbe")
+          .map((p) =>
+            p.layer === "bouche" && p.c === "p" ? { ...p, c: "P" } : p
+          );
+      }
+    }
+  }
+};
+
 /** The hood in the colors of the clothes, when there are some. */
 const matchHood = function (
   hood: LibraryElement,
@@ -2653,6 +2698,7 @@ export const buildFrame = function (
     face("yeux", closed ? 1 : 0);
   }
   FACE_AFTER_EYES.forEach((slug) => face(slug));
+  openBeard(g);
   const hood = piece(state[HOOD] ?? NONE);
   if (hood) {
     const own = state[HOOD] === MATCHED ? matchHood(hood, worn) : hood;

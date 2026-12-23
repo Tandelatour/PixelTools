@@ -335,6 +335,30 @@ describe("Character creator", () => {
     }
   });
 
+  it("opens the beard around the mouth, but leaves the goatee", () => {
+    const seen = (barbe: string) => {
+      const s = fixState({ ...state, bouche: "bouche/neutre", barbe }, groups);
+      return buildFrame(s, library, 0).map((row) =>
+        row.map((cell) => cell[cell.length - 1]?.layer)
+      );
+    };
+    const layers = seen("barbe/longue");
+    const y = layers.findIndex((row) => row.includes("bouche"));
+    const left = layers[y].indexOf("bouche");
+    const right = layers[y].lastIndexOf("bouche");
+    for (const spot of [
+      layers[y][left - 1],
+      layers[y][right + 1],
+      layers[y + 1][left],
+      layers[y + 1][right]
+    ]) {
+      expect(spot).toBe("corps");
+    }
+    // The moustache stays.
+    expect(layers[y - 1][left]).toBe("barbe");
+    expect(seen("barbe/bouc").flat()).toContain("barbe");
+  });
+
   it("keeps the whole chest on short bodies", () => {
     const rows = (taille: string, poitrine: string) => {
       const s = fixState(
