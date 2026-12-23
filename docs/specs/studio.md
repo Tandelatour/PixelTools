@@ -38,7 +38,8 @@ character library.
   lashes, thin eyebrows and a smile in place of the ones a masculine
   character starts with; going back takes them away. Both start the same way:
   bare-chested, in briefs, without hair (chest "none"). A feminine jaw narrows to a small chin, from the front and
-  the side; hair falls behind it. Choosing the
+  the side; hair falls behind it, and keeps the same shape on every
+  human head. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
   The outfit is an option, "None" at first: "Aventurier" (scarf, cape,

@@ -1180,10 +1180,10 @@ const masculineOutfit = function (element: LibraryElement): LibraryElement {
 };
 
 /**
- * Hair, faces and hoods are drawn on the masculine head. On a feminine one
- * they lose rows of the crown and a column on each side, off the eyes, and go
- * a row up: the row under the mouth comes twice. Rows and columns are the
- * ones of the normal body.
+ * Faces and hoods are drawn on the masculine head. On a feminine one they
+ * lose rows of the crown and a column on each side, off the eyes, and go a
+ * row up: the row under the mouth comes twice. Rows and columns are the ones
+ * of the normal body. Hair keeps its whole shape, the same on every head.
  */
 type HeadFit = {
   lost: number[];
@@ -1203,12 +1203,16 @@ const HEAD_COLUMNS: Record<View, [number, number]> = {
 };
 /** First row of the shoulders, on the normal body. */
 const SHOULDERS_ROW = 22;
+/** First row of a feminine head, after `smallerHead`, where the jaw narrows. */
+const FEMININE_JAW_ROW = 15;
+
 /** What is worn on the shoulders or under them, not on the head. */
 const TORSO_LAYERS = [BODY, UNDERWEAR, ...GARMENTS];
 
 /**
- * A smaller head, with everything on it: hair, face, hat or hood. The body
- * and the clothes stay as they are when the body is `drawn` with that head.
+ * A smaller head, with everything on it: face, hat or hood. The body, the
+ * clothes and the hair stay as they are when the body is `drawn` with that
+ * head.
  */
 const smallerHead = function (
   g: LayeredGrid,
@@ -1217,7 +1221,8 @@ const smallerHead = function (
   { lost, twice, keepsFront }: HeadFit,
   drawn: boolean
 ): void {
-  const kept = (p: Pixel) => drawn && TORSO_LAYERS.includes(p.layer);
+  const kept = (p: Pixel) =>
+    drawn && (TORSO_LAYERS.includes(p.layer) || p.layer === "cheveux");
   const chin = CHIN.row + dy;
   const [left, right] = HEAD_COLUMNS[view];
   const head = g.slice(0, chin + 1).flatMap((cells, y) => {
@@ -1254,6 +1259,43 @@ const smallerHead = function (
   });
 };
 
+/**
+ * Hair keeps the shape it has on a masculine head. Where it only followed the
+ * edge of that head, wider than a feminine one, no lone pixel is left behind,
+ * nor any hole between a lock and the temple.
+ */
+const trimHair = function (
+  g: LayeredGrid,
+  masculine: LibraryElement | undefined,
+  dy: number
+): void {
+  const head = masculine?.frames[0] ?? [];
+  const filled = (y: number, x: number) => (g[y]?.[x]?.length ? 1 : 0);
+  for (let y = 0; y < SHOULDERS_ROW + dy; y++) {
+    const lone = g[y].map(
+      (cell, x) =>
+        cell.length > 0 &&
+        cell.every((p) => p.layer === "cheveux") &&
+        (head[y - dy]?.[x] ?? ".") !== "." &&
+        filled(y - 1, x) +
+          filled(y + 1, x) +
+          filled(y, x - 1) +
+          filled(y, x + 1) <=
+          1
+    );
+    const hole = g[y].map(
+      (cell, x) =>
+        y < FEMININE_JAW_ROW + dy &&
+        !cell.length &&
+        (head[y - dy]?.[x] ?? ".") !== "." &&
+        filled(y, x - 1) + filled(y, x + 1) === 2
+    );
+    g[y] = g[y].map((cell, x) =>
+      lone[x] ? [] : hole[x] ? [{ c: "a", layer: "cheveux" }] : cell
+    );
+  }
+};
+
 /** Long hair falls behind the shoulders and the arms, which stay visible. */
 const hairBehindArms = function (g: LayeredGrid, chest: number): void {
   for (let y = SHOULDERS_ROW + chest; y < CREATOR_HEIGHT; y++) {
@@ -1264,9 +1306,6 @@ const hairBehindArms = function (g: LayeredGrid, chest: number): void {
     );
   }
 };
-
-/** First row of a feminine head, after `smallerHead`, where the jaw narrows. */
-const FEMININE_JAW_ROW = 15;
 
 /**
  * Hair falls behind a feminine jaw: what covers its sides would make it
@@ -2804,6 +2843,9 @@ export const buildFrame = function (
     );
     if (!goblin && view === "face") {
       hairBehindJaw(g, hy);
+    }
+    if (!goblin && !side) {
+      trimHair(g, inView(library, pieceOf(library, NORMAL_BODY), view), hy);
     }
   }
 

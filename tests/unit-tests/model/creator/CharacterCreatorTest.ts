@@ -122,6 +122,30 @@ describe("Character creator", () => {
     }
   });
 
+  it("gives every hair the same shape on a man and on a woman", () => {
+    const hair = groups.find((g) => g.key === "cheveux")?.choices ?? [];
+    expect(hair.length).toBeGreaterThan(10);
+    for (const { value } of hair) {
+      for (const direction of ["face", "droite", "dos"]) {
+        // The crown, above the forehead and the ears.
+        const [man, woman] = ["larges", "etroites"].map((epaules) =>
+          buildFrame(
+            { ...state, epaules, direction, cheveux: value },
+            library,
+            0
+          )
+            .slice(0, 7)
+            .map((row) =>
+              row
+                .map((c) => c.find((p) => p.layer === "cheveux")?.c ?? ".")
+                .join("")
+            )
+        );
+        expect(woman, `${value} ${direction}`).toEqual(man);
+      }
+    }
+  });
+
   it("shows each size of a feminine chest, in underwear and in a top", () => {
     const woman = { ...state, epaules: "etroites", haut: NONE };
     for (const taille of ["normal", "gros", "petit", "trapu"]) {
