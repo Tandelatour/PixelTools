@@ -798,7 +798,7 @@ const MOUTHS_ON_BEARD = ["#ff9e90", "#4a0f14"];
  * on which a pure black mouth shows.
  */
 const BLACK_HAIR = "noir";
-const BLACK_BEARD = ["#504a5a", "#3b3545"];
+const BLACK_BEARD = ["#474151", "#352f3d"];
 const BLACK_MOUTH = "#000000";
 
 /** Relative luminance of a color, as in the WCAG contrast formula. */

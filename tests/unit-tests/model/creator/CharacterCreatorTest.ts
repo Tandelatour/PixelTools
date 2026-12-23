@@ -379,7 +379,7 @@ describe("Character creator", () => {
       ).flat();
     };
     expect(colors("noir", "cheveux")).toContain("#3f3947");
-    expect(colors("noir", "barbe")).toContain("#504a5a");
+    expect(colors("noir", "barbe")).toContain("#474151");
     expect(colors("noir", "barbe")).not.toContain("#3f3947");
     // The other colors are shared.
     expect(colors("blond", "barbe")).toContain("#f0c66a");
