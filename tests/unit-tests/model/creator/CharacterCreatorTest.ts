@@ -335,28 +335,32 @@ describe("Character creator", () => {
     }
   });
 
-  it("opens the beard around the mouth, but leaves the goatee", () => {
-    const seen = (barbe: string) => {
-      const s = fixState({ ...state, bouche: "bouche/neutre", barbe }, groups);
-      return buildFrame(s, library, 0).map((row) =>
-        row.map((cell) => cell[cell.length - 1]?.layer)
+  it("draws the mouth light in a dark beard, and dark in a light one", () => {
+    const mouth = (barbe: string, couleur: string, bouche: string) => {
+      const s = fixState({ ...state, barbe, couleur, bouche }, groups);
+      const colors = layerColors(
+        buildFrame(s, library, 0),
+        "bouche",
+        creatorPalette(s)
       );
+      return new Set(colors.flat().filter((color) => color));
     };
-    const layers = seen("barbe/longue");
-    const y = layers.findIndex((row) => row.includes("bouche"));
-    const left = layers[y].indexOf("bouche");
-    const right = layers[y].lastIndexOf("bouche");
-    for (const spot of [
-      layers[y][left - 1],
-      layers[y][right + 1],
-      layers[y + 1][left],
-      layers[y + 1][right]
-    ]) {
-      expect(spot).toBe("corps");
+    for (const bouche of ["bouche/neutre", "bouche/petite-3"]) {
+      for (const couleur of ["brun", "noir"]) {
+        expect([...mouth("barbe/longue", couleur, bouche)]).toEqual([
+          "#ff9e90"
+        ]);
+      }
+      for (const couleur of ["blond", "gris", "roux", "rose"]) {
+        expect([...mouth("barbe/longue", couleur, bouche)]).toEqual([
+          "#4a0f14"
+        ]);
+      }
     }
-    // The moustache stays.
-    expect(layers[y - 1][left]).toBe("barbe");
-    expect(seen("barbe/bouc").flat()).toContain("barbe");
+    // A goatee does not surround the mouth.
+    expect(mouth("barbe/bouc", "brun", "bouche/neutre")).toEqual(
+      mouth(NONE, "brun", "bouche/neutre")
+    );
   });
 
   it("keeps the whole chest on short bodies", () => {
