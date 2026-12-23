@@ -642,8 +642,12 @@ describe("Character creator", () => {
     for (const barbe of ["barbe/courte", "barbe/longue"]) {
       const g = buildFrame({ ...mage, barbe }, library, 0);
       const visible = (y: number, x: number) => g[y][x][g[y][x].length - 1];
+      // The mouth is over the beard.
       const layers = (y: number) =>
-        g[y].slice(8, 24).map((cell) => cell[cell.length - 1]?.layer);
+        g[y].slice(8, 24).map((cell) => {
+          const layer = cell[cell.length - 1]?.layer;
+          return layer === "bouche" ? "barbe" : layer;
+        });
       for (const y of [17, 18, 19]) {
         expect(layers(y)).toEqual([
           ...Array(2).fill("capuche"),
@@ -654,6 +658,32 @@ describe("Character creator", () => {
         expect(visible(y, 8).c).toBe("#2e1816");
         expect(visible(y, 9).c).toMatch(/^rgba\(46, 24, 22, 0\.75\)$/);
       }
+    }
+  });
+
+  it("keeps the chosen mouth over a full beard in a hood", () => {
+    const seen = (bouche: string, capuche: string) => {
+      const s = {
+        ...state,
+        couleur: "noir",
+        barbe: "barbe/longue",
+        bouche,
+        capuche
+      };
+      const colors = mergedColors(buildFrame(s, library, 0), creatorPalette(s));
+      return [17, 18].map((y) => colors[y].slice(13, 19));
+    };
+    const hood = library.get("capuche")?.pieces[0].id ?? NONE;
+    for (const mouth of ["sourire", "triste", "grand-sourire", "petite-3"]) {
+      const inHood = seen("bouche/" + mouth, hood).flat();
+      const bare = seen("bouche/" + mouth, NONE).flat();
+      const beard = ["#2e2834", "#201b25"];
+      bare.forEach((color, i) => {
+        if (!beard.includes(color)) {
+          expect(inHood[i]).toBe(color);
+        }
+      });
+      expect(bare.some((color) => !beard.includes(color))).toBe(true);
     }
   });
 

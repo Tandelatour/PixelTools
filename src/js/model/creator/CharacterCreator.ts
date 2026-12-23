@@ -2301,7 +2301,8 @@ const HOODED_EYES = {
 
 /**
  * A full beard in a hood: as wide as the opening, straight on its sides,
- * with a dark moustache over the mouth. Rows and columns on the normal body.
+ * with a moustache over the mouth, which keeps its shape and its color
+ * (see mouthInBeard). Rows and columns on the normal body.
  */
 const FULL_BEARD = {
   top: 17,
@@ -2310,19 +2311,12 @@ const FULL_BEARD = {
   pixels: 7,
   face: { left: 10, right: 21 },
   cote: { left: 15, right: 22 },
-  /** Row, columns and color of the moustache, then of the mouth. */
-  moustache: {
-    face: [
-      [17, 14, 17, "o"],
-      [18, 13, 18, "o"],
-      [18, 15, 16, "p"]
-    ],
-    cote: [
-      [17, 21, 22, "o"],
-      [18, 20, 21, "o"],
-      [18, 22, 22, "p"]
-    ]
-  } as Record<"face" | "cote", [number, number, number, string][]>
+  /** The moustache, just above the mouth, which must not touch the skin. */
+  moustache: { row: 16, face: [13, 18], cote: [20, 22] } as {
+    row: number;
+    face: [number, number];
+    cote: [number, number];
+  }
 };
 
 const squareBeard = function (
@@ -2341,22 +2335,27 @@ const squareBeard = function (
   for (let y = 0; y <= CHIN.row + dy; y++) {
     g[y] = g[y].map((cell, x) => {
       const own = cell.find(isBeard);
-      const rest = cell.filter((p) => !isBeard(p) && p.layer !== "bouche");
+      const rest = cell.filter((p) => !isBeard(p));
       if (y < first + dy || x < left + dx || x > right + dx) {
         return rest;
       }
       const kept = y === CHIN.row + dy && own && own.c !== "a" ? own.c : "H";
-      // A witch's nose stays over the beard.
+      // The mouth and a witch's nose stay over the beard.
+      const isOver = (p: Pixel) => p.layer === "bouche" || p.layer === "nez";
       return [
-        ...rest.filter((p) => p.layer !== "nez"),
+        ...rest.filter((p) => !isOver(p)),
         { c: kept, layer: "barbe" },
-        ...rest.filter((p) => p.layer === "nez")
+        ...rest.filter(isOver)
       ];
     });
   }
-  for (const [y, from, to, c] of moustache[view]) {
-    for (let x = from + dx; x <= to + dx; x++) {
-      g[y + dy][x] = g[y + dy][x].map((p) => (isBeard(p) ? { ...p, c } : p));
+  const [from, to] = moustache[view];
+  const lip = g[moustache.row + dy];
+  for (let x = from + dx; x <= to + dx; x++) {
+    if (lip[x].some((p) => p.layer === BODY)) {
+      const nose = lip[x].filter((p) => p.layer === "nez");
+      const under = lip[x].filter((p) => p.layer !== "nez");
+      lip[x] = [...under, { c: "H", layer: "barbe" }, ...nose];
     }
   }
 };
