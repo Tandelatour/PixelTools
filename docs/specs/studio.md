@@ -35,14 +35,18 @@ character library.
   beard, ears, nose, cheeks, glasses and underwear color. Every choice is
   open to every body: no piece depends on the silhouette, and the clothes take its
   shape. Choosing the feminine silhouette also gives a chest, long
-  wavy hair with a side lock, long lashes, thin eyebrows, a smile and a crop
-  top in place of the ones a masculine
+  wavy hair with a side lock, long lashes, thin eyebrows, a smile and a
+  village gown in place of the ones a masculine
   character starts with; going back takes them away. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
   The outfit is an option, "None" at first: "Aventurier" (scarf, cape,
   belted coat, trousers and boots), "Mage" (purple robe with cyan runes)
-  or "Ermite" (brown robe with a rope belt). It has its own tab and layer,
+  or "Ermite" (brown robe with a rope belt), and four gowns of another time:
+  "Robe de bal" (bare shoulders, lace), "Robe à pèlerine" (short cape, gold
+  braid), "Robe de village" (blouse, laced bodice, apron) and "Robe elfique"
+  (long sleeves, gold belt). Every top and outfit takes the shape of the
+  chest, from the front and the side. It has its own tab and layer,
   fits every body, is drawn for the front, back and side, and follows the
   walk and the breathing: hands stay out, the boots move with the feet. The
   same tab has tops (shirt, vest, mail, armor, robe, doublet, tank tops) and trousers

@@ -6,6 +6,7 @@ import {
   TRANSPARENT_CHAR
 } from "./CharacterLibrary";
 import { mirrored } from "./CharacterLibraryClothes";
+import { GOWNS } from "./CharacterLibraryGowns";
 
 /**
  * Outfits: clothes worn over the underwear, drawn on the normal body from the
@@ -39,6 +40,19 @@ export type OutfitLegs = {
   sleeves?: boolean;
   /** Worn with its hood up when it is chosen. */
   hooded?: boolean;
+  /** Drawn on the feminine body. */
+  feminine?: boolean;
+};
+
+/** An outfit drawn from every side: from the side, standing then walking. */
+export type OutfitDrawing = {
+  name: string;
+  /** First row of the drawings. */
+  top: number;
+  colors: Record<string, string>;
+  front: string[];
+  back: string[];
+  side: [string[], string[]];
 };
 
 const CAPE = "Aventurier";
@@ -86,7 +100,21 @@ export const OUTFIT_LEGS: Record<string, OutfitLegs> = {
     cloth: HERMIT_LEGEND.m,
     clothShade: HERMIT_LEGEND.t,
     ...ROBE_LEGS
-  }
+  },
+  // Under a gown, the legs are in its shade, in boots.
+  ...Object.fromEntries(
+    GOWNS.map(({ name, colors }) => [
+      CharacterLibrary.elementId(OUTFIT_CATEGORY, name),
+      {
+        cloth: colors.t,
+        clothShade: colors.t,
+        leather: LEGEND.b,
+        leatherShade: LEGEND.c,
+        sleeves: true,
+        feminine: true
+      }
+    ])
+  )
 };
 
 /** First row of the drawings below. */
@@ -354,12 +382,13 @@ const withoutArm = (rows: string[]): string[] =>
 const outfit = function (
   name: string,
   drawings: string[][],
-  colors = LEGEND
+  colors: Record<string, string> = LEGEND,
+  top = TOP
 ): LibraryElement {
   const empty = TRANSPARENT_CHAR.repeat(LIBRARY_WIDTH);
   const frames = drawings.map((rows) =>
     Array.from({ length: LIBRARY_HEIGHT }, (_, y) =>
-      (rows[y - TOP] ?? empty).padEnd(LIBRARY_WIDTH, TRANSPARENT_CHAR)
+      (rows[y - top] ?? empty).padEnd(LIBRARY_WIDTH, TRANSPARENT_CHAR)
     )
   );
   const used = new Set(frames.flat().join(""));
@@ -389,5 +418,10 @@ export const getOutfits = (): LibraryElement[] => [
     HERMIT + " (côté)",
     [HERMIT_SIDE, withoutArm(HERMIT_SIDE)],
     HERMIT_LEGEND
-  )
+  ),
+  ...GOWNS.flatMap(({ name, top, colors, front, back, side }) => [
+    outfit(name, [front], colors, top),
+    outfit(name + " (dos)", [back], colors, top),
+    outfit(name + " (côté)", side, colors, top)
+  ])
 ];

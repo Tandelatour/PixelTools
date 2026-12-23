@@ -645,7 +645,7 @@ const SILHOUETTE_LOOKS: [string, string, string][] = [
   ["yeux", "yeux/ronds", "yeux/longs-cils"],
   ["sourcils", "sourcils/normaux", "sourcils/fins"],
   ["bouche", "bouche/petite", "bouche/sourire"],
-  ["haut", NONE, "haut/debardeur-court"]
+  ["tenue", NONE, "tenue/robe-de-village"]
 ];
 
 const isGoblinPiece = (id: string) => id.split("/")[1]?.startsWith("gobelin");
@@ -683,8 +683,12 @@ export const chooseInState = function (
   if (key === "epaules" && value !== state.epaules) {
     // The default face and chest of the other silhouette make way.
     const [from, to] = value === "etroites" ? [0, 1] : [1, 0];
+    const dressed = [TOP, TROUSERS].some(
+      (slot) => (next[slot] ?? NONE) !== NONE
+    );
     for (const [slot, ...looks] of SILHOUETTE_LOOKS) {
-      if (next[slot] === looks[from]) {
+      // A gown does not go over the clothes the user chose.
+      if (next[slot] === looks[from] && !(slot === OUTFIT && dressed)) {
         next[slot] = looks[to];
       }
     }
@@ -1120,6 +1124,35 @@ const feminineFit =
   };
 
 /**
+ * An outfit drawn on the feminine body, on the columns of the masculine one:
+ * a column of the drawing goes everywhere `feminineColumn` takes it from, and
+ * the columns that a feminine body loses repeat the next one.
+ */
+const masculineOutfit = function (element: LibraryElement): LibraryElement {
+  const middle = CREATOR_WIDTH / 2;
+  const columnsOf = (row: number): number[] => {
+    const from = Array.from({ length: middle }, (_, x) =>
+      feminineColumn(row, x)
+    );
+    const left = Array.from({ length: middle }, (_, x) => {
+      const column = from.findIndex((source) => source >= x);
+      return column < 0 ? x : column;
+    });
+    return [...left, ...left.map((x) => CREATOR_WIDTH - 1 - x).reverse()];
+  };
+  return {
+    ...element,
+    frames: element.frames.map((rows) =>
+      rows.map((row, y) =>
+        columnsOf(y)
+          .map((x) => row[x])
+          .join("")
+      )
+    )
+  };
+};
+
+/**
  * Hair, faces and hoods are drawn on the masculine head. On a feminine one
  * they lose rows of the crown and a column on each side, off the eyes, and go
  * a row up: the row under the mouth comes twice. Rows and columns are the
@@ -1358,51 +1391,102 @@ const BUST_ROWS: Record<string, [number, number]> = {
   3: [24, 28]
 };
 
+/** The color under each kind of cloth: letters of the clothes. */
+const UNDER_BUST: Record<string, string> = {
+  l: "t",
+  m: "t",
+  n: "o",
+  b: "c",
+  r: "y"
+};
+
 /**
- * The chest under a top, from the front: a shade under it, and for the large
- * one the cloth comes out of the outline of the chest.
+ * The chest under clothes, from the front: a light on it, a shade under it,
+ * and between its two sides for the large one. The cloth then comes out of
+ * the narrow torso of a feminine body. Braids, laces and buckles stay.
  */
-const bustInTop = function (
+const bustInClothes = function (
   g: LayeredGrid,
   piece: LibraryElement,
+  layer: string,
   size: string,
-  wide: boolean,
-  cy: number
+  { wide, feminine, chest: cy }: Body
 ): void {
   const rows = BUST_ROWS[size];
   const cloth = clothOf(piece);
   if (!rows || !cloth) {
     return;
   }
-  const isTop = (cell: Cell) =>
-    cell[cell.length - 1]?.layer === TOP && top(cell) !== "a";
-  const first = wide ? 10 : 12;
-  const shade = roleOf(cloth.t.toUpperCase(), piece);
-  const mirrorOf = (x: number) => CREATOR_WIDTH - 1 - x;
-  if (size === "3") {
-    for (let y = rows[0] + 1 + cy; y < rows[1] + cy; y++) {
+  const [y0, y1] = [rows[0] + cy, rows[1] + cy];
+  const role = (hex: string) => roleOf(hex.toUpperCase(), piece);
+  const shades: Record<string, string> = {
+    [role(cloth.l)]: role(cloth.t),
+    [role(cloth.m)]: role(cloth.t)
+  };
+  for (const [letter, under] of Object.entries(UNDER_BUST)) {
+    const [from, to] = [piece.legend[letter], piece.legend[under]];
+    if (from && to) {
+      shades[role(from)] = role(to);
+    }
+  }
+  const colorOn = (y: number, x: number): string | undefined => {
+    const pixel = g[y][x][g[y][x].length - 1];
+    return pixel?.layer === layer ? pixel.c : undefined;
+  };
+  const change = (
+    y: number,
+    x: number,
+    colors: Record<string, string>
+  ): void => {
+    for (const X of [x, CREATOR_WIDTH - 1 - x]) {
+      const color = colors[colorOn(y, X) ?? ""];
+      if (color) {
+        putOn(g, y, X, color, layer);
+      }
+    }
+  };
+  const first = (wide ? 10 : 12) - (feminine ? 0 : 1);
+  const large = size === "3";
+  if (large && feminine) {
+    for (let y = y0 + 1; y < y1; y++) {
       for (const [x, from] of [
         [first - 1, first],
-        [mirrorOf(first - 1), mirrorOf(first)]
+        [CREATOR_WIDTH - first, CREATOR_WIDTH - 1 - first]
       ]) {
-        if (isTop(g[y][from])) {
-          putOn(g, y, x, top(g[y][from]), TOP);
+        const color = colorOn(y, from);
+        if (color && color !== "a") {
+          putOn(g, y, x, color, layer);
         }
       }
     }
   }
   for (let x = first; x <= 14; x++) {
-    for (const X of [x, mirrorOf(x)]) {
-      if (isTop(g[rows[1] + cy][X])) {
-        putOn(g, rows[1] + cy, X, shade, TOP);
+    change(y1, x, shades);
+  }
+  if (large) {
+    change(y1 - 1, 15, shades);
+    change(y1 - 2, 15, shades);
+  }
+  // In an open neckline, the shade between the two sides.
+  for (let y = y0 - 1; y < y0 + (large ? 1 : 0); y++) {
+    for (const x of [15, 16]) {
+      const pixel = g[y][x][g[y][x].length - 1];
+      if (pixel?.layer === BODY && pixel.c === "j") {
+        putOn(g, y, x, "k", layer);
       }
     }
   }
+  const light = { [role(cloth.m)]: role(cloth.l) };
+  for (let y = y0 + 1; y <= y0 + (large ? 2 : 1); y++) {
+    change(y, 13, light);
+    change(y, first, light);
+  }
 };
 
-/** The chest under a top with sleeves, from the side: it comes forward. */
-const sideBustInTop = function (
+/** The chest under clothes with sleeves, from the side: it comes forward. */
+const sideBustInClothes = function (
   g: LayeredGrid,
+  layer: string,
   size: string,
   cy: number
 ): void {
@@ -1414,7 +1498,7 @@ const sideBustInTop = function (
   const [y0, y1] = [rows[0] + cy, rows[1] + cy];
   const frontOf = (y: number) =>
     g[y].reduce(
-      (last, cell, x) => (cell.some((p) => p.layer === TOP) ? x : last),
+      (last, cell, x) => (cell.some((p) => p.layer === layer) ? x : last),
       -1
     );
   for (let y = y0; y <= y1; y++) {
@@ -1422,21 +1506,27 @@ const sideBustInTop = function (
     if (edge < 2) {
       continue;
     }
-    const color = top(g[y][edge - 2]);
+    // The cloth, not the braid along its edge nor the outline of the arm.
+    const inner = top(g[y][edge - 2]);
+    const color = inner === "a" ? top(g[y][edge - 1]) : inner;
     // The first and last rows are rounder.
     const d = depth > 1 && (y === y0 || y === y1) ? depth - 1 : depth;
     for (let x = edge - 1; x < edge + d; x++) {
-      putOn(g, y, x, color, TOP);
+      putOn(g, y, x, color, layer);
     }
-    putOn(g, y, edge + d, "a", TOP);
+    putOn(g, y, edge + d, "a", layer);
   }
   // The outline over and under the chest.
   for (const [y, beside] of [
     [y0 - 1, y0],
     [y1 + 1, y1]
   ]) {
-    for (let x = frontOf(y) + 1; x < frontOf(beside); x++) {
-      putOn(g, y, x, "a", TOP);
+    // Over a low neckline there is no cloth: from the front of the body.
+    const cloth = frontOf(y);
+    const edge =
+      cloth < 0 ? g[y].map((cell) => cell.length > 0).lastIndexOf(true) : cloth;
+    for (let x = edge + 1; x < frontOf(beside); x++) {
+      putOn(g, y, x, "a", layer);
     }
   }
 };
@@ -1615,8 +1705,8 @@ const reveal = (g: LayeredGrid, y: number, x: number) => {
   g[y][x] = g[y][x].filter((p) => !GARMENTS.includes(p.layer));
 };
 
-/** The color of a sleeve on a row of the frame, lit or in the shade. */
-type Sleeve = (y: number, shaded: boolean) => string;
+/** The color of a sleeve on a row of the frame, lit or in the shade. None: bare arm. */
+type Sleeve = (y: number, shaded: boolean) => string | undefined;
 
 /** The hands hanging on each side, in front of an outfit, under its sleeves. */
 const showHands = function (
@@ -1664,13 +1754,13 @@ const dressArm = function (
       if (letter === TRANSPARENT_CHAR || (covered && y < capeBottom)) {
         return;
       }
-      if (y > hand || !sleeve) {
+      const c = roleOf(arm.legend[letter].toUpperCase(), arm);
+      const color = y > hand ? undefined : sleeve?.(y, c !== "u");
+      if (!color) {
         reveal(g, y, x);
         return;
       }
-      const c = roleOf(arm.legend[letter].toUpperCase(), arm);
-      const color = c === "a" ? c : sleeve(y, c !== "u");
-      putOn(g, y, x, y === hand ? "a" : color, layer);
+      putOn(g, y, x, y === hand || c === "a" ? "a" : color, layer);
     });
   });
 };
@@ -1693,8 +1783,9 @@ const dressFarArm = function (
   }
   const last = Math.max(...spots.map(([y]) => y));
   for (const [y, x] of spots) {
-    if (y <= last - HAND_ROWS) {
-      putOn(g, y, x, sleeve(y, true), layer);
+    const color = sleeve(y, true);
+    if (y <= last - HAND_ROWS && color) {
+      putOn(g, y, x, color, layer);
     }
   }
 };
@@ -1782,7 +1873,8 @@ const sleeveOf = function (top: LibraryElement, shift: Shift): Sleeve {
     colorAt(
       top,
       Math.min(HAND_TOP - 1, Math.max(24, rowOf.get(y) ?? 24)),
-      shaded ? SLEEVE_COLUMNS.shaded : SLEEVE_COLUMNS.lit
+      shaded ? SLEEVE_COLUMNS.shaded : SLEEVE_COLUMNS.lit,
+      ""
     );
 };
 
@@ -1847,7 +1939,9 @@ const sideTrousers = function (
     for (let x = 0; x < CREATOR_WIDTH; x++) {
       const cell = g[y][x];
       if (y < legTop) {
-        if (cell.length && cell[cell.length - 1].layer === UNDERWEAR) {
+        // The briefs, not the bra.
+        const isBriefs = y - hips >= BRIEFS_ROWS[0];
+        if (isBriefs && cell[cell.length - 1]?.layer === UNDERWEAR) {
           putOn(g, y, x, color(y - hips, isShaded(cell)), TROUSERS);
         }
         continue;
@@ -2357,8 +2451,13 @@ export const buildFrame = function (
     body.feminine && !side ? feminineFit(body.chest, py, body.wide) : undefined;
   const large = body.wide ? "-large" : "";
   const outfitId = state[OUTFIT] ?? NONE;
-  const outfit = piece(outfitId);
+  const drawnOutfit = piece(outfitId);
   const legs = OUTFIT_LEGS[outfitId];
+  const isGown = !side && !!legs?.feminine;
+  const outfit =
+    drawnOutfit && isGown && !body.feminine
+      ? masculineOutfit(drawnOutfit)
+      : drawnOutfit;
   const topPiece = outfit ? undefined : piece(state[TOP] ?? NONE);
   // Trousers keep their front from every side: the legs take its colors.
   const trousers = outfit
@@ -2378,8 +2477,8 @@ export const buildFrame = function (
     cy === py ? cy : (y) => (y < 30 ? cy : y < 32 ? null : py);
   const torso = g.map((row) => row.slice());
   const sleeveless = topPiece && isSleeveless(topPiece) ? topPiece : undefined;
-  // Any body can have a chest; an outfit covers it.
-  const covered = side ? outfit || (topPiece && !sleeveless) : sleeveless;
+  // Any body can have a chest; clothes take its shape themselves.
+  const covered = outfit || (side ? topPiece && !sleeveless : sleeveless);
   if (state.poitrine !== "0" && !covered) {
     const name = `${UNDERWEAR}/brassiere-${state.poitrine}`;
     // Drawn on the feminine body: nothing to fit.
@@ -2447,19 +2546,21 @@ export const buildFrame = function (
     const isHead = (y: number, x: number) =>
       y <= chin && x >= CHIN.left && x <= CHIN.right && bare[y][x].length > 0;
     const shift = outfitShift(cy, py);
+    // The columns that a wide feminine body has twice.
+    const doubled = isGown && body.feminine ? [13, 14, 17, 18] : undefined;
     paint(
       g,
-      body.wide ? widenOutfit(worn, view) : worn,
+      body.wide ? widenOutfit(worn, view, doubled) : worn,
       layer,
       drawnWalk ? 1 : 0,
       0,
       shift,
-      fit
+      isGown ? undefined : fit
     );
-    if (topPiece && body.feminine && view === "face") {
-      bustInTop(g, topPiece, state.poitrine, body.wide, cy);
-    } else if (topPiece && body.feminine && side) {
-      sideBustInTop(g, state.poitrine, cy);
+    if (view === "face") {
+      bustInClothes(g, worn, layer, state.poitrine, body);
+    } else if (side) {
+      sideBustInClothes(g, layer, state.poitrine, cy);
     }
     g.forEach((row, y) =>
       row.forEach((_, x) => {

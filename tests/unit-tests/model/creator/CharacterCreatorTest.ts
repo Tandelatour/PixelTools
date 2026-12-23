@@ -70,7 +70,11 @@ describe("Character creator", () => {
     expect(woman.poitrine).toBe("2");
     expect(woman.yeux).toBe("yeux/longs-cils");
     expect(woman.bouche).toBe("bouche/sourire");
-    expect(woman.haut).toBe("haut/debardeur-court");
+    expect(woman.tenue).toBe("tenue/robe-de-village");
+    const inShirt = { ...state, haut: "haut/chemise" };
+    expect(chooseInState(inShirt, groups, "epaules", "etroites").tenue).toBe(
+      NONE
+    );
     expect(chooseInState(woman, groups, "epaules", "larges")).toEqual(state);
     // A choice made by the user stays.
     const own = { ...state, yeux: "yeux/joyeux" };
@@ -127,6 +131,62 @@ describe("Character creator", () => {
           layer,
           creatorPalette(s)
         ).forEach((row) => expect(row).toEqual([...row].reverse()));
+      }
+    }
+  });
+
+  it("shapes every top and outfit on the chest, from the side", () => {
+    for (const key of ["haut", "tenue"]) {
+      for (const { id } of library.get(key)?.pieces ?? []) {
+        const drawings = ["1", "2", "3"].map((poitrine) => {
+          const s = {
+            ...state,
+            epaules: "etroites",
+            direction: "droite",
+            [key]: id,
+            poitrine
+          };
+          return JSON.stringify(
+            mergedColors(buildFrame(s, library, 0), creatorPalette(s))
+          );
+        });
+        expect(new Set(drawings).size, id).toBe(3);
+      }
+    }
+  });
+
+  it("wears a gown on every body, over the underwear, without a hole", () => {
+    const gowns = (library.get("tenue")?.pieces ?? []).filter(({ id }) =>
+      id.startsWith("tenue/robe-")
+    );
+    expect(gowns.length).toBe(4);
+    for (const { id: tenue } of gowns) {
+      for (const epaules of ["larges", "etroites"]) {
+        for (const taille of ["normal", "petit", "gros", "trapu"]) {
+          for (const direction of ["face", "dos", "droite"]) {
+            const s = {
+              ...state,
+              epaules,
+              taille,
+              direction,
+              tenue,
+              poitrine: "3"
+            };
+            const g = buildFrame(s, library, 0);
+            const isSeen = (y: number, x: number, layer: string) =>
+              g[y][x][g[y][x].length - 1]?.layer === layer;
+            for (let y = 0; y < g.length; y++) {
+              for (let x = 0; x < g[y].length; x++) {
+                expect(isSeen(y, x, "sous-vetements")).toBe(false);
+              }
+            }
+            // The skirt is whole, under the hands.
+            const skirt = g[40].map((_, x) => isSeen(40, x, "tenue"));
+            const width = skirt.lastIndexOf(true) - skirt.indexOf(true) + 1;
+            expect(width).toBeGreaterThan(12);
+            expect(skirt.filter(Boolean).length).toBe(width);
+          }
+        }
       }
     }
   });
