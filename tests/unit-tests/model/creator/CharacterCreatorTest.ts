@@ -110,6 +110,18 @@ describe("Character creator", () => {
     );
   });
 
+  it("draws a woman's eyes as low as a man's, from the front and the side", () => {
+    for (const direction of ["face", "droite"]) {
+      const lowest = ["larges", "etroites"].map((epaules) =>
+        buildFrame({ ...state, epaules, direction }, library, 0)
+          .map((row) => row.some((c) => c.some((p) => p.layer === "yeux")))
+          .lastIndexOf(true)
+      );
+      expect(lowest[0]).toBeGreaterThan(0);
+      expect(lowest[1]).toBe(lowest[0]);
+    }
+  });
+
   it("shows each size of a feminine chest, in underwear and in a top", () => {
     const woman = { ...state, epaules: "etroites", haut: NONE };
     for (const taille of ["normal", "gros", "petit", "trapu"]) {

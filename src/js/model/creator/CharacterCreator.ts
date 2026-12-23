@@ -218,6 +218,8 @@ const BEARD_CHIN = 23;
 const FACE_BEFORE_EYES = ["cheveux", "barbe", "oreilles", "sourcils"];
 // The nose comes after the mouth: a witch's nose goes over it.
 const FACE_AFTER_EYES = ["joues", "bouche", "nez", "lunettes"];
+/** What goes a row down with the eyes, on a feminine face. */
+const AROUND_EYES = ["yeux", "sourcils", "joues", "lunettes"];
 const UNDERWEAR = "sous-vetements";
 const OUTFIT = CharacterLibrary.slug(OUTFIT_CATEGORY);
 const TOP = CharacterLibrary.slug(TOP_CATEGORY);
@@ -2734,6 +2736,8 @@ export const buildFrame = function (
     }
     return y < cutFrom + extra ? null : dy - extra;
   };
+  // `smallerHead` takes the face a row up: the eyes go back to the middle.
+  const eyesY = hy + (body.feminine && state.race !== "gobelin" ? 1 : 0);
   const face = (slug: string, frameIndex = 0) =>
     paint(
       g,
@@ -2741,7 +2745,7 @@ export const buildFrame = function (
       slug,
       frameIndex,
       hx,
-      slug === "barbe" ? beard : hy
+      slug === "barbe" ? beard : AROUND_EYES.includes(slug) ? eyesY : hy
     );
   if (side && piece(state.oreilles ?? NONE)) {
     removeBodyEar(g, hx, hy);
@@ -2759,7 +2763,7 @@ export const buildFrame = function (
   const closed = !walk && (f === 5 || f === 6);
   if (closed && eyes && eyes.frames.length < 2) {
     // Eyes drawn without a closed image blink like the round ones.
-    paint(g, piece("yeux/ronds") ?? eyes, "yeux", 1, hx, hy);
+    paint(g, piece("yeux/ronds") ?? eyes, "yeux", 1, hx, eyesY);
   } else {
     face("yeux", closed ? 1 : 0);
   }
