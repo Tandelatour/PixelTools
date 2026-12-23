@@ -37,7 +37,8 @@ character library.
   shape. Choosing the feminine silhouette also gives a chest, long
   wavy hair with a side lock, long lashes, thin eyebrows, a smile and a
   village gown in place of the ones a masculine
-  character starts with; going back takes them away. Choosing the
+  character starts with; going back takes them away. A feminine jaw
+  narrows to a small chin, from the front and the side; hair falls behind it. Choosing the
   goblin race gives a green skin, goblin ears and nose; leaving it takes
   them back.
   The outfit is an option, "None" at first: "Aventurier" (scarf, cape,

@@ -1258,6 +1258,74 @@ const hairBehindArms = function (g: LayeredGrid, chest: number): void {
   }
 };
 
+/** First row of a feminine head, after `smallerHead`, where the jaw narrows. */
+const FEMININE_JAW_ROW = 15;
+
+/**
+ * Hair falls behind a feminine jaw: what covers its sides would make it
+ * square. The jaw keeps its own outline, down to the chin.
+ */
+const hairBehindJaw = function (g: LayeredGrid, dy: number): void {
+  for (let y = FEMININE_JAW_ROW + dy; y <= CHIN.row + dy; y++) {
+    g[y] = g[y].map((cell) =>
+      cell.some((p) => p.layer === BODY)
+        ? cell.filter((p) => p.layer !== "cheveux")
+        : cell
+    );
+  }
+};
+
+/**
+ * The jaw of the side body, which is square, after `smallerHead`: its first
+ * row, then what it is and what it becomes on a feminine head. The jaw goes
+ * up from a small chin to the ear, clear of the neck.
+ */
+const SIDE_JAW = {
+  top: 17,
+  square: [
+    "..........ajuuuuuuuuja",
+    "...........auuuuuuuua",
+    "...........ajjjjjjjja",
+    "...........ajujaaaaa"
+  ],
+  feminine: [
+    "..........ajujjuuuuuja",
+    "...........ajujajuuua",
+    "...........ajujaajja",
+    "...........ajuja.aa"
+  ]
+};
+
+const feminineSideJaw = function (
+  g: LayeredGrid,
+  dx: number,
+  dy: number
+): void {
+  const { top: first, square, feminine } = SIDE_JAW;
+  const bodyOn = (y: number, x: number): string =>
+    g[y]?.[x]?.find((p) => p.layer === BODY)?.c ?? TRANSPARENT_CHAR;
+  // A side body drawn by the user keeps its jaw.
+  const isSquare = square.every((row, i) =>
+    [...row].every((c, x) => bodyOn(first + i + dy, x + dx) === c)
+  );
+  if (!isSquare) {
+    return;
+  }
+  square.forEach((row, i) => {
+    for (let x = 0; x < row.length; x++) {
+      const c = feminine[i][x] ?? TRANSPARENT_CHAR;
+      const cell = g[first + i + dy][x + dx];
+      if (c === TRANSPARENT_CHAR) {
+        g[first + i + dy][x + dx] = cell.filter((p) => p.layer !== BODY);
+      } else {
+        g[first + i + dy][x + dx] = cell.map((p) =>
+          p.layer === BODY ? { ...p, c } : p
+        );
+      }
+    }
+  });
+};
+
 /** A top without sleeves: nothing is drawn on the arms. */
 const isSleeveless = (piece: LibraryElement): boolean =>
   piece.frames[0].every((row) => !/[^.]/.test(row.slice(0, 10)));
@@ -2776,6 +2844,11 @@ export const buildFrame = function (
       goblin ? GOBLIN_HEAD_FIT : HEAD_FIT,
       !goblin && !side
     );
+    if (!goblin && view === "face") {
+      hairBehindJaw(g, hy);
+    } else if (!goblin && side) {
+      feminineSideJaw(g, hx, hy);
+    }
   }
 
   if (drawnWalk) {

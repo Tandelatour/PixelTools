@@ -191,6 +191,37 @@ describe("Character creator", () => {
     }
   });
 
+  it("keeps a feminine jaw as it is drawn, under every hair", () => {
+    const bald = {
+      ...state,
+      epaules: "etroites",
+      yeux: NONE,
+      bouche: NONE,
+      sourcils: NONE,
+      joues: NONE
+    };
+    const jaw = (s: Record<string, string>) =>
+      mergedColors(buildFrame(s, library, 0), creatorPalette(s))
+        .slice(15, 21)
+        .map((row) => row.slice(9, 23));
+    const own = jaw(bald);
+    for (const { id: cheveux } of library.get("cheveux")?.pieces ?? []) {
+      jaw({ ...bald, cheveux }).forEach((row, y) => {
+        // Beside the jaw, there can be hair.
+        const seen = row.map((c, x) => (own[y][x] ? c : ""));
+        expect(seen, cheveux).toEqual(own[y]);
+      });
+    }
+    // From the side, the chin is smaller than the masculine one.
+    const chin = (epaules: string) =>
+      layerColors(
+        buildFrame({ ...bald, epaules, direction: "droite" }, library, 0),
+        "corps",
+        creatorPalette(bald)
+      )[19].filter(Boolean).length;
+    expect(chin("etroites")).toBeLessThan(chin("larges"));
+  });
+
   it("wears a top without sleeves from every side, arms bare", () => {
     for (const direction of ["face", "dos", "gauche", "droite"]) {
       for (const anim of ["attente", "marche"]) {
