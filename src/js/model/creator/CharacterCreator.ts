@@ -919,6 +919,13 @@ const paint = function (
   }
   const rows =
     element.frames[Math.min(frameIndex, element.frames.length - 1)] ?? [];
+  // The role of each letter, worked out once instead of for every pixel.
+  const roles: Record<string, string> = {};
+  for (const [letter, color] of Object.entries(element.legend)) {
+    if (color) {
+      roles[letter] = roleOf(color.toUpperCase(), element);
+    }
+  }
   rows.forEach((line, y) => {
     const shift = typeof dy === "function" ? dy(y) : dy;
     if (shift === null) {
@@ -932,11 +939,10 @@ const paint = function (
     for (let i = 0; i < line.length; i++) {
       const X = i + dx;
       const x = columns ? columns[i] : i;
-      const color = element.legend[line[x]];
-      if (!color || X < 0 || X >= CREATOR_WIDTH) {
+      const c = roles[line[x]];
+      if (!c || X < 0 || X >= CREATOR_WIDTH) {
         continue;
       }
-      const c = roleOf(color.toUpperCase(), element);
       // A layer keeps one pixel per spot: its last one.
       g[Y][X] = [...g[Y][X].filter((p) => p.layer !== layer), { c, layer }];
     }
@@ -2108,8 +2114,9 @@ const VEIL = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/;
 
 /** A color as seen through a pixel: the pixel itself, or a shadow on it. */
 const seenThrough = function (over: string, under: string): string {
-  const match = VEIL.exec(over);
-  if (!match || !under) {
+  // Nearly every color is opaque: the pattern is only for the others.
+  const match = under && over.startsWith("rgba") ? VEIL.exec(over) : null;
+  if (!match) {
     return over;
   }
   const alpha = Number(match[4]);

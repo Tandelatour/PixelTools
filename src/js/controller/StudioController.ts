@@ -2,6 +2,7 @@ import { Events } from "@/Events";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { I18n } from "@/i18n/I18n";
 import {
+  buildFrame,
   buildFrames,
   chooseInState,
   CREATOR_FRAMES,
@@ -102,6 +103,10 @@ export class StudioController {
   groups_: CreatorGroup[] = [];
   state_: CreatorState = { ...DEFAULT_STATE };
   frames_: LayeredGrid[] = [];
+  /** The colors of each frame, kept for the animation. */
+  colors_: string[][][] = [];
+  /** The tabs whose thumbnails show the current character. */
+  drawnTabs_: Set<string> = new Set();
   current_ = 0;
   tab_: string = TABS[0][0];
   playing_ = true;
@@ -217,6 +222,7 @@ export class StudioController {
     const tab = target.closest<HTMLElement>("[data-tab]");
     if (tab) {
       this.showTab_(tab.dataset.tab ?? TABS[0][0]);
+      this.drawThumbnails_();
       return;
     }
     const choice = target.closest<HTMLElement>("[data-key]");
@@ -362,9 +368,11 @@ export class StudioController {
       });
     // The color of a garment shows up with the garment.
     this.showTab_(this.tab_);
-    this.drawThumbnails_(palette);
+    this.drawnTabs_.clear();
+    this.drawThumbnails_();
 
     this.frames_ = buildFrames(this.state_, this.library_);
+    this.colors_ = this.frames_.map((frame) => mergedColors(frame, palette));
     const strip = this.el_(".studio-strip");
     if (!strip.children.length) {
       strip.innerHTML = Array.from(
@@ -375,7 +383,7 @@ export class StudioController {
     }
     const used = new Set<string>();
     strip.querySelectorAll("canvas").forEach((canvas, f) => {
-      const colors = mergedColors(this.frames_[f], palette);
+      const colors = this.colors_[f];
       colors.forEach((row) => row.forEach((c) => c && used.add(c)));
       Dom.getContext2d(canvas).clearRect(0, 0, canvas.width, canvas.height);
       drawColors(canvas, colors, 0, 0);
@@ -387,7 +395,16 @@ export class StudioController {
     this.restart_();
   }
 
-  drawThumbnails_(palette: Record<string, string>): void {
+  /**
+   * Draw the thumbnails of the open tab, unless they are up to date. Those
+   * of the other tabs wait until their tab is opened.
+   */
+  drawThumbnails_(): void {
+    if (!this.library_.size || this.drawnTabs_.has(this.tab_)) {
+      return;
+    }
+    this.drawnTabs_.add(this.tab_);
+    const palette = creatorPalette(this.state_);
     // Pieces are shown from the front.
     const base: CreatorState = {
       ...this.state_,
@@ -395,7 +412,9 @@ export class StudioController {
       direction: "face"
     };
     this.root()
-      .querySelectorAll<HTMLElement>(".studio-piece")
+      .querySelectorAll<HTMLElement>(
+        `[data-group-tab="${this.tab_}"] .studio-piece`
+      )
       .forEach((button) => {
         const key = button.dataset.key ?? "";
         const canvas = button.querySelector("canvas");
@@ -406,7 +425,7 @@ export class StudioController {
         // its kind.
         const value = button.dataset.value ?? NONE;
         const state = chooseInState(base, this.groups_, key, value);
-        const frame = buildFrames(state, this.library_)[0];
+        const frame = buildFrame(state, this.library_, 0);
         const [x, y] = cropOf(key);
         const context = Dom.getContext2d(canvas);
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -418,10 +437,9 @@ export class StudioController {
     if (!this.frames_.length) {
       return;
     }
-    const palette = creatorPalette(this.state_);
     const big = this.el_<HTMLCanvasElement>(".studio-big");
     Dom.getContext2d(big).clearRect(0, 0, big.width, big.height);
-    drawColors(big, mergedColors(this.frames_[this.current_], palette), 0, 0);
+    drawColors(big, this.colors_[this.current_], 0, 0);
     this.root()
       .querySelectorAll("[data-pose]")
       .forEach((button, i) =>
@@ -481,10 +499,11 @@ export class StudioController {
     }
     const library = indexLibrary(await this.libraryService.list());
     const state = fixState(this.state_, creatorGroups(library));
-    const frame = buildFrames(
+    const frame = buildFrame(
       { ...state, anim: "attente", direction: "face" },
-      library
-    )[0];
+      library,
+      0
+    );
     Dom.getContext2d(canvas).clearRect(0, 0, canvas.width, canvas.height);
     drawColors(canvas, mergedColors(frame, creatorPalette(state)), 0, 0);
   }

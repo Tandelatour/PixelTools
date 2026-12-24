@@ -98,13 +98,12 @@ export const ArrayBufferDeserializer = {
       }
 
       // Data URI
-      let dataUri = "";
-      for (j = 0; j < dataUriLength; j++) {
-        dataUri += String.fromCharCode(
-          arr8[(currentIndex + 5 + layerNameLength) * 2 + j]
+      const dataUriStart = (currentIndex + 5 + layerNameLength) * 2;
+      const dataUri =
+        "data:image/png;base64," +
+        new TextDecoder().decode(
+          arr8.subarray(dataUriStart, dataUriStart + dataUriLength)
         );
-      }
-      dataUri = "data:image/png;base64," + dataUri;
 
       currentIndex += Math.ceil(5 + layerNameLength + dataUriLength / 2);
 

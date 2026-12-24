@@ -159,15 +159,19 @@ export const FrameUtils = {
   },
 
   removeTransparency(frame: Frame): void {
-    frame.forEachPixel(function (color: number, x: number, y: number) {
-      const alpha = ((color >> 24) >>> 0) & 0xff;
-      if (alpha && alpha !== 255) {
+    const width = frame.getWidth();
+    // A plain loop: this runs on every pixel of every image loaded, undo
+    // included, and nearly all of them are left alone.
+    for (let i = 0; i < frame.pixels.length; i++) {
+      const color = frame.pixels[i];
+      const alpha = color >>> 24;
+      if (alpha !== 0 && alpha !== 255) {
         const rounded = Math.round(alpha / 255) * 255;
         const roundedColor =
           color - ((alpha << 24) >>> 0) + ((rounded << 24) >>> 0);
-        frame.setPixel(x, y, roundedColor);
+        frame.setPixel(i % width, Math.floor(i / width), roundedColor);
       }
-    });
+    }
   },
 
   createFromCanvas(
