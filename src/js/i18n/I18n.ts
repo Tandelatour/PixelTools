@@ -332,9 +332,10 @@ const french: Record<string, string> = {
   "Character library": "Bibliothèque de personnage",
   "Decor library…": "Bibliothèque des décors…",
   "Decor library": "Bibliothèque des décors",
-  Decors: "Décors",
-  "Every decor of the game, to redraw at 32 px.":
-    "Tous les décors du jeu, à redessiner en 32 px.",
+  "Maps and objects": "Cartes et objets",
+  " tiles, pixels per tile: ": " cases, pixels par case : ",
+  "The world, its zones, and every image of the game to redraw.":
+    "Le monde, ses zones, et toutes les images du jeu à redessiner.",
   "Save the drawing": "Enregistrer le dessin",
   "Pick a decor": "Choisissez un décor",
   "Back to the model": "Revenir au modèle",
@@ -469,6 +470,7 @@ const french: Record<string, string> = {
   Chestnut: "Châtain",
   Blond: "Blond",
   Red: "Roux",
+  "Dark red": "Rouge sombre",
   Grey: "Gris",
   Pink: "Rose",
   Blue: "Bleu",

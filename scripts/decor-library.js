@@ -79,7 +79,9 @@ const main = () => {
         COPIES,
         id.replace("/", "--") + "-" + index + ".png"
       );
-      if (fromGame) {
+      if (el.map) {
+        fs.copyFileSync(path.join(ROOT, "misc/decors", file), copy);
+      } else if (fromGame) {
         const source = path.join(art, file);
         const png = crop(PNG.sync.read(fs.readFileSync(source)), el.rect);
         fs.writeFileSync(copy, PNG.sync.write(png));
@@ -97,6 +99,7 @@ const main = () => {
       category: el.category,
       name: el.name,
       ppu: el.ppu,
+      ...(el.map ? { map: el.map } : {}),
       width,
       height,
       frames: frames.map(

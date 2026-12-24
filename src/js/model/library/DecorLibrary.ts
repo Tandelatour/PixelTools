@@ -16,6 +16,7 @@ export const DRAWING_LAYER_NAME = "Dessin";
 
 /** Categories in display order. */
 export const DECOR_CATEGORIES: string[] = [
+  "Cartes",
   "Eau",
   "Sols",
   "Falaises",
@@ -23,7 +24,11 @@ export const DECOR_CATEGORIES: string[] = [
   "Plantes",
   "Rochers",
   "Campement",
-  "Objets du monde"
+  "Objets du monde",
+  "Objets du sac",
+  "Outils et armes",
+  "Créatures",
+  "Interface"
 ];
 
 /** A decor as the game draws it today. */
@@ -34,6 +39,11 @@ export type DecorSource = {
   name: string;
   /** Pixels of a game tile in this image today (16 for most). */
   ppu: number;
+  /**
+   * For a map: pixels per tile in the drawing. Its model has one pixel per
+   * tile, in the colors of MapLegend.
+   */
+  map?: number;
   width: number;
   height: number;
   /** One PNG data URL per image of the animation. */
@@ -63,7 +73,7 @@ export type DecorEntry = DecorSource & {
 export const DecorLibrary = {
   /** How much bigger the decor gets on the 32 px grid (2 for 16 px images). */
   scale(source: DecorSource): number {
-    return DECOR_TILE_PX / source.ppu;
+    return source.map ?? DECOR_TILE_PX / source.ppu;
   },
 
   /** Size of the redrawn decor: the same size in tiles, at 32 px a tile. */
@@ -73,6 +83,16 @@ export const DecorLibrary = {
       width: Math.round(source.width * scale),
       height: Math.round(source.height * scale)
     };
+  },
+
+  /**
+   * Size of the decor today: a map keeps the size the user gave its drawing,
+   * the others have the size of their target.
+   */
+  currentSize(entry: DecorEntry): { width: number; height: number } {
+    return entry.map && entry.drawing
+      ? { width: entry.drawing.width, height: entry.drawing.height }
+      : DecorLibrary.targetSize(entry);
   },
 
   /** Each decor, with the user's drawing when there is one, in category order. */

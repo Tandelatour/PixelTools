@@ -55,6 +55,7 @@ import {
 } from "./service/palette/CosyRpgPaletteV4";
 import { UserSettings } from "./utils/UserSettings";
 import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPalette";
+import { createMapPalette } from "./service/palette/MapPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
 import { DecorLibraryService } from "./service/DecorLibraryService";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
@@ -123,6 +124,7 @@ function init(): void {
   paletteService.addDynamicPalette(createCosyRpgV4Palette());
   paletteService.addDynamicPalette(new CurrentColorsPalette());
   paletteService.addDynamicPalette(createCharacterRolesPalette());
+  paletteService.addDynamicPalette(createMapPalette());
   // CosyRPG V1 and "Personnage 2D" are no longer offered: CosyRPG V4 replaces
   // them when one of them was the palette chosen.
   if (

@@ -92,24 +92,27 @@ const frameImage = function (frame: Frame): PackImage {
 /** The decors with their game images enlarged and their drawings, as pixels. */
 const decorInputs = (entries: DecorEntry[]): Promise<DecorInput[]> =>
   Promise.all(
-    entries.map(async (entry) => {
-      const { width, height } = DecorLibrary.targetSize(entry);
-      const models = (await loadFrames(entry.frames)).map((frame) =>
-        frameImage(DecorLibrary.enlarge(frame, width, height))
-      );
-      const drawings = entry.drawing
-        ? (await loadFrames(entry.drawing.frames)).map(frameImage)
-        : null;
-      return {
-        id: entry.id,
-        category: entry.category,
-        name: entry.name,
-        width,
-        height,
-        models,
-        drawings
-      };
-    })
+    // Maps are drawn in PixelTools.
+    entries
+      .filter((entry) => !entry.map)
+      .map(async (entry) => {
+        const { width, height } = DecorLibrary.targetSize(entry);
+        const models = (await loadFrames(entry.frames)).map((frame) =>
+          frameImage(DecorLibrary.enlarge(frame, width, height))
+        );
+        const drawings = entry.drawing
+          ? (await loadFrames(entry.drawing.frames)).map(frameImage)
+          : null;
+        return {
+          id: entry.id,
+          category: entry.category,
+          name: entry.name,
+          width,
+          height,
+          models,
+          drawings
+        };
+      })
   );
 
 type Psd = {

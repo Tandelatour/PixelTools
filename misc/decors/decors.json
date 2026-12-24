@@ -1,6 +1,13 @@
 {
-  "about": "Les décors que CosyRPG utilise (scène Tutoriel, liste faite par Assets/Editor/ExportDecorList.cs le 2026-12-20). Chemins depuis cosyrpg/Assets/Art/. rect = [x, y, largeur, hauteur], y depuis le haut. ppu = pixels par case dans le jeu aujourd'hui.",
+  "about": "Les décors que CosyRPG utilise (scène Tutoriel, liste faite par Assets/Editor/ExportDecorList.cs le 2026-12-20). Chemins depuis cosyrpg/Assets/Art/. rect = [x, y, largeur, hauteur], y depuis le haut. map = une carte : pixels par case du dessin ; le modèle a 1 pixel par case, faite par scripts/game-maps.js (chemin depuis misc/decors/). ppu = pixels par case dans le jeu aujourd'hui.",
   "elements": [
+    { "category": "Cartes", "name": "Monde (l'île)", "ppu": 32, "map": 2, "frames": ["cartes/monde.png"] },
+    { "category": "Cartes", "name": "Tutoriel", "ppu": 32, "map": 16, "frames": ["cartes/tutoriel.png"] },
+    { "category": "Cartes", "name": "Zone 1", "ppu": 32, "map": 8, "frames": ["cartes/zone.png"] },
+    { "category": "Cartes", "name": "Zone 2", "ppu": 32, "map": 8, "frames": ["cartes/zone.png"] },
+    { "category": "Cartes", "name": "Zone 3", "ppu": 32, "map": 8, "frames": ["cartes/zone.png"] },
+    { "category": "Cartes", "name": "Zone 4", "ppu": 32, "map": 8, "frames": ["cartes/zone.png"] },
+
     { "category": "Eau", "name": "Bords de l'eau (planche)", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/WaterSheet.png"] },
     { "category": "Eau", "name": "Eau unie", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/WaterAnim_Plain.png"] },
     { "category": "Eau", "name": "Ondulations", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/WaterAnim_A_{0-7}.png" },
@@ -56,6 +63,32 @@
     { "category": "Objets du monde", "name": "Vieux coffre ouvert", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/OldChest_Open.png"] },
     { "category": "Objets du monde", "name": "Mannequin", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Dummy.png"] },
     { "category": "Objets du monde", "name": "Panneau", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Sign.png"] },
-    { "category": "Objets du monde", "name": "Ombre", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Shadow.png"] }
+    { "category": "Objets du monde", "name": "Ombre", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Shadow.png"] },
+
+    { "category": "Objets du sac", "name": "Bois", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Wood.png"] },
+    { "category": "Objets du sac", "name": "Fibres", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Fiber.png"] },
+    { "category": "Objets du sac", "name": "Pierre", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Stone.png"] },
+    { "category": "Objets du sac", "name": "Branche", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Wood.png"] },
+    { "category": "Objets du sac", "name": "Planche", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Plank.png"] },
+    { "category": "Objets du sac", "name": "Corde", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Rope.png"] },
+    { "category": "Objets du sac", "name": "Sac de tissu", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_ClothBag.png"] },
+    { "category": "Objets du sac", "name": "Cristal", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Crystal.png"] },
+    { "category": "Objets du sac", "name": "Potion", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Potion.png"] },
+    { "category": "Objets du sac", "name": "Carotte", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Carrot.png"] },
+    { "category": "Objets du sac", "name": "Blé", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Wheat.png"] },
+    { "category": "Objets du sac", "name": "Graines de carotte", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_CarrotSeed.png"] },
+    { "category": "Objets du sac", "name": "Graines de blé", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_WheatSeed.png"] },
+    { "category": "Objets du sac", "name": "Pièce", "ppu": 16, "frames": ["Utilisé par le jeu/Cute Fantasy/Icon_Coin.png"] },
+
+    { "category": "Outils et armes", "name": "Hache", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Axe.png"] },
+    { "category": "Outils et armes", "name": "Pioche", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Pickaxe.png"] },
+    { "category": "Outils et armes", "name": "Bâton", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Staff.png"] },
+    { "category": "Outils et armes", "name": "Fronde", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Icon_Sling.png"] },
+
+    { "category": "Créatures", "name": "Chien", "ppu": 16, "frames": "Utilisé par le jeu/Ninja Adventure/Dog_{0-1}.png" },
+    { "category": "Créatures", "name": "Petit monstre", "ppu": 16, "frames": "Utilisé par le jeu/Cute Fantasy/Slime_{0-3}.png" },
+
+    { "category": "Interface", "name": "Cœur", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Heart.png"] },
+    { "category": "Interface", "name": "Sort Lueur", "ppu": 16, "frames": ["Utilisé par le jeu/Ninja Adventure/Spell_Lueur.png"] }
   ]
 }

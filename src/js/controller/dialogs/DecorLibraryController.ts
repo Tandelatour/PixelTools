@@ -7,12 +7,14 @@ import {
   type DecorEntry,
   DecorLibrary
 } from "@/model/library/DecorLibrary";
+import { MAP_GROUNDS, MAP_PLACES } from "@/model/library/MapLegend";
 import { createDecorPiskel } from "@/model/library/DecorPiskel";
 import {
   type DecorLibraryService,
   loadFrames
 } from "@/service/DecorLibraryService";
 import { COSYRPG_V4_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV4";
+import { MAP_PALETTE_ID } from "@/service/palette/MapPalette";
 import { selectPalette } from "@/service/palette/selectPalette";
 import { FileUtils } from "@/utils/FileUtils";
 import { FrameUtils } from "@/utils/FrameUtils";
@@ -25,6 +27,10 @@ const STATUS_LABELS = {
   todo: "To redraw",
   done: "Redrawn"
 };
+
+/** Grid of a map: a line per tile, or every 8 tiles when they are tiny. */
+const mapGrid = (pixelsPerTile: number): number =>
+  pixelsPerTile < 8 ? pixelsPerTile * 8 : pixelsPerTile;
 
 /** File name of a decor's PNG: "campement-tente.png". */
 export const decorFileName = function (entry: DecorEntry): string {
@@ -130,7 +136,7 @@ export class DecorLibraryController extends AbstractDialogController {
     const name = document.createElement("span");
     name.className = "decor-library-item-name";
     name.textContent = entry.name;
-    const size = DecorLibrary.targetSize(entry);
+    const size = DecorLibrary.currentSize(entry);
     const info = document.createElement("span");
     info.className = "decor-library-item-size";
     info.textContent = size.width + "×" + size.height;
@@ -158,20 +164,48 @@ export class DecorLibraryController extends AbstractDialogController {
       entry?.status !== "done";
     (this.el_(".decor-library-download") as HTMLButtonElement).disabled =
       entry?.status !== "done";
-    this.el_(".decor-library-selection").textContent = entry
-      ? entry.category +
-        " – " +
-        entry.name +
+    this.renderLegend_(entry?.map !== undefined);
+    this.el_(".decor-library-selection").textContent = entry?.map
+      ? entry.name +
         " (" +
-        entry.width +
+        Math.round(DecorLibrary.currentSize(entry).width / entry.map) +
         "×" +
-        entry.height +
-        " → " +
-        DecorLibrary.targetSize(entry).width +
-        "×" +
-        DecorLibrary.targetSize(entry).height +
+        Math.round(DecorLibrary.currentSize(entry).height / entry.map) +
+        I18n.t(" tiles, pixels per tile: ") +
+        entry.map +
         ")"
-      : I18n.t("Pick a decor");
+      : entry
+        ? entry.category +
+          " – " +
+          entry.name +
+          " (" +
+          entry.width +
+          "×" +
+          entry.height +
+          " → " +
+          DecorLibrary.targetSize(entry).width +
+          "×" +
+          DecorLibrary.targetSize(entry).height +
+          ")"
+        : I18n.t("Pick a decor");
+  }
+
+  /** What each color of a map means. */
+  renderLegend_(visible: boolean): void {
+    const legend = this.el_(".decor-library-legend");
+    legend.hidden = !visible;
+    legend.innerHTML = "";
+    if (!visible) {
+      return;
+    }
+    [...MAP_GROUNDS, ...MAP_PLACES].forEach(({ name, color }) => {
+      const item = document.createElement("span");
+      item.className = "decor-library-legend-item";
+      const swatch = document.createElement("i");
+      swatch.style.background = color;
+      item.append(swatch, name);
+      legend.appendChild(item);
+    });
   }
 
   async onOpen_(): Promise<void> {
@@ -197,10 +231,14 @@ export class DecorLibraryController extends AbstractDialogController {
     const size = DecorLibrary.targetSize(entry);
     UserSettings.set(
       UserSettings.GRID_SPACING,
-      Math.max(size.width, size.height) > 32 ? 32 : 16
+      entry.map
+        ? mapGrid(entry.map)
+        : Math.max(size.width, size.height) > 32
+          ? 32
+          : 16
     );
     UserSettings.set(UserSettings.GRID_ENABLED, true);
-    selectPalette(COSYRPG_V4_PALETTE_ID);
+    selectPalette(entry.map ? MAP_PALETTE_ID : COSYRPG_V4_PALETTE_ID);
     this.closeDialog();
   }
 
@@ -213,11 +251,12 @@ export class DecorLibraryController extends AbstractDialogController {
       .getPiskel()
       .getLayersByName(DRAWING_LAYER_NAME)[0];
     const size = DecorLibrary.targetSize(entry);
-    if (
-      !layer ||
-      this.piskelController.getWidth() !== size.width ||
-      this.piskelController.getHeight() !== size.height
-    ) {
+    // A map may change size; its name tells it is still this one.
+    const same = entry.map
+      ? this.piskelController.getPiskel().getDescriptor().name === entry.name
+      : this.piskelController.getWidth() === size.width &&
+        this.piskelController.getHeight() === size.height;
+    if (!layer || !same) {
       notify(
         I18n.t("The sprite in the editor is not this decor: open it again.")
       );

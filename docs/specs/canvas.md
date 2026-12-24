@@ -15,7 +15,8 @@ The central area where the current frame is displayed and edited.
 - `canvas.middle-drag-pan` Middle-button drag pans the view.
 - `canvas.keyboard-pan` `shift+arrow` keys pan by one pixel.
 - `canvas.zoom-limits` Zooming out stops at one screen pixel per sprite
-  pixel; zooming in stops when 10 sprite pixels no longer fit. Panning
+  pixel, or, for a sprite bigger than the drawing area, when it is seen
+  whole; zooming in stops when 10 sprite pixels no longer fit. Panning
   stops at the sprite's edges.
 - `canvas.fit-on-resize` When the sprite size changes (resize, crop, or
   undoing and redoing these) or a sprite is loaded, even of the same size,

@@ -127,6 +127,7 @@ const HAIR_COLORS: Record<string, [string, string, string]> = {
   chatain: ["#a0704a", "#7e5436", "#3e2518"],
   blond: ["#f0c66a", "#d0a04a", "#6e4a20"],
   roux: ["#d8703a", "#b0522a", "#5a2210"],
+  rouge_sombre: ["#8e2430", "#681822", "#330a10"],
   gris: ["#c4c0c8", "#9a96a2", "#4a4652"],
   rose: ["#f29ab8", "#d07898", "#6a2a44"],
   bleu: ["#6aa0e0", "#4a7cc0", "#203a6a"]
@@ -137,6 +138,7 @@ const HAIR_LABELS: Record<string, string> = {
   chatain: "Chestnut",
   blond: "Blond",
   roux: "Red",
+  rouge_sombre: "Dark red",
   gris: "Grey",
   rose: "Pink",
   bleu: "Blue"

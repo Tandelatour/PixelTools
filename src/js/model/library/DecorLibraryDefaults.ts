@@ -4,6 +4,78 @@ import type { DecorSource } from "./DecorLibrary";
 /** The decors CosyRPG uses today, as the game draws them. */
 export const DECOR_SOURCES: DecorSource[] = [
   {
+    id: "cartes/monde-l-ile",
+    category: "Cartes",
+    name: "Monde (l'île)",
+    ppu: 32,
+    map: 2,
+    width: 512,
+    height: 512,
+    frames: [
+      "data:image/png;base64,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"
+    ]
+  },
+  {
+    id: "cartes/tutoriel",
+    category: "Cartes",
+    name: "Tutoriel",
+    ppu: 32,
+    map: 16,
+    width: 36,
+    height: 86,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAABWCAYAAACn6jRSAAACiElEQVR4Ac3BP2hVZxzH4c/75b0pFFcpzSAdKsXtmiXQFkql0FEdhJ5rfO/g0CF0uQUHlzSLgtCziEOHDjli3oJDHLoI4h+wQpckq4mQ4qCDqwiawim3ELge7p9zzj03/p7HnV9eySnBhcg08iyhDNGA+NVzmiIakPx1jKYIY4QxwhhhjDBGGCOM8S5EDoMLkTKEMf7Os1vUden37zhw7eI9miCMEcYIY/zpJ39ShwuRnauf8MvmSfp2Pj9PUZ4lVCWMEcZ4ZsiFyDB5ljCKZwgXIsPkWcKsCWOEMcIYMcbylz/QhG8WPWWJMW48+YMmPPr7X8oSxniGyLOEAy5E+vIs4TB4Sri5+xtLPKSqPEuoSpRw4fiPHBbPCC5EBrkQqcqFyDh5llAkjBHGiAp+/ucpsyYq+PWzL5g1YYwwRhgjKrj50aeUdeXr19QhKrjw9iVlXX58hDqEMaKG7MFr6pi/ssskoobw7RHqeHH5OJMIY4QxwhjPCHmWMIwLkSryLKEKMUN5llCVMEYY4ynJhUgVeZZQh2jQmTe3mZZo0J2PzzEtYYwwRhjjKXAh0gQXImXkWcIgYYwwRhgjjBHGiCltnn1Hk8SUFjbmaJIwRhjjXYh8SC5EBglj/P3rdxl06qfvqWLz7DsWNuao6/71uwzyFKStDn29/XXKWNiYo6y01WFQb3+dIs8IaatDX29/nUFpq8N7Fvlfygn6evvrFKWtDsOkrQ5t3ueZIG11GOfoyRVeba1yIG11mIaY0qutVZokjBHGCGM8Be20S992b41J2mmXou3eGpO00y6juPmlvZwxtntrDNNOu4yz3VujqJ12mcTNL+3lGCKMEcYIY4QxwhhhjDDmP7omi0v6YUeLAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "cartes/zone-1",
+    category: "Cartes",
+    name: "Zone 1",
+    ppu: 32,
+    map: 8,
+    width: 128,
+    height: 128,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAVklEQVR4Ae3BMQEAAADCIPunXg0PYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAgAI8AAYHUSOsAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "cartes/zone-2",
+    category: "Cartes",
+    name: "Zone 2",
+    ppu: 32,
+    map: 8,
+    width: 128,
+    height: 128,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAVklEQVR4Ae3BMQEAAADCIPunXg0PYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAgAI8AAYHUSOsAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "cartes/zone-3",
+    category: "Cartes",
+    name: "Zone 3",
+    ppu: 32,
+    map: 8,
+    width: 128,
+    height: 128,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAVklEQVR4Ae3BMQEAAADCIPunXg0PYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAgAI8AAYHUSOsAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "cartes/zone-4",
+    category: "Cartes",
+    name: "Zone 4",
+    ppu: 32,
+    map: 8,
+    width: 128,
+    height: 128,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAVklEQVR4Ae3BMQEAAADCIPunXg0PYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAgAI8AAYHUSOsAAAAASUVORK5CYII="
+    ]
+  },
+  {
     id: "eau/bords-de-l-eau-planche",
     category: "Eau",
     name: "Bords de l'eau (planche)",
@@ -569,6 +641,252 @@ export const DECOR_SOURCES: DecorSource[] = [
     height: 7,
     frames: [
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAHCAYAAAA8sqwkAAAABGdBTUEAALGPC/xhBQAAAEFJREFUeAGVwbERACEMA8HT1+BM/ZemjB78hB4i2BWHspthJWIQW9nNhZVIZTcPPh59PBJb2c2FlUgcym6GlYjhB4blEVNYXBzpAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "objets-du-sac/bois",
+    category: "Objets du sac",
+    name: "Bois",
+    ppu: 16,
+    width: 32,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAABGdBTUEAALGPC/xhBQAAATtJREFUeAHtwbFKAmEAwPH/Z04GhWhIkNIQdEOTezj6Ago1tJ1ju2426TvoG+gLuAS3RcMNTefQ0N1BiPch3PANUWdIBnLd1aVEi78fW/9NEKOileckYFimYAOCCBWtPG9VSyTRGdkkYVimIIIgpKKV561qiU9jd0qU06MDftIZ2QyGTRbqtS6GZQpCdgg5zh+2z0/2GbtTpK+II32F9BXSV0hfIX2F9BXSV+T3dumMbAbDJi8Pd7xNXC6vL7i/fWw/ec83rEgRYexO2cTYnZJUmgiOF7BQzKdYcLyAsGI+RZjjBfxWmggTOaOQy+J4AXEcLyDORM6ADDF0oM9SmhDDMhsVrdxDzkiikMuyaiJn/IbgK52Ers60Ht+wXzMMhk0W6rUuhmU2+NBnSRBN52/1WRKsT2c9fbZWvAOuAXK7oJ9N7gAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "objets-du-sac/fibres",
+    category: "Objets du sac",
+    name: "Fibres",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAANZJREFUeAHlwbFtxCAYgNEP5BUspaLyFngDGgrkNZAYwqUnofUI3oINyA5/LgqnQ459daS8xz9gohfe0JyY6IXGRC/zIpjohcZEL3Q0HRO9zItgohcumOhlXgQTvdBobiRnhU5yVrigaZKzwkkolY/1k1AqZ8lZ4WGgE0qFFQKQp5FQKk95GgmlwgqBF02z7YeiydPIvAh5GvmWp5F5EfI08rTth+JhoLPth+LBRC/c2PZD0dGcJGeFN5KzQmfgQigVVgj8CKXCCoHfFBeSs8KNbT8Uf8oXpIpLgprRVNUAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "objets-du-sac/pierre",
+    category: "Objets du sac",
+    name: "Pierre",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAKNJREFUeAHtwSEOglAAgOH/MbkB03mBV4hegQPAAWiyURgcRZubNgwmoUsw2dwsFILJ4imeuuEGD9jcrHwfo/8JBkjbUTRUZSHoIeghbUeFcULTZr2iKguBxkAjbUeFcYJuOrOQtqPQGPzgeNgzZELNzXxF7X59orMiE4s5lUeLQS330oDaY3Hm63Y5YUUmH7mXBmgEbUs387e85V4a0LVj1PECAfImRVGa2UsAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "objets-du-sac/branche",
+    category: "Objets du sac",
+    name: "Branche",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA9klEQVR4AZ3BwYkCMRSA4f8NMhUERN4hHaSVWILlWI5pJR3k8A4DqcDL2wkoLDLruH6f8CKoOg/dTNgxseFyPXG5ngiqzo6JNy7XE0HVg6rzB2FDUHUeao4MqTS6mfBiYkM3k24mfEDYEVS95siQSmPoZsLDgQ/dlpmaI0MqOKtuJsIbQdVrjtyWmfPxzqtUGgc2BFVnVXNkOB/vDKk0hpojT8IvQdVZ1Rx5SqXx1M2EVVB1Vt1MhIeg6jVHfkul0c2ENw5sSKUxdDNhh7AKql5zZEil0c2ED01B1WuO3JaZb0ysbsvM+XgnlUY3E/4rqHpQdb7wA09pX7n5GLBbAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "objets-du-sac/planche",
+    category: "Objets du sac",
+    name: "Planche",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAP1JREFUeAGlwbGpwzAUQNFr4wUEriRwk0JlSvEW8AjJGllAVaZJ1kghMoKKlFJl+CP4WxCDEcGNz+Gohq/emJmNKaWGjd6YmY0ppYZF0xsz8/V5XChO1ye/fB4XitP1yapj8XlcyCGyet3OaLFs5RBZvW5ntFhO1yctB3UscojUcojsySFStCy0WGpaLFosWixaLDUtlqLloJaDOhY5RGo5RPbkEClaFlosNS0WLRYtFi2WmhZL0bGRQ2RPDpFaxyKHSC2HyJ4cIkXTGzPz5Z2iuL//+MU7RXF//7Fqp5Qa7xTFKAOjDBTeKbxTeKfwTlGMMjDKQOGdYkqp4ah/AuBQdKC7c2IAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "objets-du-sac/corde",
+    category: "Objets du sac",
+    name: "Corde",
+    ppu: 16,
+    width: 32,
+    height: 32,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAA8xJREFUeAHtwT9oG1cAwOHfUw46ZZGDSw+SweLyYporLYTCo3Qq+dNUKJCh052bjiGDIODJizwfGDIIdTTYs4oOU+x46NY3xHSoBeIhzkMIjyKI05CGEgi83oEPhLFiyw40Q7+P//3XBCcQhYHjHdZ3h4JTErxDFAaO3NJCgK8kJasNvpKUHtzfoLC+OxRMSXCEKAwcuXanTslqg68kJasNvpKMW13ZptntC6YgOCQKA7e0EOArSSntZUzSuFOjZLXhsX5Ks9sXnJBgTBQGrt2pU7DasDPyKMRJKphgbbHhyF2bfYuvJIXVlW2a3b7gBDwORGHg2p06pZ2RR5ykgmPESSrIrS02XIPpnePAZx/PtL6rX6aQ9jLiJBVM4effzPKnM7MteaXK56rGJ3/93docjJY5RoVcFAZuaSHgrPazPaw2TMPjgK8kVhse66c0u33BKflKYrWhWpsD+hzHY4yvJOinTCsKA0fu3sPrFHwloZdxEh65m7fmKd17eJ2ca3b7gmNEYeDILS0E+EpSSnsZcZIKTsAjFyepWKPhGndqnFQUBq7dqVOy2rAz8ijESSo4IY9DxOUWP/7UAr5yzW5fcIQoDFy7U6eU9jLAI05SwZQ8DsRJKtZouDuLvNOju1fdDXWJUtrLiJNUcCAKA8ch67tDwQQeY+IkFWvEjlyz2xdM4CuJ1YadkUecpIJcFAaOXLtTp2S1wVcS7m84cuu7Q8Ehgik8unvV3Xt4nULay4iTVJCLwsC1O3XGWW3wlWTcg/sbrO8OBWMqnILVhlIUBq7dqVOy2mC1YWfksbqyzerKNqV2p04UBo4xFaZktcFXkqNYbSjsjDyuzb7lhrrEDXWJ1ZVtJjnHFL6dn219/f2XFOSVKs+ePG/dvDWPvFKl8OvvL7GvK+xne7z4aAb7uoJ9XeGfFy+Y5S3nL17gixnHyz9p/THaXyZXYQrNbl+kvYxC2stYWgg4bD/bo7Cf7bGf7bGf7VHwlcRqw2EVphQnqUh7GUfZ2hxQqNbmqNbmqNbmqNbmeDJ8Q8FXkkK7UycKA0euwinESSo4QrtT58nwDVubA7Y2B2xtDtjaHNDu1JnE4wx8JWkAVht8JSm0O3UKVht8JRlntcFXksLNW/Os7w6pcEpxkgqrDQVfSaw2lKw2+EoyzmqDrySHebwHVht8JbHaULLaMM5XklLay4iTVJATnNEgue18JZnEaoOvJKW0lxEnqeDAOc6ovT1c/mG+2nr17DnnL15gnNUGX0kKVhtePXvON60NwRjBezRIbjsmmF/8RfAh+heLT38gfeC16wAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "objets-du-sac/sac-de-tissu",
+    category: "Objets du sac",
+    name: "Sac de tissu",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAARRJREFUeAG1wS2Kw0AYgOF3QhlVORDxiaja6F6hKjnAnqWUnmiieoXq2KqITwxEroqZnUACQ2m6P7DPY3jDiUQyo6rhieEFJxJJ+qYiV3cDo6ohY8g4kUjSNxVb6m5gVDUsDAsnEvum4ifqbmBUNSQFiROJfVPxFwUZHyw+WHywbNlfbvRNhROJJIUTiX1T4YNl1pYTbTnhg2W1v9zwweKDZdU3FU4k7si05YQPlllbTvhgmX0AbTkx+7ycyO3Y4IOlLSdmn5cTWwoSHyzn+4O6G/itgjd8sHyn4Mn5/iDng+WVuhsYVY0hcSLxejywpS0nVnU3MBtVDYlh4UQimevxwOp8f7AaVQ0ZwwYnElmMqob/8gXCBmRuzuIm9AAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "objets-du-sac/cristal",
+    category: "Objets du sac",
+    name: "Cristal",
+    ppu: 16,
+    width: 14,
+    height: 14,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAABGdBTUEAALGPC/xhBQAAAShJREFUeAGNwaFLQ0EcwPHv/SaYhZd27YYLNjn/lg3LsmBYMz+rSTBqUnC8ZZvFYvMQi2Gya+fKk4WBzTv35AljbM7PRzGXaZ3YoAxBsUBlWif//MrXoEfj8JpfaZSzqNUdUoagqAk1sYZl0Xmi80TnGRcdMq0TNWEDsQaxhug846JDpnViTvgnsYboPOOiQ6Z1Ev4g1hCdZxVhhTTKUe2cilhDdJ7oPIu2qKl2ztegh1hDJY1yVDsnjXLEGpY1Pmez08vbm7x/dIzafiE6j2ru8OPjgeg8aTIlTaakyZQ0mXLx+I4wV4agzP4eFbGG6DybCLUyBNXqDqmINUTnic6zjmJJpnUaFx0qd1dNlvXvz6koVsi0Tm8nB6yze/aEYo1M68QaZQjqG6jJeG9wsVrdAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "objets-du-sac/potion",
+    category: "Objets du sac",
+    name: "Potion",
+    ppu: 16,
+    width: 9,
+    height: 11,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAALCAYAAACtWacbAAAABGdBTUEAALGPC/xhBQAAAKpJREFUeAF9wSFyAjEUgOH/7aBXpepFIXFYZB2HoTdYxQ3IYdZVxuKQKGK2azYXeA0zEZnMtN8nVE7V6KwpCYVQOFX7uX3S+/j6Zk1JxKna8/4gX8/0xmlmfzywoxqnmX85VcvLZjTysplTNQpxqva8P8jXM28+RHldTkYxTjP744GBzutyMjoDlQ9RaPgQhWqg4UMUCh+i0NhR5WUzqjxhNITCqRp/WFOSX4R5O67QE1c9AAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "objets-du-sac/carotte",
+    category: "Objets du sac",
+    name: "Carotte",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAZxJREFUeAGNwbFqU1EYwPH/uUbOIJ2Ky5kCnYpZjmark6uBgINCnuCu0rngY/gEHTIEiuQRAncwfEMQzXDh4vAtwoVu+bDkNAcaCCEN+f04hakkNkwlmUpiw1QSpzCVBCRTSUACkqkkIJlKchxhKsmHyGg25PbqjtFsyHLxwLycMpoNub26o+BEo9mQ5eKBeTllNBuyXDyQveCIm+vy2811yZc3X7k/u+Tth4L7s0v+/nL8ufmBqeB4hqkkHyJb54MBry46ZK8v/zMvp2SOA0wl+RBZT/psFZ9+cj4Y0B0k/v1+yfvPidurOxx7TCX5EFlP+mxZ1VI3Sm+8Inv3/SPzcoqpULDDVJIPkfWkT2ZVi1Utu0yFeTnFVPAhuoInppJ8iKwnfTKrWrK6UfaZCj5Ex0aHA6xqqRvlohu46AbqRumNV5gKPkTHDseGqSQfIutJn8yqlqxulKw3XmEq+BAdewr2WNWS1Y2S9cYrTAUfouOADjusaqkbJeuNV2Smgg/R8QzHE1NJPkS2TIXMh+g4wrHDVBJPfIiOEzwC8arPXC5eZsAAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "objets-du-sac/ble",
+    category: "Objets du sac",
+    name: "Blé",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAWpJREFUeAG9waGOE1EUgOH/bApXoCYZdQVVrUFd17BjK/sGpK/BM/AaE94AiaSb1B2Fmaoijmoy+oA4zG3apNlskzXwffxzbhpuGtwhPOOmwSTlIm4aKRcqN+Uq5SJczLjhppFyoXLTSLkQfYtsT1QpFyo3DSYpF5nxguhbJBfOlg3Rg+RC9C2V5ELlpvHAHbFfcDaMxHpD9C2x3iDbE9G3XM14ybKBYST2C2LeId+/EesNVfQtLBvgRCU846aRciH2C2LecSXHHQwjLBtkdcBNSbnIA3fEvKOS444q5h0sGxhGom9JueCmIVy4aTBJufDl/Qce377h449CJccdDCOVbE9UbkrKRYSJm0bKhSr2C54+vePp9x8+//pJ9C0sG2R1oHJTqpSLMJlxI/YLYt7x+HVHtzrgpkguRM+Zm5JyEW48MEm5iJsiqwNy3MEwcuWmyPbEq7hpAAGEmwYXbhpuGryGm4abBv/LXycErq2n390fAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "objets-du-sac/graines-de-carotte",
+    category: "Objets du sac",
+    name: "Graines de carotte",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAARhJREFUeAGlwSFrw0AAgNHvQuBgavp8mRucqW7tXG1cYaZQ2G8pFGoGdbF1tYsOjIOeOqrOnK4qnMpaaCCESzbYe/yXICEG0zBCKi14EPTEYBqpNGNiMEilBTeCjhhMI5XmWu/pu5xqWup9RwwGqbTIGXA51aQ46+nKSHiaLnl+nXLnrMdZj7MeZz3zzZGunIRrvedpuiTl6+ON+eZIK2dA+FzRNasc1ewFZz1dGX8wqxxDMn5xKEtas8rRlzPiUJas1hPYfrMoCu6c9XRlDDiUJav1hN32zKIoGJIxYrc9sygKWs56+gQ9MZhGKs213nN3OdU462nNN0diMEilBTeChBhMI5UmJQaDVFrwIBgQg2lIkEoLOn4AdYVrsEpSQdUAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "objets-du-sac/graines-de-ble",
+    category: "Objets du sac",
+    name: "Graines de blé",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAARFJREFUeAGlwaFqAzEAgOE/x0GganLkIQapqK/tI5QyKMxMTfQBxh6gompmUBjHPcLZ+RMXaFRkTJisKkTdVmjhCOlN7Pv4L0EiBtMzQiotGBAMxGB6qTRjYjBIpQUXgosYTC+V5tTuSR0PLVfq6Z0YDFJpwa+SjOOhJcdZT6ogMZmtuXuYceasx1mPsx5nPfNdQ6okcWr3TGZrcr5eFsx3DUMlGeHjmRxnPamCP9RdRd1V3FIwou4qNm8LxhTcUHcVm8d7tq8Ny+mKWwpGbD+/WU5XjCnJqLuK5XTFkLOeHMFADKaXSnNq95wdDy3Oeq7mu4YYDFJpwYUgEYPppdLkxGCQSgsGBBkxmJ4MqbQg8QPkj2VAf7KsngAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "objets-du-sac/piece",
+    category: "Objets du sac",
+    name: "Pièce",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAASNJREFUeAG1wTGK21AQgOH/GcFjO7WZLqQNC9P4JLmA7BPoROlSuc8RXE5h13Y3ukKm0cQKEjyWXcgu7PfxacItwy35iHBLIIEMt+Q9wi2BnKch52lIIMMteUNHI9yyijJPA6Ufyd8HWuGWrKpo4aHjNecLyYH76com3LKKsgm3rKKl8EK4ZRVlE24sqijzNLDZfflJuNHxinCjVUWZp4FF6Uduxz2bjka4ZRVlE260Sj9yO+5pdazCLaso8zSwKP1IeXom3PjnfCE58PXHd+6nK5sdD+GWVZR5GliUfuR23PM/Ol46X0gOvOV+uvLt1x/CjSpaOlrnC4v76Uor3NiJsgk3qmjhobAKt6yitMKNKlp4CLdkVUULq0Ij3JJGFS18tr93F5J3y4DpcQAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "outils-et-armes/hache",
+    category: "Outils et armes",
+    name: "Hache",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABTklEQVR4AcXBMUsbYRjA8f972Ryc3hvCsyVQ0giBDBm7XIZ8lULh+gUy2EVnT0NwDAgBFxF0kJLbOvkBKsINHZ5muNcptOD0moM7OILaiEN/P97LsAUr4ik5VUNNg3+wIn46n3E8PmC895PJj4f9v6vVN0oBr7AifjqfUbi5u2X16YRNhhdYET+dz9g06gxo9btUGrxgZ3d3n8YfPnzsUZe53xyPD/j6+QtHpxMCXnH4eM/VxRmbbu5uqQQ8w4r4PIkoHD7ec3VxRt2oM6ASsMGK+DyJWC4ymsM2vctfXJ9/pzLqDCi0+l2cqgmosSI+TyKWi4zmsE0YpzhVQ2nUGVBo9bs4VcOaoWRFfJ5EVMI4xaka1qyIp8apGkqGNSvi8ySiEsYpTtWwhcCK+DyJWC4yCmGc4lQNWwpYWy4ymsM2YZziVA1vZUW8FfH8D0+F2nTQQ5yvRwAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "outils-et-armes/pioche",
+    category: "Outils et armes",
+    name: "Pioche",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABo0lEQVR4AZ3BMWgTURjA8f9LMkiHuLwTwgcpkqlEMriWCF4moSCFLpmyuGTJKAhSLiB0P5AsLllMF8EOjrnNtQRHSYYqHxnuOYSDgIvPCyQQQmPV38+wxYp4tjhVwx1K7BiMhmx02x1PzqkaclbEk3OqhrUiWw7K5ejk7JSNk7NTGkeW68k0OiiXozQOefnsIW8//4iWWdYnV2JHt91hZTAasjEYDTm+POc2hj2siCf36vULqvUmK8eX5zSubnCqhrUieyyzrL/Msv71ZBo1jiz3Hxzy/dFTPn34yDLL+qwV+QMr4r88P+T9osS9XwsW6TeaTx5zPZlGyyzrkyuwhxXxaRyycvHzKxdv3lGtN6nWm2wrcAsr4tM4ZD6eUWnVaFzd4FRNt91hZTAaYkU8uQI7rIhP45CVSqtG0EtwqoY9CmyxIj6NQzaCXoJTNaw5VdNtd9hWYM2K+DQO2Qh6CU7VcAdDzor4NA6Zj2dUWjWCXoJTNexhRbxTNeSMFfFpHDIfz6i0agS9BKdq+EsFcvPxjEqrRtBLcKqGf2VFvBXx/IffGMWgK/UT53UAAAAASUVORK5CYII="
+    ]
+  },
+  {
+    id: "outils-et-armes/baton",
+    category: "Outils et armes",
+    name: "Bâton",
+    ppu: 16,
+    width: 3,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAAQCAYAAADTasWKAAAABGdBTUEAALGPC/xhBQAAAGxJREFUeAFdwaENAjAURdGbh2GAui5QTzpDFQuQsAIz4BHMgqxGdoFadsCX913DOYSU88IOKef1vJx4f753sREbYcfzjSCslUoQ1ucgCGulEoT1OQjCWqkEYX0OgrBWKkHY63EliI34l3Je2A+GehQtJFxCxQAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "outils-et-armes/fronde",
+    category: "Outils et armes",
+    name: "Fronde",
+    ppu: 16,
+    width: 12,
+    height: 12,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAABGdBTUEAALGPC/xhBQAAAMNJREFUeAGtwTFqwzAAQNEvxZB46lI0asqsQUfQ0BPoJCEHsO/RtZvPoKmzBxW8lYKGGjTFWzfVgQSMaQZD3+POW114wFtduNkx81YXZxS1rJphnFoWvNXFGUUtq2YYp1ayUcXC+VlzftGFlZ4f7nbMhnFqa1k1h+Oet69vTu8f4vUztZcnmsNxT4iZrk+CmWDBW12cUYSYuXJGEWKm65PgRrDirS7OKK5CzHR9EixIVro+iRAzj0g2kmwk+S/e6sIffgFLUjyymjoDNgAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "creatures/chien",
+    category: "Créatures",
+    name: "Chien",
+    ppu: 16,
+    width: 16,
+    height: 16,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAOZJREFUeAHdwSFug1AcwOHfIyRTyHeBNrsBhtTRK2zZHaqmEFTzxNTMpmeXZhdA1BHMRD0pgoRUIOv3317ySAgBxMySfR9/TuGICL/h03u9Z0ibUpjQpZHC2h2wfCZoU0qVhEzRppQujRSOx4Imb7Funz6Z47HgeF0xViUh2pSC4+FoU4o2peC8fdxgNXlLlYTM8RnYrzdoUwg/4qCm1+Qtc3xG9usNcVDTO15XWNm5oNelkcLxGYmDmqE4qLEyoEsjxYiH06WRys4Fve3pgrU9XViicOTlDuv53RMmPD58KYZ2B/6Jb2piRo3LCR9iAAAAAElFTkSuQmCC",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAARlJREFUeAHdwTFKw1AcwOHfewl0ymaEQqYWcRHJ0KVkS6+gZ5BWXDu0czN4gIqbe9UDFNqtZHEorsUMhRCwxaUH+JuHRkKJ6Cb4ffw5JSJ8GZ9T5kaxUGEzaCty6vIem2+4USyrfosqbhTLZtBW5DQ/WE9TjKPrJ6poynoTrKtHyua7BvtW/RZuFAs5m0+u5wkfFL0JRB53DzWM9TRl1W9RxaZk2AwYsRDX8zBCJ6GwnqZUsdkzbAaETkLZfNfAGL0sKLxlmSJnUxI6CVVCJ8EI/TpGZ5lRsMm5niczv47RWWZUGTYDjNBJmPl1OiDbNFVKRDAsy6LwenHK4e0zZeOTY4yzoEbh4GYJIoLWGq01v7Xt+my7Pv/EO/R6VGjrwwFdAAAAAElFTkSuQmCC"
+    ]
+  },
+  {
+    id: "creatures/petit-monstre",
+    category: "Créatures",
+    name: "Petit monstre",
+    ppu: 16,
+    width: 32,
+    height: 32,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAP9JREFUeAHtwbFNw0AUgOHf5jzFo3flCpdI3sJTsIIjINt4A8r06a6wboAnIU7QhPKEIYJIURSQX1ru+8iyLPv3Ci4gIjMnVLXgAgVGIjJ3Y8tB8Im6cWz6LapaYHSFgYjM3dhyEHxi7/Xlg5u7a96e3u93u90DBiULicjcjS3BJ47VjaNuHMEnurFFRGYMHEZ14wg+cU7wCSuHQfCJU8EnDurG8YxNiUHdOPbiVBGnijhVxKkiThXHRGRgoRKjOFWcE6eKS5Qst9r0W277mXNu+5lNv+XLCoOChURk4Nsjv1vxQ1XXLFBgICIDC6jqmoUKjERk4A+quibLsiwz+AS1TlbAGhDLqQAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAOpJREFUeAHtwbFtg0AYhuH3LDxCqm8AlIKOMhJbsA0uwjZsQU93hXUD/FIkj5CTiFFCYyX2nZs09zwURVEU/83xBEkrN8zM8QRHBkkrV93Usgk+sqmbirlf2JiZI4MjkaS1m1p2wUd2dVOxm/sFM3MkOpBA0tpNLcFHNsFHfhN8pJtaJK0kqshQNxXBR24FH9kFH8lRkSH4yOV85C8vr5/UTcUHIGkws5EHDmS4nI/cczkfyXUgzWnuF976lXve+pW5X7g6kciRQNLAt3ceO/HDzEYecCSSNJDBzEYSODJIGkhgZiNFURRFoi9doFCRay4E0wAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAANdJREFUeAHtwbFtwkAYhuH3kBkh1TeAlcKdSyRv4W2cIt7mtkCipLsC3QB/xQqWLpjIUkQBd7S556Gqqqr69xxvkJR4YGaONzgKSErcDL5nFcPCqu0ajuOZlZk5CjgySUqD7/krhoVV2zVsjuMZM3Nk2pFBUhp8TwwLmxgWHsWwMPgeSYlMDQXaruHkHb/2bK4X7j4+IYaFlaTJzGZe2FHg5B3PXC972q6hxI4ChzHxzGFMlHJkkDQB3+T74sbMZl5wZJI0UcDMZjI4CkiayGBmM1VVVVWmH0O3Qwdff9aoAAAAAElFTkSuQmCC",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAOpJREFUeAHtwbFtg0AYhuH3LDxCqm8AlIKOMhJbsA0uwjZsQU93hXUD/FIkj5CTiFFCYyX2nZs09zwURVEU/83xBEkrN8zM8QRHBkkrV93Usgk+sqmbirlf2JiZI4MjkaS1m1p2wUd2dVOxm/sFM3MkOpBA0tpNLcFHNsFHfhN8pJtaJK0kqshQNxXBR24FH9kFH8lRkSH4yOV85C8vr5/UTcUHIGkws5EHDmS4nI/cczkfyXUgzWnuF976lXve+pW5X7g6kciRQNLAt3ceO/HDzEYecCSSNJDBzEYSODJIGkhgZiNFURRFoi9doFCRay4E0wAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "interface/c-ur",
+    category: "Interface",
+    name: "Cœur",
+    ppu: 16,
+    width: 9,
+    height: 8,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAICAYAAAArzdW1AAAABGdBTUEAALGPC/xhBQAAAJ9JREFUeAF1wbEKgkAAgOH/MgzcQrcbAn0MQQLfIMj3aHapodn3iJ4iaL8X8Da5xZsEh1tMwVsCv08wS6Sc2NB3nRCJlJO6nPCsdsRpyMJqR6kMO1bynLGI05B/e2ZWO6BlSzAOw+M9ivv1EBEdAzyrHaUy9F0ndszqLKdUBqsdVjusdpTKUGc5C9EU1cTq2X7x6izHE8yaoprYcPu8xA9bBjdFMg3eYQAAAABJRU5ErkJggg=="
+    ]
+  },
+  {
+    id: "interface/sort-lueur",
+    category: "Interface",
+    name: "Sort Lueur",
+    ppu: 16,
+    width: 24,
+    height: 24,
+    frames: [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABGdBTUEAALGPC/xhBQAAArhJREFUeAG1wTGK4zwYgOF3PoI3Z9ANBLpAKhfeyldIoWpcpvRBpvRWLnIFVZNCVcC1QBcwrvYAMyZo/hV/DMZkdpeFeZ4nfnl/ff7gC3z7/uPp6f31+YMvJGwkbfgdZR3KOv6WsJK0Ya9OJG14RFnHOLSMQ4uyjkeSNqwJd0kb9upEtlcnkjasKesYh5bFOLQo61hL2pAlbVgIdxIDb9ML2dv0gsTAQlnHOLSsSQyMQ4uyjoXEQCYxsBBWJAbephckBhbKOsahJZMYyCQGiqpDYmAcWpR1LCQG1oQNiYGFso5xaMkkBpI2SAwUVUdWVB0SA+PQoqzjEeEuacOaso5xaFnbqxPZfGnI5ktD0oZsHFqUdWwJdxIDC2Ud49CSSQxIDCRtyJI2ZPOlIWnDnwgbyjrGoSWTGEjaUFQde3Ui26sTRdWRtEFiYCEx8HMcUdaxtmNFWcfU1yT+l7RBYmCODUkb9urE2/SCxIAASRsyiYGi6vDes7XjAYmBpA1Z0oZMYgAFEgNJGxYSA0XV4b2nLEu2hAeuuyMSA1tv0wtrEgNF1eG9pyxL5kvDlvCJ6+6IxMAiaYPEQNKGTGKgqDq895RlyXxpUNYx9TVrwsrU1yjrONzOZNfdEYmBRdKGTGKgqDq895RlyXxpUNYx9TVbwsbU1yjrONzOZNfdEYmBhcRAUXV47znczsyXBmUdU1/ziPDA1Nco6zjczmTX3RGJAYmBourw3lOWJZmyjqmv+YzwiamvUdZxuJ3JrrsjRdXhvacsS+ZLg7KOqa/5HWElacPa1Nco6zjczmTee8qyZL40KOuY+pqtpA1rwl3Shixpw9rU1yjrONzOHG5n5kuDso6pr3lEYmBtx53EQNIGiYGtqa9R1rGY+pq/tWNFYmCRtEFiYDH1Nf/iiV/eX58/+ALfvv94+g9iNEboi5fQQAAAAABJRU5ErkJggg=="
     ]
   }
 ];

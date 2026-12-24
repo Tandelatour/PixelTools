@@ -9,6 +9,7 @@ import {
   MODEL_LAYER_NAME
 } from "@/model/library/DecorLibrary";
 import { DECOR_SOURCES } from "@/model/library/DecorLibraryDefaults";
+import { MAP_GROUNDS, MAP_PLACES } from "@/model/library/MapLegend";
 import { createDecorPiskel } from "@/model/library/DecorPiskel";
 import {
   DECOR_PALETTE,
@@ -105,6 +106,51 @@ describe("Decor library", () => {
     expect(big.getPixel(2, 0)).toBe(image.getPixel(1, 0));
     expect(big.getPixel(3, 1)).toBe(image.getPixel(1, 0));
     expect(big.getPixel(1, 0)).toBe(image.getPixel(0, 0));
+  });
+
+  it("opens a map as an enlarged copy of its model", () => {
+    const image = new Frame(2, 3);
+    image.setPixel(1, 0, RED);
+    const map = { ...source(32), map: 4 };
+    const [, drawing] = createDecorPiskel(map, [image], null).getLayers();
+    expect(drawing.getFrameAt(0).getWidth()).toBe(8);
+    expect(drawing.getFrameAt(0).getHeight()).toBe(12);
+    expect(drawing.getFrameAt(0).getPixel(7, 3)).toBe(image.getPixel(1, 0));
+    expect(drawing.getFrameAt(0).getPixel(3, 3)).toBe(image.getPixel(0, 0));
+    const [, redrawn] = createDecorPiskel(
+      map,
+      [image],
+      [new Frame(8, 12)]
+    ).getLayers();
+    expect(redrawn.getFrameAt(0).getPixel(7, 3)).not.toBe(image.getPixel(1, 0));
+  });
+
+  it("keeps the new size of a map made smaller", () => {
+    const small = new Frame(1, 2);
+    small.setPixel(0, 1, RED);
+    const piskel = createDecorPiskel(
+      { ...source(32), map: 4 },
+      [new Frame(2, 3)],
+      [small]
+    );
+    expect(piskel.getWidth()).toBe(1);
+    expect(piskel.getHeight()).toBe(2);
+    const drawing = piskel.getLayers()[1].getFrameAt(0);
+    expect(drawing.getPixel(0, 1)).toBe(small.getPixel(0, 1));
+  });
+
+  it("provides maps drawn only with the colors of the legend", async () => {
+    const colors = [...MAP_GROUNDS, ...MAP_PLACES].map((c) => c.color);
+    expect(new Set(colors).size).toBe(colors.length);
+    const legend = new Frame(colors.length + 1, 1);
+    colors.forEach((color, i) => legend.setPixel(i, 0, color));
+    const known = new Set(Array.from(legend.pixels));
+    const maps = DECOR_SOURCES.filter((d) => d.map);
+    expect(maps.map((d) => d.id)).toContain("cartes/tutoriel");
+    for (const map of maps) {
+      const [frame] = await loadFrames(map.frames);
+      expect(Array.from(frame.pixels).every((p) => known.has(p))).toBe(true);
+    }
   });
 
   it("saves, lists and forgets a drawing", async () => {

@@ -122,8 +122,7 @@ export class FrameRenderer extends AbstractRenderer {
   }
 
   setZoom(zoom: number): void {
-    // Minimum zoom is one to ensure one sprite pixel occupies at least one pixel on screen.
-    const minimumZoom = 1;
+    const minimumZoom = this.getMinimumZoom_();
     // Maximum zoom is relative to the display dimensions to ensure at least 10 pixels can
     // be drawn on screen.
     const maximumZoom =
@@ -152,6 +151,25 @@ export class FrameRenderer extends AbstractRenderer {
       centerX - displayWidth / (2 * this.zoom),
       centerY - displayHeight / (2 * this.zoom)
     );
+  }
+
+  /**
+   * One sprite pixel occupies at least one pixel on screen, unless the sprite
+   * is bigger than the screen (a map): it can then be seen whole.
+   */
+  getMinimumZoom_(): number {
+    const controller = assertInitialized(
+      app.piskelController,
+      "piskelController"
+    );
+    const fit = Math.min(
+      assertInitialized(this.displayWidth, "displayWidth") /
+        controller.getWidth(),
+      assertInitialized(this.displayHeight, "displayHeight") /
+        controller.getHeight()
+    );
+    // A little less than the exact fit, to leave a margin around the sprite.
+    return Math.min(1, fit * 0.95);
   }
 
   getZoom(): number {
