@@ -57,14 +57,17 @@ Common to all drawing tools:
 - `drawing-tools.plant-shape-picker` While the tool is active, a panel on the
   left of the drawing area (above the palette on a phone) offers the shapes and
   the styles. Both are persisted as user settings.
-- `drawing-tools.plant-pattern` In Pattern mode, the default, the tool leaves
-  shapes of the picked size (4, 6, 9 or 14 pixels) along the mouse path, with a
-  little disorder. Leaves, petals, stems and branches take various directions;
-  the other shapes stay upright. A stroke is one undo step.
-- `drawing-tools.plant-pattern-colors` Each shape of a pattern gets another
-  color than the one before: shades close to the current color, or, with
-  2 colors, shades of the primary and the secondary colors.
-- `drawing-tools.plant-shape-styles` Shaded, the default, colors the shape with
+- `drawing-tools.plant-pattern` In Pattern mode, the default, the brush paints a
+  foliage made of the picked shape, at 4, 6, 9 or 14 pixels. The stroke is lit
+  as one volume from the top left: shapes on that side are light and in front,
+  the others dark and behind. Leaves, petals, stems and branches point outward
+  in various directions; the other shapes stay upright. A stroke is one undo
+  step.
+- `drawing-tools.plant-pattern-density` Dense fills the painted area, with a dark
+  inside. Sparse leaves separate shapes.
+- `drawing-tools.plant-pattern-colors` Shades uses the palette row of the current
+  color. 2 colors adds patches of the secondary color.
+- `drawing-tools.plant-shape-styles` For a single shape: Shaded, the default, colors the shape with
   the neighbors of the current color in its palette row, or computed shades for
   a color outside the selected palette. Filled uses the current color alone,
   Contour draws only the border.

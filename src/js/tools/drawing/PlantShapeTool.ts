@@ -5,16 +5,21 @@ import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
 import {
   type ShadeTones,
-  getNearbyShades,
+  createShader,
   getShadeTones
 } from "@/service/palette/ShadeTones";
+import {
+  type PatternOptions,
+  type PatternPoint,
+  addPatternPoints,
+  getPatternPixels
+} from "@/utils/PlantPattern";
 import {
   PLANT_SHAPES,
   type PlantShapeId,
   type ShapeDrag,
   type ShapeTone,
   createRandom,
-  getPatternDrag,
   getPlantShapePixels,
   getShapeContour
 } from "@/utils/PlantShapes";
@@ -35,16 +40,26 @@ type DrawnShape = {
   colors: PlantShapeColors;
 };
 
-/** The shapes of one gesture: a single one, or those of a pattern. */
-export type PlantShapeReplayData = { shapes: DrawnShape[] };
+type DrawnPattern = {
+  points: PatternPoint[];
+  options: PatternOptions;
+  main: string;
+  second: string;
+};
 
-/** Distance between two shapes of a pattern, relative to their size. */
-const PATTERN_SPACING = 0.45;
+/** What a gesture drew: one shape, or a pattern. */
+export type PlantShapeReplayData = {
+  shape?: DrawnShape;
+  pattern?: DrawnPattern;
+};
+
+/** Distance between two dabs of the brush, relative to the leaf size. */
+const PATTERN_STEP = 0.4;
 
 /**
  * Draws a leaf, a flower, foliage... Either one shape, sized and turned by the
- * drag, or a pattern: many small ones along the drag, in various directions
- * and colors.
+ * drag, or a pattern: a foliage of many small ones, in various directions and
+ * colors, lit as one volume.
  */
 export class PlantShapeTool extends BaseTool {
   startCol = 0;
@@ -52,11 +67,10 @@ export class PlantShapeTool extends BaseTool {
   /** Changes after each shape, so that two bushes in a row are different. */
   seed = 1;
   /** The pattern being drawn. */
-  pattern: DrawnShape[] = [];
+  pattern: DrawnPattern | null = null;
+  patternRandom: () => number = Math.random;
   patternCol = 0;
   patternRow = 0;
-  patternAngle = 0;
-  patternColor = "";
 
   constructor() {
     super();
@@ -96,11 +110,7 @@ export class PlantShapeTool extends BaseTool {
     this.startCol = col;
     this.startRow = row;
     if (this.isPattern()) {
-      this.pattern = [];
-      this.patternColor = "";
-      this.patternCol = col;
-      this.patternRow = row;
-      this.addToPattern_(col, row, overlay);
+      this.startPattern_(col, row, overlay);
       return;
     }
     this.preview_(col, row, overlay);
@@ -135,70 +145,98 @@ export class PlantShapeTool extends BaseTool {
   ): void {
     overlay.clear();
     const end = this.getEnd_(col, row, event);
-    const shapes = this.isPattern()
-      ? this.pattern
-      : [this.getData_(end.col, end.row)];
-    this.pattern = [];
-    shapes.forEach((shape) => this.draw_(frame, shape));
+    const data: PlantShapeReplayData = this.pattern
+      ? { pattern: this.pattern }
+      : { shape: this.getData_(end.col, end.row) };
+    this.pattern = null;
+    this.replay(frame, data);
     this.seed++;
     $.publish(Events.DRAG_END);
-    this.raiseSaveStateEvent({ shapes });
+    this.raiseSaveStateEvent(data);
   }
 
-  replay(frame: Frame, replayData: PlantShapeReplayData): void {
-    replayData.shapes.forEach((shape) => this.draw_(frame, shape));
+  replay(frame: Frame, { shape, pattern }: PlantShapeReplayData): void {
+    if (shape) {
+      this.draw_(frame, shape);
+    }
+    if (pattern) {
+      this.drawPattern_(frame, pattern);
+    }
   }
 
-  /** Adds shapes at regular steps between the last one and the pointer. */
+  startPattern_(col: number, row: number, overlay: Frame): void {
+    this.pattern = {
+      points: [],
+      options: {
+        shape: this.getShape(),
+        size: UserSettings.get(UserSettings.PLANT_PATTERN_SIZE),
+        seed: this.seed,
+        isMixed:
+          UserSettings.get(UserSettings.PLANT_PATTERN_COLORS) === "mixed",
+        isSparse:
+          UserSettings.get(UserSettings.PLANT_PATTERN_DENSITY) === "sparse"
+      },
+      main: this.getToolColor(),
+      second: this.getOtherColor_()
+    };
+    this.patternRandom = createRandom(this.seed);
+    this.patternCol = col;
+    this.patternRow = row;
+    this.dab_(this.pattern);
+    this.previewPattern_(this.pattern, overlay);
+  }
+
+  /** Dabs the brush at regular steps up to the pointer. */
   extendPattern_(col: number, row: number, overlay: Frame): void {
-    const step = Math.max(
-      1,
-      UserSettings.get(UserSettings.PLANT_PATTERN_SIZE) * PATTERN_SPACING
-    );
+    const pattern = this.pattern;
+    if (!pattern) {
+      return;
+    }
+    const step = Math.max(1, pattern.options.size * PATTERN_STEP);
     const dx = col - this.patternCol;
     const dy = row - this.patternRow;
     const distance = Math.hypot(dx, dy);
     const count = Math.floor(distance / step);
+    if (count === 0) {
+      return;
+    }
     for (let i = 1; i <= count; i++) {
       this.patternCol += (dx / distance) * step;
       this.patternRow += (dy / distance) * step;
-      this.addToPattern_(this.patternCol, this.patternRow, overlay);
+      this.dab_(pattern);
     }
+    this.previewPattern_(pattern, overlay);
   }
 
-  addToPattern_(col: number, row: number, overlay: Frame): void {
-    const shape = this.getShape();
-    const random = createRandom(this.seed++);
-    const { drag, angle } = getPatternDrag(
-      shape,
-      { x: col, y: row },
-      UserSettings.get(UserSettings.PLANT_PATTERN_SIZE),
-      this.patternAngle,
-      random
+  dab_({ points, options }: DrawnPattern): void {
+    const center = { x: this.patternCol, y: this.patternRow };
+    addPatternPoints(points, center, options, this.patternRandom);
+  }
+
+  previewPattern_(pattern: DrawnPattern, overlay: Frame): void {
+    overlay.clear();
+    const isErasing = pattern.main === Constants.TRANSPARENT_COLOR;
+    this.drawPattern_(
+      overlay,
+      pattern,
+      isErasing ? Constants.SELECTION_TRANSPARENT_COLOR : null
     );
-    this.patternAngle = angle;
-    const choices = this.getPatternColors_();
-    // Never the same color twice in a row, so that the shapes stand out.
-    const others = choices.filter((color) => color !== this.patternColor);
-    const pool = others.length ? others : choices;
-    this.patternColor = pool[Math.floor(random() * pool.length)];
-    const data = this.getData_(drag.x1, drag.y1, this.patternColor);
-    data.drag = drag;
-    this.pattern.push(data);
-    this.draw_(overlay, this.toPreview_(data));
   }
 
-  getPatternColors_(): string[] {
-    const color = this.getToolColor();
-    if (color === Constants.TRANSPARENT_COLOR) {
-      return [color];
-    }
-    const colors = getNearbyShades(color);
-    const other = this.getOtherColor_();
-    const isMixed =
-      UserSettings.get(UserSettings.PLANT_PATTERN_COLORS) === "mixed" &&
-      other !== Constants.TRANSPARENT_COLOR;
-    return isMixed ? colors.concat(getNearbyShades(other)) : colors;
+  drawPattern_(
+    frame: Frame,
+    { points, options, main, second }: DrawnPattern,
+    flatColor: string | null = null
+  ): void {
+    const isErasing = main === Constants.TRANSPARENT_COLOR;
+    const flat = flatColor || (isErasing ? main : null);
+    const getMain = createShader(main);
+    const getSecond =
+      second === Constants.TRANSPARENT_COLOR ? getMain : createShader(second);
+    getPatternPixels(points, options).forEach(({ x, y, shade, color }) => {
+      const getColor = color === "main" ? getMain : getSecond;
+      frame.setPixel(x, y, flat || getColor(shade));
+    });
   }
 
   preview_(col: number, row: number, overlay: Frame): void {
@@ -217,11 +255,7 @@ export class PlantShapeTool extends BaseTool {
     };
   }
 
-  getData_(
-    col: number,
-    row: number,
-    color: string = this.getToolColor()
-  ): DrawnShape {
+  getData_(col: number, row: number): DrawnShape {
     const style = UserSettings.get(UserSettings.PLANT_SHAPE_STYLE);
     return {
       shape: this.getShape(),
@@ -232,7 +266,7 @@ export class PlantShapeTool extends BaseTool {
         "penSizeService"
       ).getPenSize(),
       seed: this.seed,
-      colors: this.getColors_(style, color)
+      colors: this.getColors_(style)
     };
   }
 
@@ -246,7 +280,8 @@ export class PlantShapeTool extends BaseTool {
     };
   }
 
-  getColors_(style: PlantShapeStyle, color: string): PlantShapeColors {
+  getColors_(style: PlantShapeStyle): PlantShapeColors {
+    const color = this.getToolColor();
     if (color === Constants.TRANSPARENT_COLOR || style === "contour") {
       return this.getFlatColors_(color);
     }

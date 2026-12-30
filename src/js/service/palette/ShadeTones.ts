@@ -66,11 +66,19 @@ export function getShadeTones(color: string): ShadeTones {
   };
 }
 
-/** The colors of a pattern: a color, one shade darker and up to two lighter. */
-export function getNearbyShades(color: string): string[] {
+/** Darkest place in its row for the middle shade of a volume. */
+const MIN_VOLUME_INDEX = 2;
+
+/**
+ * The color some steps darker (negative) or lighter along its palette row. A
+ * color too dark to have two shades below it is taken a little higher.
+ */
+export function createShader(color: string): (steps: number) => string {
   const row = getRamp(color);
   if (!row) {
-    return [-0.1, 0, 0.1, 0.2].map((amount) => shiftLightness(color, amount));
+    return (steps) => (steps ? shiftLightness(color, steps * 0.1) : color);
   }
-  return row.ramp.slice(Math.max(0, row.index - 1), row.index + 3);
+  const last = row.ramp.length - 1;
+  const middle = Math.min(last, Math.max(MIN_VOLUME_INDEX, row.index));
+  return (steps) => row.ramp[Math.max(0, Math.min(last, middle + steps))];
 }

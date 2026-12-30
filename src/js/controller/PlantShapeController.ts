@@ -17,9 +17,10 @@ type ChoiceGroup = {
     | "PLANT_SHAPE_MODE"
     | "PLANT_SHAPE_STYLE"
     | "PLANT_PATTERN_SIZE"
-    | "PLANT_PATTERN_COLORS";
-  /** Only useful for patterns. */
-  isPattern?: boolean;
+    | "PLANT_PATTERN_COLORS"
+    | "PLANT_PATTERN_DENSITY";
+  /** The mode where it is useful, both when missing. */
+  mode?: "pattern" | "single";
   isRow?: boolean;
   choices: Choice[];
 };
@@ -35,7 +36,7 @@ const MODES: ChoiceGroup = {
 const OPTIONS: ChoiceGroup[] = [
   {
     key: "PLANT_PATTERN_SIZE",
-    isPattern: true,
+    mode: "pattern",
     isRow: true,
     choices: [4, 6, 9, 14].map((size) => ({
       value: String(size),
@@ -44,8 +45,16 @@ const OPTIONS: ChoiceGroup[] = [
     }))
   },
   {
+    key: "PLANT_PATTERN_DENSITY",
+    mode: "pattern",
+    choices: [
+      { value: "dense", label: "Dense", help: "One foliage with a volume" },
+      { value: "sparse", label: "Sparse", help: "Separate shapes" }
+    ]
+  },
+  {
     key: "PLANT_PATTERN_COLORS",
-    isPattern: true,
+    mode: "pattern",
     choices: [
       {
         value: "shades",
@@ -61,6 +70,7 @@ const OPTIONS: ChoiceGroup[] = [
   },
   {
     key: "PLANT_SHAPE_STYLE",
+    mode: "single",
     choices: [
       { value: "shaded", label: "Shaded" },
       { value: "filled", label: "Filled" },
@@ -108,7 +118,9 @@ export class PlantShapeController {
     const element = document.createElement("div");
     element.className = "plant-shape-group";
     element.classList.toggle("plant-shape-row", !!group.isRow);
-    element.classList.toggle("pattern-only", !!group.isPattern);
+    if (group.mode) {
+      element.classList.add(group.mode + "-only");
+    }
     group.choices.forEach(({ value, label, help }) => {
       const button = this.createButton_("plant-shape-choice", help || label);
       button.dataset.settingKey = group.key;
