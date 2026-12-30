@@ -4,6 +4,7 @@ import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import { ToolIconBuilder } from "@/tools/ToolIconBuilder";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
 import type { BaseTool } from "@/tools/drawing/BaseTool";
+import { Blur } from "@/tools/drawing/Blur";
 import { Circle } from "@/tools/drawing/Circle";
 import { ColorPicker } from "@/tools/drawing/ColorPicker";
 import { ColorSwap } from "@/tools/drawing/ColorSwap";
@@ -47,6 +48,7 @@ export class ToolController {
       new Lighten(),
       new PaletteShade(),
       new DitheringTool(),
+      new Blur(),
       new ColorPicker(),
       new GuideTool()
     ];

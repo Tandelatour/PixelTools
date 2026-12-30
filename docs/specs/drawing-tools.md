@@ -45,6 +45,7 @@ Common to all drawing tools:
 | `drawing-tools.lighten` | Lighten | `U` | Lightens pixels under the pen once per stroke; a new stroke adds another lightening layer. | `ctrl`: darken. |
 | `drawing-tools.palette-shade` | Palette shade | `G` | Moves palette pixels one shade within their 4-color row. Palette rows go from dark on the left to light on the right. Click the selected tool again to switch to darkening. | `ctrl`: darken. |
 | `drawing-tools.dithering` | Dithering | `T` | Draws a checkerboard alternating primary and secondary colors. |  |
+| `drawing-tools.blur` | Blur | `F` | Mixes the pixels under the pen with their neighbors, once per stroke; a new stroke blurs more. Transparent pixels are left alone, so the outline stays sharp. | `ctrl`: only use the colors of the selected palette. `shift`: blur the transparency too, so the edges fade. |
 | `drawing-tools.color-picker` | Color picker | `O` | Click picks the color under the cursor as primary (right-click: secondary). |  |
 
 - `drawing-tools.lighten-once` Lighten applies only once per pixel per stroke.
@@ -97,7 +98,7 @@ Common to all drawing tools:
 ### Pen size
 
 - `drawing-tools.pen-size-tools` Pen size applies to the pen,
-  eraser, lighten, palette shade, dithering, stroke, rectangle and circle tools. The paint
+  eraser, lighten, palette shade, dithering, blur, stroke, rectangle and circle tools. The paint
   bucket, magic bucket, move, color picker and selection tools ignore it.
 - `drawing-tools.pen-size-shape` At a pen size of N, each pixel a tool draws
   becomes an N×N square: centered on the pixel for an odd size, and with the

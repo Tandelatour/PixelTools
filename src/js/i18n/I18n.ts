@@ -279,6 +279,10 @@ const french: Record<string, string> = {
   Reload: "Recharger",
   Guides: "Repères",
   "Guides tool": "Outil repères",
+  "Blur tool": "Outil flou",
+  "Only use the colors of the palette":
+    "N’utiliser que les couleurs de la palette",
+  "Blur the edges of the sprite too": "Flouter aussi les bords du sprite",
   "Plant shapes": "Formes végétales",
   "Plant shapes tool": "Outil formes végétales",
   "Steps of 45°, or 1 to 1 ratio": "Par pas de 45°, ou proportions 1:1",

@@ -60,6 +60,7 @@ export const Shortcuts: ShortcutsDefinition = {
       "G"
     ),
     DITHERING: createShortcut("tool-dithering", "Dithering tool", "T"),
+    BLUR: createShortcut("tool-blur", "Blur tool", "F"),
     COLORPICKER: createShortcut("tool-colorpicker", "Color picker", "O"),
     GUIDE: createShortcut("tool-guide", "Guides tool", "K")
   },

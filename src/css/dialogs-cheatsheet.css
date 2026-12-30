@@ -169,6 +169,10 @@
   background-image: url(../img/icons/tools/tool-circle.png);
 }
 
+.cheatsheet-icon-tool-blur {
+  background-image: url(../img/icons/tools/tool-blur.png);
+}
+
 .cheatsheet-icon-tool-plant-shape {
   background-image: url(../img/icons/tools/tool-plant-shape.png);
 }
