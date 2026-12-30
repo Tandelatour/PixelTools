@@ -42,6 +42,7 @@ export type UserSettingsValues = {
   PLANT_BRANCH_WIDTH: number;
   PLANT_FILL_MATERIAL: "masses" | "leaves" | "grass" | "wood" | "rock";
   PLANT_DEPTH: "front" | "behind";
+  PLANT_SHADE_COUNT: number;
   PLANT_LEAF_COLOR: string;
   PLANT_WOOD_COLOR: string;
   PLANT_ROCK_COLOR: string;
@@ -103,6 +104,7 @@ export const UserSettings: UserSettingsApi = {
   PLANT_BRANCH_WIDTH: "PLANT_BRANCH_WIDTH",
   PLANT_FILL_MATERIAL: "PLANT_FILL_MATERIAL",
   PLANT_DEPTH: "PLANT_DEPTH",
+  PLANT_SHADE_COUNT: "PLANT_SHADE_COUNT",
   PLANT_LEAF_COLOR: "PLANT_LEAF_COLOR",
   PLANT_WOOD_COLOR: "PLANT_WOOD_COLOR",
   PLANT_ROCK_COLOR: "PLANT_ROCK_COLOR",
@@ -147,6 +149,7 @@ export const UserSettings: UserSettingsApi = {
     PLANT_BRANCH_WIDTH: 9,
     PLANT_FILL_MATERIAL: "masses",
     PLANT_DEPTH: "behind",
+    PLANT_SHADE_COUNT: 5,
     PLANT_LEAF_COLOR: "#4C8759",
     PLANT_WOOD_COLOR: "#833C24",
     PLANT_ROCK_COLOR: "#5B6B7F",

@@ -5,6 +5,7 @@ import type { Frame } from "@/model/Frame";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
 import {
   type ShadeTones,
+  createLeafLevels,
   createLeafShader,
   createShader,
   getShadeTones
@@ -66,6 +67,8 @@ type DrawnLine = {
   /** Width of the branch, or size of the leaves. */
   size: number;
   seed: number;
+  /** How many shades a foliage has. */
+  levels: number;
   isMixed: boolean;
   main: string;
   second: string;
@@ -84,6 +87,8 @@ const PATTERN_STEP = 0.4;
 
 /** Darkest and lightest steps that a plant uses along a palette row. */
 const SHADES = [-4, -3, -2, -1, 0, 1, 2];
+/** The numbers of shades to choose from, for a foliage. */
+const LEVELS = [3, 4, 5, 6];
 
 /**
  * Helps to draw plants, from the gesture of the user:
@@ -223,6 +228,7 @@ export class PlantShapeTool extends BaseTool {
     return {
       path: [],
       material,
+      levels: UserSettings.get(UserSettings.PLANT_SHADE_COUNT),
       size: isFill
         ? UserSettings.get(UserSettings.PLANT_PATTERN_SIZE)
         : UserSettings.get(UserSettings.PLANT_BRANCH_WIDTH),
@@ -270,9 +276,10 @@ export class PlantShapeTool extends BaseTool {
 
   drawLine_(target: Frame, line: DrawnLine, drawing: Frame): void {
     const { path, material, size, seed, isMixed, isBehind } = line;
-    const getShade = this.createShader_(line.main, material || "wood");
+    const { levels } = line;
+    const getShade = this.createShader_(line.main, material || "wood", levels);
     if (material) {
-      const own = this.getOwnColors_(getShade);
+      const own = this.getOwnColors_(line.main, material);
       const pixels = getContourFill(
         path,
         material,
@@ -282,7 +289,8 @@ export class PlantShapeTool extends BaseTool {
         (x, y) => {
           const color = isBehind ? drawing.getPixel(x, y) : 0;
           return !!color && !own.has(colorToInt(color));
-        }
+        },
+        levels
       );
       this.paint_(target, pixels, line, drawing);
       return;
@@ -312,8 +320,12 @@ export class PlantShapeTool extends BaseTool {
 
   createShader_(
     color: string,
-    material?: FillMaterial
+    material?: FillMaterial,
+    levels = 5
   ): (steps: number) => string {
+    if (material === "masses") {
+      return createLeafLevels(color, levels);
+    }
     if (material === "wood") {
       // Bark is dark: its shadows may be as dark as its outline.
       return createShader(color, 1);
@@ -321,8 +333,15 @@ export class PlantShapeTool extends BaseTool {
     return material === "rock" ? createShader(color) : createLeafShader(color);
   }
 
-  getOwnColors_(getShade: (steps: number) => string): Set<number> {
-    return new Set(SHADES.map((shade) => colorToInt(getShade(shade))));
+  /** All the colors that a plant of this color may have. */
+  getOwnColors_(color: string, material?: FillMaterial): Set<number> {
+    const getShade = this.createShader_(color, material);
+    const own = SHADES.map((shade) => getShade(shade));
+    LEVELS.forEach((count) => {
+      const getLevel = createLeafLevels(color, count);
+      own.push(...[-1, 0, 1, 2, 3, 4, 5].map((level) => getLevel(level)));
+    });
+    return new Set(own.map((shade) => colorToInt(shade)));
   }
 
   /** Colors the pixels of a plant, and hides those behind the drawing. */
@@ -333,11 +352,13 @@ export class PlantShapeTool extends BaseTool {
       main,
       second,
       material,
+      levels,
       isBehind
     }: {
       main: string;
       second: string;
       material?: FillMaterial;
+      levels?: number;
       isBehind: boolean;
     },
     drawing: Frame
@@ -349,12 +370,12 @@ export class PlantShapeTool extends BaseTool {
       : target === drawing
         ? main
         : Constants.SELECTION_TRANSPARENT_COLOR;
-    const getMain = this.createShader_(main, material);
+    const getMain = this.createShader_(main, material, levels);
     const getSecond =
       second === Constants.TRANSPARENT_COLOR
         ? getMain
-        : this.createShader_(second, material);
-    const own = this.getOwnColors_(getMain);
+        : this.createShader_(second, material, levels);
+    const own = this.getOwnColors_(main, material);
     const visible = pixels.filter(({ x, y }) => {
       const color = isBehind && !isErasing ? drawing.getPixel(x, y) : 0;
       return !color || own.has(colorToInt(color));

@@ -48,7 +48,7 @@ describe("Plant drawing assistant", function () {
   it("shades the foliage around what stands in front of it", function () {
     const fill = (isCovered: (x: number, y: number) => boolean) =>
       getContourFill(SQUARE, "masses", 6, 1, false, isCovered).filter(
-        ({ x, y, shade }) => shade === -4 && y > 7 && y < 20 && x > 7 && x < 38
+        ({ x, y, shade }) => shade === 0 && y > 7 && y < 20 && x > 7 && x < 38
       ).length;
     expect(fill(() => false)).toBe(0);
     expect(fill((x, y) => x === 20 && y > 12)).toBeGreaterThan(10);
@@ -59,6 +59,23 @@ describe("Plant drawing assistant", function () {
     const grafted = graftBranch(pixels, 6, () => "bark");
     expect(grafted.some((p) => p.isOutline && p.distance < 8)).toBe(false);
     expect(graftBranch(pixels, 6, () => "other")).toEqual(pixels);
+  });
+
+  it("uses the chosen number of shades, one level at a time", function () {
+    [3, 4, 5, 6].forEach((count) => {
+      const pixels = getContourFill(
+        SQUARE,
+        "masses",
+        6,
+        1,
+        false,
+        undefined,
+        count
+      );
+      const levels = new Set(pixels.map(({ shade }) => shade));
+      expect(Math.min(...levels)).toBe(-1);
+      expect(levels.size).toBe(count + 1);
+    });
   });
 
   it("fills a contour, lighter at the top left", function () {

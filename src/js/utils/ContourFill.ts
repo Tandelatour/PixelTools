@@ -266,6 +266,7 @@ function createZigzag(width: number, random: () => number) {
 function fillMasses(
   region: Region,
   random: () => number,
+  levels: number,
   isCovered: (x: number, y: number) => boolean
 ): PatternPixel[] {
   const scale = Math.sqrt(region.pixels.length);
@@ -304,23 +305,21 @@ function fillMasses(
       }
     });
     const light = whole * 0.68 + own * 0.62;
-    let shade =
-      light > 0.5 && whole > 0.3
-        ? 2
-        : light > 0.04
-          ? 0
-          : light > -0.5
-            ? -1
-            : -4;
-    if (covered.length && shade > OUTLINE) {
-      const near = covered.some(
-        (p) =>
-          Math.hypot((p.x - x) * 0.8, p.y - y - 1) <
-          Math.min(4, scale * 0.05) + wave * 1.8
+    // Even steps of light, from 0 in the dark to the lightest level.
+    let level = Math.floor((light + 0.5) * (levels - 2) + 1);
+    // Only what faces the sky gets the lightest one.
+    const highest = whole > 0.3 ? levels - 1 : levels - 2;
+    level = Math.max(0, Math.min(highest, level));
+    if (level > 0 && covered.length) {
+      const distance = Math.min(
+        ...covered.map((p) => Math.hypot((p.x - x) * 0.8, p.y - y - 1))
       );
-      shade = near ? OUTLINE : shade;
+      // The shadow of the branches fades out, one level at a time.
+      const reach = Math.min(4, scale * 0.05);
+      const isolated = Math.floor((distance - wave * 1.8) / reach);
+      level = Math.min(level, Math.max(0, isolated));
     }
-    shades.set(x + "," + y, shade);
+    shades.set(x + "," + y, level);
   });
   removeSpecks(shades, Math.max(4, scale * 0.35));
   const pixels = new Map<string, PatternPixel>();
@@ -328,7 +327,7 @@ function fillMasses(
     const shade = shades.get(x + "," + y) as number;
     pixels.set(x + "," + y, { x, y, shade, color: "main" });
   });
-  addOutline(pixels);
+  addOutline(pixels, -1);
   return [...pixels.values()];
 }
 
@@ -457,6 +456,10 @@ function fillWood(region: Region): PatternPixel[] {
   return [...pixels.values()];
 }
 
+/**
+ * The shades are steps along a palette row, except for "masses", where they are
+ * levels: from 0, the darkest, with -1 for the outline.
+ */
 export function getContourFill(
   contour: PatternPoint[],
   material: FillMaterial,
@@ -464,7 +467,9 @@ export function getContourFill(
   seed: number,
   isMixed: boolean,
   /** Where the drawing hides the fill. */
-  isCovered: (x: number, y: number) => boolean = () => false
+  isCovered: (x: number, y: number) => boolean = () => false,
+  /** How many shades a foliage has. */
+  levels = 5
 ): PatternPixel[] {
   if (!contour.length) {
     return [];
@@ -478,7 +483,7 @@ export function getContourFill(
     return fillWood(region);
   }
   if (material === "masses") {
-    return fillMasses(region, random, isCovered);
+    return fillMasses(region, random, levels, isCovered);
   }
   if (material === "grass") {
     return fillGrass(region, random);

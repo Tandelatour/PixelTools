@@ -315,6 +315,8 @@ const french: Record<string, string> = {
   Wood: "Bois",
   "Bark, for a trunk or a stump": "De l’écorce, pour un tronc ou une souche",
   "Width of the branch, in pixels": "Largeur de la branche, en pixels",
+  "Number of shades: more is softer":
+    "Nombre de teintes : plus il y en a, plus c’est doux",
   "In front": "Devant",
   "Covers the drawing": "Recouvre le dessin",
   Behind: "Derrière",

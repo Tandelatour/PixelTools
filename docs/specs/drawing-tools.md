@@ -74,6 +74,8 @@ Common to all drawing tools:
   from the top left: shapes on that side are light and in front, the others dark
   and behind. Leaves, petals, stems and branches point outward in various
   directions; the other shapes stay upright. A stroke is one undo step.
+- `drawing-tools.plant-shade-count` Filled foliage has 3, 4, 5 (the default) or
+  6 shades. They follow each other in the palette row, around the chosen color.
 - `drawing-tools.plant-depth` Foliage, leaves and grass go behind the drawing
   (the default) or in front of it. Behind, they still cover pixels of their own
   colors. Branches, wood and rock always go in front.

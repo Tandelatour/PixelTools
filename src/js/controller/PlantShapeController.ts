@@ -21,6 +21,7 @@ type ChoiceGroup = {
     | "PLANT_BRANCH_WIDTH"
     | "PLANT_FILL_MATERIAL"
     | "PLANT_DEPTH"
+    | "PLANT_SHADE_COUNT"
     | "PLANT_PATTERN_SIZE"
     | "PLANT_PATTERN_COLORS"
     | "PLANT_PATTERN_DENSITY";
@@ -66,6 +67,12 @@ const OPTIONS: ChoiceGroup[] = [
       { value: "wood", label: "Wood", help: "Bark, for a trunk or a stump" },
       { value: "rock", label: "Rock", help: "Stone with flat facets" }
     ]
+  },
+  {
+    key: "PLANT_SHADE_COUNT",
+    modes: ["fill-masses"],
+    isRow: true,
+    choices: createSizes([3, 4, 5, 6], "Number of shades: more is softer")
   },
   {
     key: "PLANT_BRANCH_WIDTH",
@@ -220,7 +227,7 @@ export class PlantShapeController {
     const value = button?.dataset.settingValue;
     if (key && value) {
       const before = this.getColorKey_();
-      const isSize = /SIZE|WIDTH/.test(key);
+      const isSize = /SIZE|WIDTH|COUNT/.test(key);
       UserSettings.set(key, isSize ? Number(value) : value);
       this.swapColor_(before, this.getColorKey_());
     }

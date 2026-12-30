@@ -89,28 +89,68 @@ export function createShader(
 
 /** The sun on green leaves turns them to yellow. */
 const SUNNY_LEAF = { h: 71, s: 0.65, l: 0.65 };
+const BRIGHT_LEAF = { h: 67, s: 0.77, l: 0.79 };
 
-/** Shades of a foliage: greens get a yellow-green light, from the palette. */
-export function createLeafShader(color: string): (steps: number) => string {
-  const getShade = createShader(color);
+function isGreen(color: string): boolean {
   const { h, s } = window.tinycolor(color).toHsl();
-  if (h < 75 || h > 175 || s < 0.1) {
-    return getShade;
-  }
+  return h >= 75 && h <= 175 && s >= 0.1;
+}
+
+/** The closest color of the selected palette, if there is one close enough. */
+function findInPalette(color: typeof SUNNY_LEAF): string | null {
   const paletteId = UserSettings.get(UserSettings.SELECTED_PALETTE);
   const colors =
     paletteId === Constants.CURRENT_COLORS_PALETTE_ID
       ? []
       : app.paletteService?.getPaletteById(paletteId)?.getColors() || [];
-  const target = window.tinycolor(SUNNY_LEAF).toRgb();
-  const getDistance = (candidate: string): number => {
-    const { r, g, b } = window.tinycolor(candidate).toRgb();
-    return Math.hypot(r - target.r, g - target.g, b - target.b);
-  };
+  const target = window.tinycolor(color).toRgb();
   const [nearest] = colors
-    .map((candidate) => ({ candidate, distance: getDistance(candidate) }))
+    .map((candidate) => {
+      const { r, g, b } = window.tinycolor(candidate).toRgb();
+      const distance = Math.hypot(r - target.r, g - target.g, b - target.b);
+      return { candidate, distance };
+    })
     .sort((a, b) => a.distance - b.distance);
-  const sunny =
-    nearest && nearest.distance < 60 ? nearest.candidate : getShade(2);
-  return (steps) => (steps >= 2 ? sunny : getShade(steps));
+  return nearest && nearest.distance < 60 ? nearest.candidate : null;
+}
+
+/** Shades of a foliage: greens get a yellow-green light, from the palette. */
+export function createLeafShader(color: string): (steps: number) => string {
+  const getShade = createShader(color);
+  const sunny = isGreen(color) ? findInPalette(SUNNY_LEAF) : null;
+  return (steps) => (steps >= 2 && sunny ? sunny : getShade(steps));
+}
+
+/**
+ * The shades of a foliage in a number of levels, from 0 for the darkest: they
+ * follow each other in the palette row, none is skipped. Below 0: the outline.
+ */
+export function createLeafLevels(
+  color: string,
+  count: number
+): (level: number) => string {
+  const row = getRamp(color);
+  if (!row) {
+    const middle = Math.floor(count / 2);
+    return (level) =>
+      shiftLightness(
+        color,
+        (Math.max(-1, Math.min(count - 1, level)) - middle) * 0.09
+      );
+  }
+  const { ramp, index } = row;
+  // The chosen color, one lighter, and the rest darker, as far as they go.
+  const top = Math.min(ramp.length - 1, Math.max(index + 1, count - 1));
+  const colors = Array.from(
+    { length: count },
+    (_, level) => ramp[Math.max(0, top - count + 1 + level)]
+  );
+  if (isGreen(color)) {
+    const sunny = findInPalette(SUNNY_LEAF);
+    const bright = count > 5 ? findInPalette(BRIGHT_LEAF) : null;
+    colors[count - (bright ? 2 : 1)] = sunny || colors[count - 1];
+    colors[count - 1] = bright || colors[count - 1];
+  }
+  const outline = ramp[Math.max(0, top - count)];
+  return (level) => (level < 0 ? outline : colors[Math.min(count - 1, level)]);
 }
