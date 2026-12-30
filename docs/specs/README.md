@@ -17,7 +17,7 @@ reviewing a change, or writing a test.
 
 | Spec | Covers |
 | --- | --- |
-| [drawing-tools.md](drawing-tools.md) | Pen, vertical symmetry mode, bucket, magic bucket, eraser, stroke, rectangle, circle, move, lighten, dithering, color picker; pen size |
+| [drawing-tools.md](drawing-tools.md) | Pen, vertical symmetry mode, bucket, magic bucket, eraser, stroke, rectangle, circle, plant shapes, move, lighten, dithering, color picker; pen size |
 | [selection.md](selection.md) | Rectangle, lasso and shape selection; cut, copy, paste, delete, move |
 | [transformations.md](transformations.md) | Flip, rotate, clone, center, crop |
 | [canvas.md](canvas.md) | Drawing area: zoom, pan, mouse buttons, cursor coordinates, background, grid, tile mode |

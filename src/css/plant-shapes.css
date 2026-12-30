@@ -1,0 +1,132 @@
+/* Choice of a plant shape: on the left edge of the drawing area. */
+
+.plant-shape-picker {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 2px;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 72px;
+  padding: 3px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  font-size: 11px;
+}
+
+.plant-shape-picker.visible {
+  display: block;
+}
+
+.plant-shape-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.plant-shape-option,
+.plant-shape-style {
+  box-sizing: border-box;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--ui-radius-small);
+  background: transparent;
+  color: var(--ui-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.plant-shape-option {
+  width: 32px;
+  height: 32px;
+}
+
+.plant-shape-option canvas {
+  display: block;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.plant-shape-styles {
+  display: flex;
+  flex-direction: column;
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.plant-shape-style {
+  height: 24px;
+  font-size: 11px;
+}
+
+.plant-shape-option:hover,
+.plant-shape-style:hover {
+  background: var(--ui-raised);
+}
+
+.plant-shape-option.selected,
+.plant-shape-style.selected {
+  border-color: var(--highlight-color);
+  background: color-mix(in srgb, var(--highlight-color) 22%, transparent);
+}
+
+.tool-plant-shape .drawing-canvas-container:hover {
+  cursor: crosshair;
+}
+
+/* On a phone: one row that scrolls, above the palette strip. */
+
+.mobile-layout .plant-shape-picker.visible {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
+  width: auto;
+  padding: 3px 8px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mobile-layout .plant-shape-list,
+.mobile-layout .plant-shape-styles {
+  flex-flow: row nowrap;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mobile-layout .plant-shape-styles {
+  order: -1;
+}
+
+.mobile-layout .plant-shape-option {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.mobile-layout .plant-shape-option canvas {
+  width: 32px;
+  height: 32px;
+  margin: auto;
+}
+
+.mobile-layout .plant-shape-style {
+  height: 40px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+/* The tip of the first visit stays above the row of shapes. */
+.mobile-layout.tool-plant-shape .mobile-tip:not([hidden]) {
+  bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 58px);
+}

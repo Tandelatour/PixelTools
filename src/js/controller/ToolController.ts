@@ -14,6 +14,7 @@ import { Lighten } from "@/tools/drawing/Lighten";
 import { PaletteShade } from "@/tools/drawing/PaletteShade";
 import { Move } from "@/tools/drawing/Move";
 import { PaintBucket } from "@/tools/drawing/PaintBucket";
+import { PlantShapeTool } from "@/tools/drawing/PlantShapeTool";
 import { Rectangle } from "@/tools/drawing/Rectangle";
 import { SimplePen } from "@/tools/drawing/SimplePen";
 import { Stroke } from "@/tools/drawing/Stroke";
@@ -38,6 +39,7 @@ export class ToolController {
       new Stroke(),
       new Rectangle(),
       new Circle(),
+      new PlantShapeTool(),
       new Move(),
       new ShapeSelect(),
       new RectangleSelect(),
