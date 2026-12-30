@@ -2485,6 +2485,10 @@ const wearHood = function (
       }
     });
   });
+  // No hair left under the cloth: a head made smaller would let it out.
+  g.forEach((row, y) => {
+    g[y] = row.map((cell) => cell.filter((p) => p.layer !== "cheveux"));
+  });
   if (view !== "dos") {
     softenHood(g, dy, dark);
   }

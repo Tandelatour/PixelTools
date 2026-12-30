@@ -24,6 +24,8 @@ const ARMPIT_ROW = 24;
 const SHINE = ["..MMMM", ".MNNNM", "MNNMM.", "MMM..."];
 /** Narrowest hair that gets a shine: not the tip of a spike or of a bun. */
 const SHINE_WIDTH = 9;
+/** First column of the shine, from the bright side. */
+const SHINE_LEFT = 10;
 
 /** Sum of the channels of the colors too dark to take the light. */
 const DARKEST = 110;
@@ -270,11 +272,18 @@ export const lightCharacter = function (
     p.layer === "cheveux" && "HhL".includes(p.c);
   let crown = -1;
   let start = 0;
-  runs(isHair, (y, from, to) => {
-    if (crown < 0 && to - from >= SHINE_WIDTH) {
-      crown = y;
-      start = from;
+  // The top of the head, under a bun: outlines count, a bun is narrower.
+  runs(
+    (p) => p.layer === "cheveux",
+    (y, from, to) => {
+      if (crown < 0 && to - from >= SHINE_WIDTH + 2) {
+        crown = y;
+        // Not on a bun beside the head.
+        start = Math.max(from + 2, SHINE_LEFT);
+      }
     }
+  );
+  runs(isHair, (y, from, to) => {
     for (let i = from; i < to; i++) {
       if (at(y, i) === "L") {
         set(y, i, "H");
@@ -289,13 +298,17 @@ export const lightCharacter = function (
   });
   if (crown >= 0) {
     SHINE.forEach((row, dy) => {
-      [...row].forEach((c, dx) => {
-        const y = crown + 1 + dy;
+      const y = crown + 1 + dy;
+      // Up to the first dark line: not over a bun or on another lock.
+      for (let dx = 0; dx < row.length; dx++) {
         const p = colors[y]?.[start + dx];
-        if (c !== "." && p && isHair(p)) {
-          set(y, start + dx, c);
+        if (!p || (!isHair(p) && dx > 0)) {
+          break;
         }
-      });
+        if (row[dx] !== "." && isHair(p)) {
+          set(y, start + dx, row[dx]);
+        }
+      }
     });
   }
 };

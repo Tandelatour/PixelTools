@@ -146,6 +146,49 @@ describe("Character creator", () => {
     }
   });
 
+  it("keeps the top and the length of a hair from every side", () => {
+    const hair = groups.find((g) => g.key === "cheveux")?.choices ?? [];
+    for (const { value } of hair.filter((choice) => choice.value !== NONE)) {
+      const [face, side, back] = ["face", "droite", "dos"].map((direction) => {
+        const rows = buildFrame(
+          { ...state, direction, cheveux: value },
+          library,
+          0
+        )
+          .map((row, y) =>
+            row.some((c) => c.some((p) => p.layer === "cheveux")) ? y : -1
+          )
+          .filter((y) => y >= 0);
+        return { top: rows[0], end: rows[rows.length - 1] };
+      });
+      for (const seen of [side, back]) {
+        expect(Math.abs(seen.top - face.top), value).toBeLessThan(2);
+        // Shorter hair ends at the nape, which the front does not show.
+        const end = Math.max(face.end, 18);
+        expect(Math.abs(seen.end - end), value).toBeLessThan(3);
+      }
+    }
+  });
+
+  it("hides every hair under a hood", () => {
+    for (const epaules of ["larges", "etroites"]) {
+      for (const direction of ["face", "droite", "dos"]) {
+        const g = buildFrame(
+          {
+            ...state,
+            epaules,
+            direction,
+            cheveux: "cheveux/macarons",
+            capuche: "capuche/noire"
+          },
+          library,
+          0
+        );
+        expect(g.flat(2).some((p) => p.layer === "cheveux")).toBe(false);
+      }
+    }
+  });
+
   it("shows each size of a feminine chest, in underwear and in a top", () => {
     const woman = { ...state, epaules: "etroites", haut: NONE };
     for (const taille of ["normal", "gros", "petit", "trapu"]) {
