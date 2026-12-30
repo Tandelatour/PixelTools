@@ -52,6 +52,12 @@
     pointer;
 }
 
+.tool-blur .drawing-canvas-container:hover {
+  cursor:
+    url(../img/cursors/blur.png) 8 1,
+    pointer;
+}
+
 .tool-lighten .drawing-canvas-container:hover {
   cursor:
     url(../img/cursors/lighten.png) 1 15,

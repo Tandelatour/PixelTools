@@ -279,6 +279,10 @@ const french: Record<string, string> = {
   Reload: "Recharger",
   Guides: "Repères",
   "Guides tool": "Outil repères",
+  "Blur tool": "Outil flou",
+  "Only use the colors of the palette":
+    "N’utiliser que les couleurs de la palette",
+  "Blur the edges of the sprite too": "Flouter aussi les bords du sprite",
   "Drag across the sprite to add a guide":
     "Glissez sur le dessin pour ajouter un repère",
   "Drag a guide to move it": "Glissez un repère pour le déplacer",
