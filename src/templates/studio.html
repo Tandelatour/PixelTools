@@ -42,20 +42,6 @@
       <button
         type="button"
         class="studio-tile"
-        data-studio-action="plants"
-        data-test-id="studio-plants"
-      >
-        <span class="studio-tile-art plant-tile-art" aria-hidden="true">
-          <canvas class="plant-tile-preview" width="64" height="64"></canvas>
-        </span>
-        <span class="studio-tile-title">Create a plant</span>
-        <span class="studio-tile-text"
-          >Trees and bushes: pick a model and its colors.</span
-        >
-      </button>
-      <button
-        type="button"
-        class="studio-tile"
         data-studio-action="library"
         data-test-id="studio-library"
       >
@@ -174,73 +160,6 @@
         </p>
       </div>
       <div class="studio-options" aria-label="Character choices"></div>
-    </div>
-  </section>
-
-  <section
-    class="studio-creator"
-    data-studio-screen="plants"
-    aria-labelledby="studio-plants-title"
-    hidden
-  >
-    <header class="studio-bar">
-      <button
-        type="button"
-        class="studio-button studio-button-ghost"
-        data-studio-action="home"
-        data-studio-focus
-      >
-        &larr; Home
-      </button>
-      <h2 class="studio-bar-title" id="studio-plants-title">Plant creator</h2>
-      <div class="studio-bar-actions">
-        <button
-          type="button"
-          class="studio-button studio-button-ghost"
-          data-plant-action="random"
-        >
-          Random
-        </button>
-        <button
-          type="button"
-          class="studio-button studio-button-ghost"
-          data-plant-action="export"
-          data-test-id="plant-export"
-        >
-          Export as PNG
-        </button>
-        <button
-          type="button"
-          class="studio-button"
-          data-plant-action="open"
-          data-test-id="plant-open"
-        >
-          Open in the editor
-        </button>
-      </div>
-    </header>
-    <div class="studio-creator-body">
-      <div class="studio-stage">
-        <div class="studio-scene plant-scene">
-          <canvas class="plant-big" aria-label="Preview of the plant"></canvas>
-        </div>
-        <div class="plant-variants" aria-label="Variants"></div>
-        <div class="studio-stage-row">
-          <button
-            type="button"
-            class="studio-button studio-button-ghost studio-play"
-            data-plant-action="variants"
-            data-test-id="plant-variants"
-          >
-            Other variants
-          </button>
-          <span class="studio-note plant-size"></span>
-        </div>
-      </div>
-      <div
-        class="studio-options plant-options"
-        aria-label="Plant choices"
-      ></div>
     </div>
   </section>
 </div>

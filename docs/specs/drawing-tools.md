@@ -40,7 +40,7 @@ Common to all drawing tools:
 | `drawing-tools.stroke` | Stroke | `L` | Straight line from press to release, previewed while dragging. | `shift`: draw a "uniform" line, with the same number of pixels on each step (horizontal, vertical, 45°, 2:1, 3:1, ...). |
 | `drawing-tools.rectangle` | Rectangle | `R` | Hollow rectangle from press to release. | `shift`: square. |
 | `drawing-tools.circle` | Circle | `C` | Hollow ellipse inscribed in the dragged box. | `shift`: circle. |
-| `drawing-tools.plant-shape` | Plant shapes | `W` | Scatters the picked shape along the mouse path, or draws a single one from press to release. As a single shape, leaf, long leaf, petal, stem and branch go from their base to their tip; grass, flower, foliage, bush, fir tree and rock fill the dragged box. | `shift`: a multiple of 45°, or a square box. |
+| `drawing-tools.plant-shape` | Plant shapes | `W` | Helps to draw plants, in four modes: Branch, Leaves, Fill and One shape. As a single shape, leaf, long leaf, petal, stem and branch go from their base to their tip; grass, flower, foliage, bush, fir tree and rock fill the dragged box. | `shift`: with One shape, a multiple of 45°, or a square box. |
 | `drawing-tools.move` | Move | `M` | Drags the frame content; pixels pushed outside are lost. | `alt`: wrap around the borders. `ctrl`: all layers. `shift`: all frames. |
 | `drawing-tools.lighten` | Lighten | `U` | Lightens pixels under the pen once per stroke; a new stroke adds another lightening layer. | `ctrl`: darken. |
 | `drawing-tools.palette-shade` | Palette shade | `G` | Moves palette pixels one shade within their 4-color row. Palette rows go from dark on the left to light on the right. Click the selected tool again to switch to darkening. | `ctrl`: darken. |
@@ -57,12 +57,28 @@ Common to all drawing tools:
 - `drawing-tools.plant-shape-picker` While the tool is active, a panel on the
   left of the drawing area (above the palette on a phone) offers the shapes and
   the styles. Both are persisted as user settings.
-- `drawing-tools.plant-pattern` In Pattern mode, the default, the brush paints a
-  foliage made of the picked shape, at 4, 6, 9 or 14 pixels. The stroke is lit
-  as one volume from the top left: shapes on that side are light and in front,
-  the others dark and behind. Leaves, petals, stems and branches point outward
-  in various directions; the other shapes stay upright. A stroke is one undo
-  step.
+- `drawing-tools.plant-branch` In Branch mode, the default, a line drawn by hand
+  becomes a trunk, a branch or a root: smoothed, 3, 6, 9 or 14 pixels wide,
+  thinner toward its end, light on its left, with a dark outline. An upright
+  trunk of 9 pixels or more gets short roots at its lower end. Started on wood
+  of the same color, the line joins it without an outline in between, and
+  without roots.
+- `drawing-tools.plant-fill` In Fill mode, the traced contour is evened out,
+  closed on release and filled: foliage in calm masses, leaves one by one, a
+  tuft of grass, wood, or rock. Light comes from the top left. Foliage leaves a
+  shadow around the trunk and branches in front of it. Green foliage gets a
+  yellow-green light when the palette has one.
+- `drawing-tools.plant-pattern` In Leaves mode, the brush paints a foliage made
+  of the picked shape, at 4, 6, 9 or 14 pixels. The stroke is lit as one volume
+  from the top left: shapes on that side are light and in front, the others dark
+  and behind. Leaves, petals, stems and branches point outward in various
+  directions; the other shapes stay upright. A stroke is one undo step.
+- `drawing-tools.plant-depth` Foliage, leaves and grass go behind the drawing
+  (the default) or in front of it. Behind, they still cover pixels of their own
+  colors. Branches, wood and rock always go in front.
+- `drawing-tools.plant-colors` Wood, foliage and rock each remember their color:
+  changing between them brings it back as the primary color. The default black
+  is replaced when the tool is picked.
 - `drawing-tools.plant-pattern-density` Dense fills the painted area, with a dark
   inside. Sparse leaves separate shapes.
 - `drawing-tools.plant-pattern-colors` Shades uses the palette row of the current

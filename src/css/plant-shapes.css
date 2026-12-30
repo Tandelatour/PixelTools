@@ -74,8 +74,7 @@
   flex: 1;
 }
 
-.plant-shape-picker.is-pattern .single-only,
-.plant-shape-picker:not(.is-pattern) .pattern-only {
+.plant-shape-picker [data-modes][hidden] {
   display: none;
 }
 

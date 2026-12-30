@@ -11,15 +11,15 @@ character library.
 ### Home screen
 
 - `studio.home-at-start` The home screen opens over the editor at start
-  (not in integration tests). It offers tiles: "Draw", "Create a
-  character", "Create a plant", "Library" and "Maps and objects".
+  (not in integration tests). It offers three tiles: "Draw", "Create a
+  character" and "Library".
 - `studio.draw` "Draw" closes the home screen and shows the editor, with
   the sprite as it was.
 - `studio.library` "Library" closes the home screen and opens the
   character library window.
 - `studio.home-button` The "Home" button, in the header and in the phone
   toolbar, opens the home screen again.
-- `studio.escape` Escape goes from a creator back to the home screen,
+- `studio.escape` Escape goes from the creator back to the home screen,
   and from the home screen to the editor.
 - `studio.home-preview` The creator tile shows the last character made.
 
@@ -107,23 +107,3 @@ character library.
   frames of 32×48 in the chosen direction, or 4 rows with "The 4
   directions". The file is named after the animation and the direction. The
   sprite in the editor does not change.
-
-### Plant creator
-
-- `studio.plant-models` The plant creator offers models: oak, apple tree, cherry
-  blossom, birch, willow, fir tree, poplar, autumn tree, bush, flowering bush
-  and hedge. Picking one also brings its usual colors, fruits and flowers.
-- `studio.plant-choices` The colors of the foliage, trunk, fruits or flowers, the
-  amount of fruits or flowers, the size and the shadow on the ground can be
-  changed. Bushes and hedges have no trunk. Trees are 32×48, 64×64 or 96×96,
-  bushes 32×32, 48×48 or 64×64, hedges 48×32, 64×32 or 96×48.
-- `studio.plant-variants` Six plants with the same settings show under the
-  preview; a click picks one. "Other variants" makes six more, "Random" changes
-  the model and the colors too.
-- `studio.plant-kept` The plant is kept between visits.
-- `studio.plant-open` "Open in the editor", after the same confirmation as a new
-  sprite, replaces the sprite with the plant: one image, with a layer for the
-  shadow, the foliage, the trunk and the fruits or flowers. The foliage goes on
-  behind the branches and the fruits.
-- `studio.plant-export` "Export as PNG" downloads the plant at its real size on a
-  transparent background.

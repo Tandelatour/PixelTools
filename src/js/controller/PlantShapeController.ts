@@ -1,4 +1,6 @@
+import { Constants } from "@/Constants";
 import { Events } from "@/Events";
+import { app } from "@/app";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import type { BaseTool } from "@/tools/drawing/BaseTool";
 import { PlantShapeTool } from "@/tools/drawing/PlantShapeTool";
@@ -16,11 +18,14 @@ type ChoiceGroup = {
   key:
     | "PLANT_SHAPE_MODE"
     | "PLANT_SHAPE_STYLE"
+    | "PLANT_BRANCH_WIDTH"
+    | "PLANT_FILL_MATERIAL"
+    | "PLANT_DEPTH"
     | "PLANT_PATTERN_SIZE"
     | "PLANT_PATTERN_COLORS"
     | "PLANT_PATTERN_DENSITY";
-  /** The mode where it is useful, both when missing. */
-  mode?: "pattern" | "single";
+  /** The modes where it is useful, all of them when missing. */
+  modes?: string[];
   isRow?: boolean;
   choices: Choice[];
 };
@@ -28,25 +33,63 @@ type ChoiceGroup = {
 const MODES: ChoiceGroup = {
   key: "PLANT_SHAPE_MODE",
   choices: [
-    { value: "pattern", label: "Pattern", help: "Scatter many shapes" },
+    {
+      value: "branch",
+      label: "Branch",
+      help: "A line becomes a trunk, a branch or a root"
+    },
+    {
+      value: "pattern",
+      label: "Leaves",
+      help: "The brush lays leaves with light and shadow"
+    },
+    {
+      value: "fill",
+      label: "Fill",
+      help: "Draw a contour: it gets filled with foliage or wood"
+    },
     { value: "single", label: "One shape", help: "Draw one shape by dragging" }
   ]
 };
 
+const createSizes = (sizes: number[], help: string): Choice[] =>
+  sizes.map((size) => ({ value: String(size), label: String(size), help }));
+
 const OPTIONS: ChoiceGroup[] = [
   {
-    key: "PLANT_PATTERN_SIZE",
-    mode: "pattern",
+    key: "PLANT_FILL_MATERIAL",
+    modes: ["fill"],
+    choices: [
+      { value: "masses", label: "Foliage", help: "Crown of a tree, or bush" },
+      { value: "leaves", label: "Leaves", help: "Leaves one by one" },
+      { value: "grass", label: "Grass", help: "Tuft of wide blades" },
+      { value: "wood", label: "Wood", help: "Bark, for a trunk or a stump" },
+      { value: "rock", label: "Rock", help: "Stone with flat facets" }
+    ]
+  },
+  {
+    key: "PLANT_BRANCH_WIDTH",
+    modes: ["branch"],
     isRow: true,
-    choices: [4, 6, 9, 14].map((size) => ({
-      value: String(size),
-      label: String(size),
-      help: "Size of the shapes, in pixels"
-    }))
+    choices: createSizes([3, 6, 9, 14], "Width of the branch, in pixels")
+  },
+  {
+    key: "PLANT_PATTERN_SIZE",
+    modes: ["pattern", "fill-leaves"],
+    isRow: true,
+    choices: createSizes([4, 6, 9, 14], "Size of the shapes, in pixels")
+  },
+  {
+    key: "PLANT_DEPTH",
+    modes: ["pattern", "fill-masses", "fill-leaves", "fill-grass"],
+    choices: [
+      { value: "front", label: "In front", help: "Covers the drawing" },
+      { value: "behind", label: "Behind", help: "Goes behind the drawing" }
+    ]
   },
   {
     key: "PLANT_PATTERN_DENSITY",
-    mode: "pattern",
+    modes: ["pattern"],
     choices: [
       { value: "dense", label: "Dense", help: "One foliage with a volume" },
       { value: "sparse", label: "Sparse", help: "Separate shapes" }
@@ -54,7 +97,7 @@ const OPTIONS: ChoiceGroup[] = [
   },
   {
     key: "PLANT_PATTERN_COLORS",
-    mode: "pattern",
+    modes: ["pattern", "fill-leaves"],
     choices: [
       {
         value: "shades",
@@ -70,7 +113,7 @@ const OPTIONS: ChoiceGroup[] = [
   },
   {
     key: "PLANT_SHAPE_STYLE",
-    mode: "single",
+    modes: ["single"],
     choices: [
       { value: "shaded", label: "Shaded" },
       { value: "filled", label: "Filled" },
@@ -78,6 +121,8 @@ const OPTIONS: ChoiceGroup[] = [
     ]
   }
 ];
+
+type ColorKey = "PLANT_WOOD_COLOR" | "PLANT_LEAF_COLOR" | "PLANT_ROCK_COLOR";
 
 const THUMBNAIL_SIZE = 16;
 const THUMBNAIL_COLORS = {
@@ -97,6 +142,7 @@ export class PlantShapeController {
     this.container = container;
     const shapes = document.createElement("div");
     shapes.className = "plant-shape-list";
+    shapes.dataset.modes = "pattern single";
     PLANT_SHAPES.forEach((shape) => {
       const button = this.createButton_("plant-shape-option", shape.label);
       button.dataset.plantShape = shape.id;
@@ -118,8 +164,8 @@ export class PlantShapeController {
     const element = document.createElement("div");
     element.className = "plant-shape-group";
     element.classList.toggle("plant-shape-row", !!group.isRow);
-    if (group.mode) {
-      element.classList.add(group.mode + "-only");
+    if (group.modes) {
+      element.dataset.modes = group.modes.join(" ");
     }
     group.choices.forEach(({ value, label, help }) => {
       const button = this.createButton_("plant-shape-choice", help || label);
@@ -173,24 +219,59 @@ export class PlantShapeController {
     const key = button?.dataset.settingKey;
     const value = button?.dataset.settingValue;
     if (key && value) {
-      UserSettings.set(
-        key,
-        key === UserSettings.PLANT_PATTERN_SIZE ? Number(value) : value
-      );
+      const before = this.getColorKey_();
+      const isSize = /SIZE|WIDTH/.test(key);
+      UserSettings.set(key, isSize ? Number(value) : value);
+      this.swapColor_(before, this.getColorKey_());
     }
     this.updateSelection_();
   }
 
+  /** Wood, foliage and rock each keep their own color. */
+  getColorKey_(): ColorKey {
+    const mode = UserSettings.get(UserSettings.PLANT_SHAPE_MODE);
+    const material = UserSettings.get(UserSettings.PLANT_FILL_MATERIAL);
+    if (mode === "branch" || (mode === "fill" && material === "wood")) {
+      return UserSettings.PLANT_WOOD_COLOR;
+    }
+    return mode === "fill" && material === "rock"
+      ? UserSettings.PLANT_ROCK_COLOR
+      : UserSettings.PLANT_LEAF_COLOR;
+  }
+
+  swapColor_(before: ColorKey, after: ColorKey): void {
+    const color = app.selectedColorsService?.getPrimaryColor();
+    if (before !== after && color) {
+      if (color !== Constants.TRANSPARENT_COLOR) {
+        UserSettings.set(before, color);
+      }
+      $.publish(Events.SELECT_PRIMARY_COLOR, [UserSettings.get(after)]);
+    }
+  }
+
   onToolSelected_(_event: JQueryEvent, tool: BaseTool): void {
-    this.container?.classList.toggle("visible", tool instanceof PlantShapeTool);
+    const isActive = tool instanceof PlantShapeTool;
+    this.container?.classList.toggle("visible", isActive);
+    // Nobody wants a black tree: start with the color of the wood or leaves.
+    const color = app.selectedColorsService?.getPrimaryColor();
+    if (isActive && color === Constants.DEFAULT_PEN_COLOR) {
+      $.publish(Events.SELECT_PRIMARY_COLOR, [
+        UserSettings.get(this.getColorKey_())
+      ]);
+    }
   }
 
   updateSelection_(): void {
     const shape = UserSettings.get(UserSettings.PLANT_SHAPE);
-    this.container?.classList.toggle(
-      "is-pattern",
-      UserSettings.get(UserSettings.PLANT_SHAPE_MODE) === "pattern"
-    );
+    const mode = UserSettings.get(UserSettings.PLANT_SHAPE_MODE);
+    const material = UserSettings.get(UserSettings.PLANT_FILL_MATERIAL);
+    this.container
+      ?.querySelectorAll<HTMLElement>("[data-modes]")
+      .forEach((element) => {
+        const modes = (element.dataset.modes || "").split(" ");
+        element.hidden =
+          !modes.includes(mode) && !modes.includes(`${mode}-${material}`);
+      });
     this.container
       ?.querySelectorAll<HTMLElement>("button")
       .forEach((button) => {

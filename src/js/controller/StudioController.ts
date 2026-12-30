@@ -1,5 +1,4 @@
 import { Events } from "@/Events";
-import { PlantCreatorController } from "@/controller/PlantCreatorController";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { I18n } from "@/i18n/I18n";
 import {
@@ -90,7 +89,7 @@ const TABS: [string, string, string[]][] = [
 const tabOf = (key: string): string =>
   TABS.find(([, , keys]) => keys.includes(key))?.[0] ?? "extras";
 
-type Screen = "home" | "creator" | "plants";
+type Screen = "home" | "creator";
 
 /**
  * The Studio: a home screen leading to the tools (the editor, the character
@@ -100,7 +99,6 @@ export class StudioController {
   piskelController: PublicPiskelController;
   libraryService: CharacterLibraryService;
   root_: HTMLElement | undefined;
-  plantCreator_: PlantCreatorController | undefined;
   library_: CreatorLibrary = new Map();
   groups_: CreatorGroup[] = [];
   state_: CreatorState = { ...DEFAULT_STATE };
@@ -137,11 +135,6 @@ export class StudioController {
     this.playing_ = !window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
 
-    this.plantCreator_ = new PlantCreatorController(
-      this.piskelController,
-      Dom.getElement<HTMLElement>('[data-studio-screen="plants"]', this.root_),
-      () => this.hide()
-    );
     this.root_.addEventListener("click", this.onClick_.bind(this));
     document
       .querySelectorAll(".studio-home-button")
@@ -150,7 +143,7 @@ export class StudioController {
       );
     document.addEventListener("keydown", (evt) => {
       if (evt.key === "Escape" && this.isVisible()) {
-        if (this.screen_() !== "home") {
+        if (this.screen_() === "creator") {
           this.show("home");
         } else {
           this.hide();
@@ -193,12 +186,8 @@ export class StudioController {
     });
     if (screen === "creator") {
       this.loadLibrary_();
-    } else if (screen === "plants") {
-      this.stop_();
-      this.plantCreator_?.show();
     } else {
       this.stop_();
-      this.plantCreator_?.drawPreview(this.el_(".plant-tile-preview"));
       this.drawHomePreview_();
     }
     const focus = root.querySelector<HTMLElement>(
@@ -215,12 +204,8 @@ export class StudioController {
   }
 
   screen_(): Screen {
-    const screens: Screen[] = ["creator", "plants"];
-    return (
-      screens.find(
-        (screen) => !this.el_(`[data-studio-screen="${screen}"]`).hidden
-      ) ?? "home"
-    );
+    const creator = this.el_('[data-studio-screen="creator"]');
+    return creator.hidden ? "home" : "creator";
   }
 
   el_<T extends HTMLElement = HTMLElement>(selector: string): T {
@@ -265,9 +250,6 @@ export class StudioController {
         break;
       case "creator":
         this.show("creator");
-        break;
-      case "plants":
-        this.show("plants");
         break;
       case "decors":
         this.hide();

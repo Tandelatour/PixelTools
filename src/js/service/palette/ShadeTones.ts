@@ -71,14 +71,46 @@ const MIN_VOLUME_INDEX = 2;
 
 /**
  * The color some steps darker (negative) or lighter along its palette row. A
- * color too dark to have two shades below it is taken a little higher.
+ * color too dark to have two shades below it is taken a little higher, unless
+ * the minimum says otherwise.
  */
-export function createShader(color: string): (steps: number) => string {
+export function createShader(
+  color: string,
+  minimum: number = MIN_VOLUME_INDEX
+): (steps: number) => string {
   const row = getRamp(color);
   if (!row) {
     return (steps) => (steps ? shiftLightness(color, steps * 0.1) : color);
   }
   const last = row.ramp.length - 1;
-  const middle = Math.min(last, Math.max(MIN_VOLUME_INDEX, row.index));
+  const middle = Math.min(last, Math.max(minimum, row.index));
   return (steps) => row.ramp[Math.max(0, Math.min(last, middle + steps))];
+}
+
+/** The sun on green leaves turns them to yellow. */
+const SUNNY_LEAF = { h: 71, s: 0.65, l: 0.65 };
+
+/** Shades of a foliage: greens get a yellow-green light, from the palette. */
+export function createLeafShader(color: string): (steps: number) => string {
+  const getShade = createShader(color);
+  const { h, s } = window.tinycolor(color).toHsl();
+  if (h < 75 || h > 175 || s < 0.1) {
+    return getShade;
+  }
+  const paletteId = UserSettings.get(UserSettings.SELECTED_PALETTE);
+  const colors =
+    paletteId === Constants.CURRENT_COLORS_PALETTE_ID
+      ? []
+      : app.paletteService?.getPaletteById(paletteId)?.getColors() || [];
+  const target = window.tinycolor(SUNNY_LEAF).toRgb();
+  const getDistance = (candidate: string): number => {
+    const { r, g, b } = window.tinycolor(candidate).toRgb();
+    return Math.hypot(r - target.r, g - target.g, b - target.b);
+  };
+  const [nearest] = colors
+    .map((candidate) => ({ candidate, distance: getDistance(candidate) }))
+    .sort((a, b) => a.distance - b.distance);
+  const sunny =
+    nearest && nearest.distance < 60 ? nearest.candidate : getShade(2);
+  return (steps) => (steps >= 2 ? sunny : getShade(steps));
 }

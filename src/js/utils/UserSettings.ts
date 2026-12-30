@@ -38,7 +38,13 @@ export type UserSettingsValues = {
   PEN_SHAPE: "square" | "round";
   PLANT_SHAPE: PlantShapeId;
   PLANT_SHAPE_STYLE: "shaded" | "filled" | "contour";
-  PLANT_SHAPE_MODE: "pattern" | "single";
+  PLANT_SHAPE_MODE: "branch" | "pattern" | "fill" | "single";
+  PLANT_BRANCH_WIDTH: number;
+  PLANT_FILL_MATERIAL: "masses" | "leaves" | "grass" | "wood" | "rock";
+  PLANT_DEPTH: "front" | "behind";
+  PLANT_LEAF_COLOR: string;
+  PLANT_WOOD_COLOR: string;
+  PLANT_ROCK_COLOR: string;
   PLANT_PATTERN_SIZE: number;
   PLANT_PATTERN_COLORS: "shades" | "mixed";
   PLANT_PATTERN_DENSITY: "dense" | "sparse";
@@ -94,6 +100,12 @@ export const UserSettings: UserSettingsApi = {
   PLANT_SHAPE: "PLANT_SHAPE",
   PLANT_SHAPE_STYLE: "PLANT_SHAPE_STYLE",
   PLANT_SHAPE_MODE: "PLANT_SHAPE_MODE",
+  PLANT_BRANCH_WIDTH: "PLANT_BRANCH_WIDTH",
+  PLANT_FILL_MATERIAL: "PLANT_FILL_MATERIAL",
+  PLANT_DEPTH: "PLANT_DEPTH",
+  PLANT_LEAF_COLOR: "PLANT_LEAF_COLOR",
+  PLANT_WOOD_COLOR: "PLANT_WOOD_COLOR",
+  PLANT_ROCK_COLOR: "PLANT_ROCK_COLOR",
   PLANT_PATTERN_SIZE: "PLANT_PATTERN_SIZE",
   PLANT_PATTERN_COLORS: "PLANT_PATTERN_COLORS",
   PLANT_PATTERN_DENSITY: "PLANT_PATTERN_DENSITY",
@@ -131,7 +143,13 @@ export const UserSettings: UserSettingsApi = {
     PEN_SHAPE: "square",
     PLANT_SHAPE: "leaf",
     PLANT_SHAPE_STYLE: "shaded",
-    PLANT_SHAPE_MODE: "pattern",
+    PLANT_SHAPE_MODE: "branch",
+    PLANT_BRANCH_WIDTH: 9,
+    PLANT_FILL_MATERIAL: "masses",
+    PLANT_DEPTH: "behind",
+    PLANT_LEAF_COLOR: "#4C8759",
+    PLANT_WOOD_COLOR: "#833C24",
+    PLANT_ROCK_COLOR: "#5B6B7F",
     PLANT_PATTERN_SIZE: 6,
     PLANT_PATTERN_COLORS: "shades",
     PLANT_PATTERN_DENSITY: "dense",
