@@ -16,6 +16,7 @@ import { NotificationController } from "./controller/NotificationController";
 import { PaletteController } from "./controller/PaletteController";
 import { PalettesListController } from "./controller/PalettesListController";
 import { PenSizeController } from "./controller/PenSizeController";
+import { PlantShapeController } from "./controller/PlantShapeController";
 import { ProgressBarController } from "./controller/ProgressBarController";
 import { ToolController } from "./controller/ToolController";
 import { TransformationsController } from "./controller/TransformationsController";
@@ -315,6 +316,10 @@ function init(): void {
   const penSizeController = new PenSizeController();
   app.penSizeController = penSizeController;
   penSizeController.init();
+
+  const plantShapeController = new PlantShapeController();
+  app.plantShapeController = plantShapeController;
+  plantShapeController.init();
 
   const fileDropperService = new FileDropperService(piskelController);
   app.fileDropperService = fileDropperService;

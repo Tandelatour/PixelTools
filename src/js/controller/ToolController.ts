@@ -4,6 +4,7 @@ import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import { ToolIconBuilder } from "@/tools/ToolIconBuilder";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
 import type { BaseTool } from "@/tools/drawing/BaseTool";
+import { Blur } from "@/tools/drawing/Blur";
 import { Circle } from "@/tools/drawing/Circle";
 import { ColorPicker } from "@/tools/drawing/ColorPicker";
 import { ColorSwap } from "@/tools/drawing/ColorSwap";
@@ -14,6 +15,7 @@ import { Lighten } from "@/tools/drawing/Lighten";
 import { PaletteShade } from "@/tools/drawing/PaletteShade";
 import { Move } from "@/tools/drawing/Move";
 import { PaintBucket } from "@/tools/drawing/PaintBucket";
+import { PlantShapeTool } from "@/tools/drawing/PlantShapeTool";
 import { Rectangle } from "@/tools/drawing/Rectangle";
 import { SimplePen } from "@/tools/drawing/SimplePen";
 import { Stroke } from "@/tools/drawing/Stroke";
@@ -38,6 +40,7 @@ export class ToolController {
       new Stroke(),
       new Rectangle(),
       new Circle(),
+      new PlantShapeTool(),
       new Move(),
       new ShapeSelect(),
       new RectangleSelect(),
@@ -45,6 +48,7 @@ export class ToolController {
       new Lighten(),
       new PaletteShade(),
       new DitheringTool(),
+      new Blur(),
       new ColorPicker(),
       new GuideTool()
     ];

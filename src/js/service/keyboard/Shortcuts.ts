@@ -44,6 +44,7 @@ export const Shortcuts: ShortcutsDefinition = {
     STROKE: createShortcut("tool-stroke", "Stroke tool", "L"),
     RECTANGLE: createShortcut("tool-rectangle", "Rectangle tool", "R"),
     CIRCLE: createShortcut("tool-circle", "Circle tool", "C"),
+    PLANT_SHAPE: createShortcut("tool-plant-shape", "Plant shapes tool", "W"),
     MOVE: createShortcut("tool-move", "Move tool", "M"),
     SHAPE_SELECT: createShortcut("tool-shape-select", "Shape selection", "Z"),
     RECTANGLE_SELECT: createShortcut(
@@ -59,6 +60,7 @@ export const Shortcuts: ShortcutsDefinition = {
       "G"
     ),
     DITHERING: createShortcut("tool-dithering", "Dithering tool", "T"),
+    BLUR: createShortcut("tool-blur", "Blur tool", "F"),
     COLORPICKER: createShortcut("tool-colorpicker", "Color picker", "O"),
     GUIDE: createShortcut("tool-guide", "Guides tool", "K")
   },

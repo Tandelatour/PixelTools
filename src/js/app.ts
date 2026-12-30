@@ -10,6 +10,7 @@ import type { NotificationController } from "./controller/NotificationController
 import type { PaletteController } from "./controller/PaletteController";
 import type { PalettesListController } from "./controller/PalettesListController";
 import type { PenSizeController } from "./controller/PenSizeController";
+import type { PlantShapeController } from "./controller/PlantShapeController";
 import type { ProgressBarController } from "./controller/ProgressBarController";
 import type { ToolController } from "./controller/ToolController";
 import type { TransformationsController } from "./controller/TransformationsController";
@@ -90,6 +91,7 @@ export type App = {
   headerController: HeaderController | undefined;
   penSizeService: PenSizeService | undefined;
   penSizeController: PenSizeController | undefined;
+  plantShapeController: PlantShapeController | undefined;
   fileDropperService: FileDropperService | undefined;
   userWarningController: UserWarningController | undefined;
   performanceReportService: PerformanceReportService | undefined;
@@ -148,6 +150,7 @@ export const app: App = {
   headerController: undefined,
   penSizeService: undefined,
   penSizeController: undefined,
+  plantShapeController: undefined,
   fileDropperService: undefined,
   userWarningController: undefined,
   performanceReportService: undefined,
