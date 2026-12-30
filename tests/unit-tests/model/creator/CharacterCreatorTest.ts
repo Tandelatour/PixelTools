@@ -159,14 +159,12 @@ describe("Character creator", () => {
           });
           expect(new Set(drawings).size).toBe(3);
         }
-        // Centered: the same on both sides.
+        // Centered: the same shape on both sides (the light is not).
         const s = { ...woman, taille, haut, poitrine: "3" };
         const layer = haut === NONE ? "sous-vetements" : "haut";
-        layerColors(
-          buildFrame(s, library, 0),
-          layer,
-          creatorPalette(s)
-        ).forEach((row) => expect(row).toEqual([...row].reverse()));
+        layerColors(buildFrame(s, library, 0), layer, creatorPalette(s))
+          .map((row) => row.map((color) => color !== ""))
+          .forEach((row) => expect(row).toEqual([...row].reverse()));
       }
     }
   });
@@ -687,6 +685,27 @@ describe("Character creator", () => {
     }
   });
 
+  it("lights a character from one side, and keeps the line under the chin", () => {
+    for (const epaules of ["larges", "etroites"]) {
+      const s = { ...state, epaules };
+      const g = buildFrame(s, library, 0);
+      const roles = (y: number) => g[y].map((c) => c[c.length - 1]?.c ?? ".");
+      expect(roles(21).slice(14, 18)).toEqual(["a", "a", "a", "a"]);
+      // Each leg: bright on the left, shaded on the right.
+      expect(roles(40).join("")).toMatch(/aUuja\.\.aUuja/);
+      // A skin shadow between the arms and the chest, not a black gap.
+      expect(roles(28).filter((c) => c === "b").length).toBe(4);
+    }
+    // The left is the mirror of the right.
+    const [left, right] = ["gauche", "droite"].map((direction) =>
+      mergedColors(
+        buildFrame({ ...state, direction }, library, 0),
+        creatorPalette(state)
+      )
+    );
+    expect(left).toEqual(right.map((row) => [...row].reverse()));
+  });
+
   it("dyes the cloth of the clothes, and the matching hood", () => {
     const seen = (s: typeof state, layer: string) =>
       new Set(
@@ -721,7 +740,9 @@ describe("Character creator", () => {
           "pantalon"
         );
         expect(striped).toContain("#252ba4");
-        expect(striped).toContain("#dda709");
+        expect(
+          ["#a97e02", "#dda709", "#ffd03f"].some((c) => striped.has(c))
+        ).toBe(true);
       }
     }
   });
