@@ -1,6 +1,8 @@
 import {
   PLANT_SHAPES,
   type PlantShapeId,
+  createRandom,
+  getPatternDrag,
   getPlantShapePixels
 } from "@/utils/PlantShapes";
 import { describe, expect, it } from "vitest";
@@ -55,5 +57,19 @@ describe("Plant shapes", function () {
     expect(getPixels("bush", 24, 20, 3)).not.toEqual(
       getPixels("bush", 24, 20, 4)
     );
+  });
+
+  it("turns the leaves of a pattern, but keeps flowers upright", function () {
+    const random = createRandom(1);
+    let previous = 0;
+    for (let i = 0; i < 50; i++) {
+      const center = { x: 20, y: 20 };
+      const leaf = getPatternDrag("leaf", center, 9, previous, random);
+      expect(Math.cos(leaf.angle - previous)).toBeLessThan(0.51);
+      previous = leaf.angle;
+      const { drag } = getPatternDrag("flower", center, 9, 0, random);
+      expect(drag.y1).toBeGreaterThan(drag.y0);
+      expect(drag.x1 - drag.x0).toBe(drag.y1 - drag.y0);
+    }
   });
 });

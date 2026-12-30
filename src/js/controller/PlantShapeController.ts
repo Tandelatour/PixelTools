@@ -1,10 +1,7 @@
 import { Events } from "@/Events";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import type { BaseTool } from "@/tools/drawing/BaseTool";
-import {
-  type PlantShapeStyle,
-  PlantShapeTool
-} from "@/tools/drawing/PlantShapeTool";
+import { PlantShapeTool } from "@/tools/drawing/PlantShapeTool";
 import { I18n } from "@/i18n/I18n";
 import { Dom } from "@/utils/Dom";
 import {
@@ -14,10 +11,62 @@ import {
 } from "@/utils/PlantShapes";
 import { UserSettings } from "@/utils/UserSettings";
 
-const STYLES: { id: PlantShapeStyle; label: string }[] = [
-  { id: "shaded", label: "Shaded" },
-  { id: "filled", label: "Filled" },
-  { id: "contour", label: "Contour" }
+type Choice = { value: string; label: string; help?: string };
+type ChoiceGroup = {
+  key:
+    | "PLANT_SHAPE_MODE"
+    | "PLANT_SHAPE_STYLE"
+    | "PLANT_PATTERN_SIZE"
+    | "PLANT_PATTERN_COLORS";
+  /** Only useful for patterns. */
+  isPattern?: boolean;
+  isRow?: boolean;
+  choices: Choice[];
+};
+
+const MODES: ChoiceGroup = {
+  key: "PLANT_SHAPE_MODE",
+  choices: [
+    { value: "pattern", label: "Pattern", help: "Scatter many shapes" },
+    { value: "single", label: "One shape", help: "Draw one shape by dragging" }
+  ]
+};
+
+const OPTIONS: ChoiceGroup[] = [
+  {
+    key: "PLANT_PATTERN_SIZE",
+    isPattern: true,
+    isRow: true,
+    choices: [4, 6, 9, 14].map((size) => ({
+      value: String(size),
+      label: String(size),
+      help: "Size of the shapes, in pixels"
+    }))
+  },
+  {
+    key: "PLANT_PATTERN_COLORS",
+    isPattern: true,
+    choices: [
+      {
+        value: "shades",
+        label: "Shades",
+        help: "Shades of the current color"
+      },
+      {
+        value: "mixed",
+        label: "2 colors",
+        help: "Shades of the primary and secondary colors"
+      }
+    ]
+  },
+  {
+    key: "PLANT_SHAPE_STYLE",
+    choices: [
+      { value: "shaded", label: "Shaded" },
+      { value: "filled", label: "Filled" },
+      { value: "contour", label: "Contour" }
+    ]
+  }
 ];
 
 const THUMBNAIL_SIZE = 16;
@@ -44,19 +93,30 @@ export class PlantShapeController {
       button.appendChild(this.createThumbnail_(shape));
       shapes.appendChild(button);
     });
-    const styles = document.createElement("div");
-    styles.className = "plant-shape-styles";
-    STYLES.forEach((style) => {
-      const button = this.createButton_("plant-shape-style", style.label);
-      button.dataset.plantStyle = style.id;
-      button.textContent = I18n.t(style.label);
-      styles.appendChild(button);
-    });
-    container.append(shapes, styles);
+    container.append(
+      this.createGroup_(MODES),
+      shapes,
+      ...OPTIONS.map((group) => this.createGroup_(group))
+    );
 
     container.addEventListener("click", this.onClick_.bind(this));
     $.subscribe(Events.TOOL_SELECTED, this.onToolSelected_.bind(this));
     this.updateSelection_();
+  }
+
+  createGroup_(group: ChoiceGroup): HTMLElement {
+    const element = document.createElement("div");
+    element.className = "plant-shape-group";
+    element.classList.toggle("plant-shape-row", !!group.isRow);
+    element.classList.toggle("pattern-only", !!group.isPattern);
+    group.choices.forEach(({ value, label, help }) => {
+      const button = this.createButton_("plant-shape-choice", help || label);
+      button.dataset.settingKey = group.key;
+      button.dataset.settingValue = value;
+      button.textContent = I18n.t(label);
+      element.appendChild(button);
+    });
+    return element;
   }
 
   createButton_(className: string, label: string): HTMLButtonElement {
@@ -95,11 +155,16 @@ export class PlantShapeController {
     const shape = PLANT_SHAPES.find(
       ({ id }) => id === button?.dataset.plantShape
     );
-    const style = STYLES.find(({ id }) => id === button?.dataset.plantStyle);
     if (shape) {
       UserSettings.set(UserSettings.PLANT_SHAPE, shape.id);
-    } else if (style) {
-      UserSettings.set(UserSettings.PLANT_SHAPE_STYLE, style.id);
+    }
+    const key = button?.dataset.settingKey;
+    const value = button?.dataset.settingValue;
+    if (key && value) {
+      UserSettings.set(
+        key,
+        key === UserSettings.PLANT_PATTERN_SIZE ? Number(value) : value
+      );
     }
     this.updateSelection_();
   }
@@ -110,13 +175,17 @@ export class PlantShapeController {
 
   updateSelection_(): void {
     const shape = UserSettings.get(UserSettings.PLANT_SHAPE);
-    const style = UserSettings.get(UserSettings.PLANT_SHAPE_STYLE);
+    this.container?.classList.toggle(
+      "is-pattern",
+      UserSettings.get(UserSettings.PLANT_SHAPE_MODE) === "pattern"
+    );
     this.container
       ?.querySelectorAll<HTMLElement>("button")
       .forEach((button) => {
-        const isSelected =
-          button.dataset.plantShape === shape ||
-          button.dataset.plantStyle === style;
+        const { plantShape, settingKey, settingValue } = button.dataset;
+        const isSelected = settingKey
+          ? String(UserSettings.get(settingKey)) === settingValue
+          : plantShape === shape;
         button.classList.toggle("selected", isSelected);
         button.setAttribute("aria-pressed", String(isSelected));
       });

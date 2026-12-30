@@ -38,6 +38,9 @@ export type UserSettingsValues = {
   PEN_SHAPE: "square" | "round";
   PLANT_SHAPE: PlantShapeId;
   PLANT_SHAPE_STYLE: "shaded" | "filled" | "contour";
+  PLANT_SHAPE_MODE: "pattern" | "single";
+  PLANT_PATTERN_SIZE: number;
+  PLANT_PATTERN_COLORS: "shades" | "mixed";
   RESIZE_SETTINGS: ResizeSettings;
   COLOR_FORMAT: string;
   TRANSFORM_SHOW_MORE: boolean;
@@ -89,6 +92,9 @@ export const UserSettings: UserSettingsApi = {
   PEN_SHAPE: "PEN_SHAPE",
   PLANT_SHAPE: "PLANT_SHAPE",
   PLANT_SHAPE_STYLE: "PLANT_SHAPE_STYLE",
+  PLANT_SHAPE_MODE: "PLANT_SHAPE_MODE",
+  PLANT_PATTERN_SIZE: "PLANT_PATTERN_SIZE",
+  PLANT_PATTERN_COLORS: "PLANT_PATTERN_COLORS",
   RESIZE_SETTINGS: "RESIZE_SETTINGS",
   COLOR_FORMAT: "COLOR_FORMAT",
   TRANSFORM_SHOW_MORE: "TRANSFORM_SHOW_MORE",
@@ -123,6 +129,9 @@ export const UserSettings: UserSettingsApi = {
     PEN_SHAPE: "square",
     PLANT_SHAPE: "leaf",
     PLANT_SHAPE_STYLE: "shaded",
+    PLANT_SHAPE_MODE: "pattern",
+    PLANT_PATTERN_SIZE: 6,
+    PLANT_PATTERN_COLORS: "shades",
     RESIZE_SETTINGS: {
       maintainRatio: true,
       resizeContent: false,

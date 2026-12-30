@@ -91,7 +91,7 @@ class Tones {
 }
 
 /** Numbers between 0 and 1, always the same for the same seed. */
-function createRandom(seed: number): () => number {
+export function createRandom(seed: number): () => number {
   let state = (seed * 2654435761 + 1013904223) >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -614,6 +614,50 @@ export function getPlantShapePixels(
       break;
   }
   return [...tones.pixels.values()];
+}
+
+/** Smallest turn between two leaves in a row of a pattern. */
+const MIN_TURN = Math.PI / 3;
+
+/**
+ * One shape of a pattern, around a point: leaves and stems take any direction,
+ * the other shapes stay upright.
+ */
+export function getPatternDrag(
+  id: PlantShapeId,
+  center: { x: number; y: number },
+  size: number,
+  previousAngle: number,
+  random: () => number
+): { drag: ShapeDrag; angle: number } {
+  const length = Math.max(1, size * (0.8 + random() * 0.4) - 1);
+  const x = center.x + (random() - 0.5) * size * 0.7;
+  const y = center.y + (random() - 0.5) * size * 0.7;
+  const isAlong = PLANT_SHAPES.some(
+    (shape) => shape.id === id && shape.isAlong
+  );
+  if (!isAlong) {
+    const x0 = Math.round(x - length / 2);
+    const y0 = Math.round(y - length / 2);
+    const side = Math.round(length);
+    return {
+      drag: { x0, y0, x1: x0 + side, y1: y0 + side },
+      angle: previousAngle
+    };
+  }
+  const angle =
+    previousAngle + MIN_TURN + random() * (2 * Math.PI - 2 * MIN_TURN);
+  const dx = (Math.cos(angle) * length) / 2;
+  const dy = (Math.sin(angle) * length) / 2;
+  return {
+    drag: {
+      x0: Math.round(x - dx),
+      y0: Math.round(y - dy),
+      x1: Math.round(x + dx),
+      y1: Math.round(y + dy)
+    },
+    angle
+  };
 }
 
 /** Keeps only the border of a shape. */

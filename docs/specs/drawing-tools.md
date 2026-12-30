@@ -40,7 +40,7 @@ Common to all drawing tools:
 | `drawing-tools.stroke` | Stroke | `L` | Straight line from press to release, previewed while dragging. | `shift`: draw a "uniform" line, with the same number of pixels on each step (horizontal, vertical, 45°, 2:1, 3:1, ...). |
 | `drawing-tools.rectangle` | Rectangle | `R` | Hollow rectangle from press to release. | `shift`: square. |
 | `drawing-tools.circle` | Circle | `C` | Hollow ellipse inscribed in the dragged box. | `shift`: circle. |
-| `drawing-tools.plant-shape` | Plant shapes | `W` | Draws the picked shape from press to release, previewed while dragging. Leaf, long leaf, petal, stem and branch go from their base to their tip; grass, flower, foliage, bush, fir tree and rock fill the dragged box. | `shift`: a multiple of 45°, or a square box. |
+| `drawing-tools.plant-shape` | Plant shapes | `W` | Scatters the picked shape along the mouse path, or draws a single one from press to release. As a single shape, leaf, long leaf, petal, stem and branch go from their base to their tip; grass, flower, foliage, bush, fir tree and rock fill the dragged box. | `shift`: a multiple of 45°, or a square box. |
 | `drawing-tools.move` | Move | `M` | Drags the frame content; pixels pushed outside are lost. | `alt`: wrap around the borders. `ctrl`: all layers. `shift`: all frames. |
 | `drawing-tools.lighten` | Lighten | `U` | Lightens pixels under the pen once per stroke; a new stroke adds another lightening layer. | `ctrl`: darken. |
 | `drawing-tools.palette-shade` | Palette shade | `G` | Moves palette pixels one shade within their 4-color row. Palette rows go from dark on the left to light on the right. Click the selected tool again to switch to darkening. | `ctrl`: darken. |
@@ -57,6 +57,13 @@ Common to all drawing tools:
 - `drawing-tools.plant-shape-picker` While the tool is active, a panel on the
   left of the drawing area (above the palette on a phone) offers the shapes and
   the styles. Both are persisted as user settings.
+- `drawing-tools.plant-pattern` In Pattern mode, the default, the tool leaves
+  shapes of the picked size (4, 6, 9 or 14 pixels) along the mouse path, with a
+  little disorder. Leaves, petals, stems and branches take various directions;
+  the other shapes stay upright. A stroke is one undo step.
+- `drawing-tools.plant-pattern-colors` Each shape of a pattern gets another
+  color than the one before: shades close to the current color, or, with
+  2 colors, shades of the primary and the secondary colors.
 - `drawing-tools.plant-shape-styles` Shaded, the default, colors the shape with
   the neighbors of the current color in its palette row, or computed shades for
   a color outside the selected palette. Filled uses the current color alone,

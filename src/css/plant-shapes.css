@@ -25,7 +25,7 @@
 }
 
 .plant-shape-option,
-.plant-shape-style {
+.plant-shape-choice {
   box-sizing: border-box;
   padding: 0;
   border: 2px solid transparent;
@@ -48,26 +48,48 @@
   image-rendering: pixelated;
 }
 
-.plant-shape-styles {
+.plant-shape-group {
   display: flex;
   flex-direction: column;
+}
+
+.plant-shape-list,
+.plant-shape-group + .plant-shape-group {
   margin-top: 3px;
   padding-top: 3px;
   border-top: 1px solid var(--ui-line);
 }
 
-.plant-shape-style {
+.plant-shape-list + .plant-shape-group {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.plant-shape-row {
+  flex-direction: row;
+}
+
+.plant-shape-row .plant-shape-choice {
+  flex: 1;
+}
+
+.plant-shape-picker:not(.is-pattern) .pattern-only {
+  display: none;
+}
+
+.plant-shape-choice {
   height: 24px;
   font-size: 11px;
 }
 
 .plant-shape-option:hover,
-.plant-shape-style:hover {
+.plant-shape-choice:hover {
   background: var(--ui-raised);
 }
 
 .plant-shape-option.selected,
-.plant-shape-style.selected {
+.plant-shape-choice.selected {
   border-color: var(--highlight-color);
   background: color-mix(in srgb, var(--highlight-color) 22%, transparent);
 }
@@ -95,17 +117,13 @@
   scrollbar-width: none;
 }
 
-.mobile-layout .plant-shape-list,
-.mobile-layout .plant-shape-styles {
+.mobile-layout .plant-shape-picker .plant-shape-list,
+.mobile-layout .plant-shape-picker .plant-shape-group {
   flex-flow: row nowrap;
   flex-shrink: 0;
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.mobile-layout .plant-shape-styles {
-  order: -1;
 }
 
 .mobile-layout .plant-shape-option {
@@ -120,10 +138,12 @@
   margin: auto;
 }
 
-.mobile-layout .plant-shape-style {
+.mobile-layout .plant-shape-choice {
   height: 40px;
+  min-width: 34px;
   padding: 0 8px;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 /* The tip of the first visit stays above the row of shapes. */

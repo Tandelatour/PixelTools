@@ -284,6 +284,17 @@ const french: Record<string, string> = {
   "Drag a leaf or a stem from its base to its tip":
     "Tirez une feuille ou une tige de sa base à sa pointe",
   "Steps of 45°, or 1 to 1 ratio": "Par pas de 45°, ou proportions 1:1",
+  "Pattern: draw to scatter the shape": "Motif : dessinez pour semer la forme",
+  Pattern: "Motif",
+  "One shape": "1 forme",
+  "Scatter many shapes": "Semer plein de formes en dessinant",
+  "Draw one shape by dragging": "Tirer une seule forme à la taille voulue",
+  "Size of the shapes, in pixels": "Taille des formes, en pixels",
+  Shades: "Nuances",
+  "2 colors": "2 couleurs",
+  "Shades of the current color": "Nuances de la couleur actuelle",
+  "Shades of the primary and secondary colors":
+    "Nuances des couleurs principale et secondaire",
   Leaf: "Feuille",
   "Long leaf": "Feuille longue",
   Petal: "Pétale",
