@@ -40,6 +40,7 @@ Common to all drawing tools:
 | `drawing-tools.stroke` | Stroke | `L` | Straight line from press to release, previewed while dragging. | `shift`: draw a "uniform" line, with the same number of pixels on each step (horizontal, vertical, 45°, 2:1, 3:1, ...). |
 | `drawing-tools.rectangle` | Rectangle | `R` | Hollow rectangle from press to release. | `shift`: square. |
 | `drawing-tools.circle` | Circle | `C` | Hollow ellipse inscribed in the dragged box. | `shift`: circle. |
+| `drawing-tools.plant-shape` | Plant shapes | `W` | Scatters the picked shape along the mouse path, or draws a single one from press to release. As a single shape, leaf, long leaf, petal, stem and branch go from their base to their tip; grass, flower, foliage, bush, fir tree and rock fill the dragged box. | `shift`: a multiple of 45°, or a square box. |
 | `drawing-tools.move` | Move | `M` | Drags the frame content; pixels pushed outside are lost. | `alt`: wrap around the borders. `ctrl`: all layers. `shift`: all frames. |
 | `drawing-tools.lighten` | Lighten | `U` | Lightens pixels under the pen once per stroke; a new stroke adds another lightening layer. | `ctrl`: darken. |
 | `drawing-tools.palette-shade` | Palette shade | `G` | Moves palette pixels one shade within their 4-color row. Palette rows go from dark on the left to light on the right. Click the selected tool again to switch to darkening. | `ctrl`: darken. |
@@ -51,6 +52,29 @@ Common to all drawing tools:
   With `shift`, it uses a stronger step.
 - `drawing-tools.dithering-right-button` Dithering with the right button
   swaps the primary and secondary colors in the checkerboard.
+
+### Plant shapes
+
+- `drawing-tools.plant-shape-picker` While the tool is active, a panel on the
+  left of the drawing area (above the palette on a phone) offers the shapes and
+  the styles. Both are persisted as user settings.
+- `drawing-tools.plant-pattern` In Pattern mode, the default, the tool leaves
+  shapes of the picked size (4, 6, 9 or 14 pixels) along the mouse path, with a
+  little disorder. Leaves, petals, stems and branches take various directions;
+  the other shapes stay upright. A stroke is one undo step.
+- `drawing-tools.plant-pattern-colors` Each shape of a pattern gets another
+  color than the one before: shades close to the current color, or, with
+  2 colors, shades of the primary and the secondary colors.
+- `drawing-tools.plant-shape-styles` Shaded, the default, colors the shape with
+  the neighbors of the current color in its palette row, or computed shades for
+  a color outside the selected palette. Filled uses the current color alone,
+  Contour draws only the border.
+- `drawing-tools.plant-shape-second-color` The heart of a flower and the trunk
+  of a fir use the color of the other mouse button, unless it is transparent.
+- `drawing-tools.plant-shape-variants` Grass, foliage, bushes and rocks change a
+  little after each one drawn.
+- `drawing-tools.plant-shape-thickness` The pen size is the thickness of stems
+  and branches. The other shapes ignore it.
 
 ### Pen size
 

@@ -1,6 +1,7 @@
 import { Constants } from "@/Constants";
 import { Events } from "@/Events";
 import { COSYRPG_V4_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV4";
+import type { PlantShapeId } from "@/utils/PlantShapes";
 
 /** Prefix of the keys under which the customized shortcuts are saved. */
 export const SHORTCUT_SETTINGS_PREFIX = "shortcut.";
@@ -35,6 +36,11 @@ export type UserSettingsValues = {
   EXPORT_GIF_REPEAT: boolean;
   PEN_SIZE: number;
   PEN_SHAPE: "square" | "round";
+  PLANT_SHAPE: PlantShapeId;
+  PLANT_SHAPE_STYLE: "shaded" | "filled" | "contour";
+  PLANT_SHAPE_MODE: "pattern" | "single";
+  PLANT_PATTERN_SIZE: number;
+  PLANT_PATTERN_COLORS: "shades" | "mixed";
   RESIZE_SETTINGS: ResizeSettings;
   COLOR_FORMAT: string;
   TRANSFORM_SHOW_MORE: boolean;
@@ -84,6 +90,11 @@ export const UserSettings: UserSettingsApi = {
   EXPORT_GIF_REPEAT: "EXPORT_GIF_REPEAT",
   PEN_SIZE: "PEN_SIZE",
   PEN_SHAPE: "PEN_SHAPE",
+  PLANT_SHAPE: "PLANT_SHAPE",
+  PLANT_SHAPE_STYLE: "PLANT_SHAPE_STYLE",
+  PLANT_SHAPE_MODE: "PLANT_SHAPE_MODE",
+  PLANT_PATTERN_SIZE: "PLANT_PATTERN_SIZE",
+  PLANT_PATTERN_COLORS: "PLANT_PATTERN_COLORS",
   RESIZE_SETTINGS: "RESIZE_SETTINGS",
   COLOR_FORMAT: "COLOR_FORMAT",
   TRANSFORM_SHOW_MORE: "TRANSFORM_SHOW_MORE",
@@ -116,6 +127,11 @@ export const UserSettings: UserSettingsApi = {
     EXPORT_GIF_REPEAT: true,
     PEN_SIZE: 1,
     PEN_SHAPE: "square",
+    PLANT_SHAPE: "leaf",
+    PLANT_SHAPE_STYLE: "shaded",
+    PLANT_SHAPE_MODE: "pattern",
+    PLANT_PATTERN_SIZE: 6,
+    PLANT_PATTERN_COLORS: "shades",
     RESIZE_SETTINGS: {
       maintainRatio: true,
       resizeContent: false,
