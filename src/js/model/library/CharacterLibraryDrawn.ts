@@ -167,7 +167,7 @@ export const DRAWN_PIECES: DrawnPiece[] = [
           ".......oHhHHHhHHHHhHHHhHo",
           ".......oHHhHHHhHHhHHHhHHo",
           ".......ohHhhHHhHHhHHhhHho",
-          ".......oHhoooooooooooohHo",
+          ".......oHhhhohhhhohhhhhHo",
           ".......oHo............oHo",
           ".......oho............oho",
           ".......a................a"

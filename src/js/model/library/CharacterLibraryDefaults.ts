@@ -1,3 +1,4 @@
+import { DRAWN_HAIR_VIEWS } from "./CharacterLibraryHairViews";
 import {
   CharacterLibrary,
   LIBRARY_HEIGHT,
@@ -99,7 +100,7 @@ type Grid = string[][];
  * Rows of letters from row y. A row of 16 letters is the left half, mirrored
  * to the right; a row of 32 letters is the whole width (asymmetric pieces).
  */
-type Mask = { y: number; r: string[] };
+export type Mask = { y: number; r: string[] };
 
 // The body outline drawn in PixelTools, 32×48, "a" is the outline. The legs
 // stand a little apart, each with its own outline, and the feet are seen from
@@ -562,12 +563,12 @@ const HAIR: Record<string, Mask> = {
   Chignon: {
     y: 0,
     r: [
-      "............oooo",
+      ".............ooo",
+      "............oHHH",
       "...........oHHHH",
-      "...........ohHhh",
-      ".........oooohhh",
-      "........oHHHHHHH",
-      ".......oHHHHHHHH",
+      ".........oooHHHH",
+      "........oHHHohhh",
+      ".......oHHHHHooo",
       "......oHHHHHHHHH",
       "......oHHHHHHHHH",
       "......oHHHHHhooo",
@@ -808,12 +809,12 @@ const HAIR: Record<string, Mask> = {
   "Chignon et mèches": {
     y: 0,
     r: [
-      "............oooo",
+      ".............ooo",
+      "............oHHH",
       "...........oHHHH",
-      "...........ohHhH",
-      ".........oooohhh",
-      "........oHHHHHHH",
-      ".......oHHhHHHhH",
+      ".........oooHHHH",
+      "........oHHHohhh",
+      ".......oHHHHHooo",
       ".......oHHHhHHHh",
       ".......oHHHHhHHH",
       ".......oHhoooooo",
@@ -947,6 +948,7 @@ const HAIR: Record<string, Mask> = {
 
 /** Hair seen from the side (facing right) and the back, outline included. */
 const HAIR_VIEWS: Record<string, Mask> = {
+  ...DRAWN_HAIR_VIEWS,
   "Queue haute (côté)": {
     y: 1,
     r: [
@@ -967,6 +969,8 @@ const HAIR_VIEWS: Record<string, Mask> = {
       ".aHHhHaaho......................",
       "..aHhHa.ao......................",
       "..aHhHa..a......................",
+      "..aHhHa.........................",
+      "..ahHha.........................",
       "..ahHha.........................",
       "...aHa..........................",
       "...aha..........................",
@@ -1002,7 +1006,7 @@ const HAIR_VIEWS: Record<string, Mask> = {
     ]
   },
   "Grande mèche (côté)": {
-    y: 1,
+    y: 2,
     r: [
       "...........aaaaaaaa.............",
       ".........aaHHHHHHhhaa...........",
@@ -1022,6 +1026,8 @@ const HAIR_VIEWS: Record<string, Mask> = {
       "...ahHHHhHHo....................",
       "...ahHHhHHHo....................",
       "...aHHhHHhHo....................",
+      "...aHHhHHhHo....................",
+      "..aHHhHHhHHo....................",
       "..aHHhHHhHHo....................",
       "..aHhHHhHHo.....................",
       "...ahHHhHHo.....................",
@@ -1062,7 +1068,7 @@ const HAIR_VIEWS: Record<string, Mask> = {
     ]
   },
   "Longue crinière (côté)": {
-    y: 1,
+    y: 2,
     r: [
       "...........aaaaaaaa.............",
       ".........aaHHHHHHhhaa...........",
@@ -1086,6 +1092,7 @@ const HAIR_VIEWS: Record<string, Mask> = {
       "..aHhHHHhHHo....................",
       "...ahHHhHHHo....................",
       "...aHHhHHhHo....................",
+      "..aHHhHHhHHo....................",
       "..aHHhHHhHHo....................",
       "..aHhHHhHHo.....................",
       "...ahHHhHHo.....................",

@@ -23,6 +23,7 @@ import {
   type OutfitLegs
 } from "@/model/library/CharacterLibraryOutfits";
 import { SIDE_WALK_BOB } from "@/model/library/CharacterSideWalk";
+import { lightCharacter, mixColors } from "./CharacterLight";
 import {
   derivePiece,
   outlineRows,
@@ -131,6 +132,18 @@ const HAIR_COLORS: Record<string, [string, string, string]> = {
   gris: ["#c4c0c8", "#9a96a2", "#4a4652"],
   rose: ["#f29ab8", "#d07898", "#6a2a44"],
   bleu: ["#6aa0e0", "#4a7cc0", "#203a6a"]
+};
+/** The shine at the top of the hair: around it, then its middle. */
+const HAIR_SHINES: Record<string, [string, string]> = {
+  brun: ["#8d5f45", "#b07c55"],
+  noir: ["#474056", "#686080"],
+  chatain: ["#b8885c", "#d0a67a"],
+  blond: ["#f8dc8e", "#fff0b8"],
+  roux: ["#ec9050", "#f8b878"],
+  rouge_sombre: ["#b03c44", "#cc6060"],
+  gris: ["#dcdae2", "#f4f2f8"],
+  rose: ["#f8b8cc", "#fcd4e0"],
+  bleu: ["#8cb8ec", "#b4d4f6"]
 };
 const HAIR_LABELS: Record<string, string> = {
   brun: "Brown",
@@ -824,6 +837,7 @@ export const creatorPalette = function (
 ): Record<string, string> {
   const skin = SKINS[state.peau] ?? SKINS.peche;
   const hair = HAIR_COLORS[state.couleur] ?? HAIR_COLORS.brun;
+  const shine = HAIR_SHINES[state.couleur] ?? HAIR_SHINES.brun;
   const cloth = CLOTHS[state.linge] ?? CLOTHS.bleu;
   return {
     a: OUTLINE,
@@ -840,7 +854,13 @@ export const creatorPalette = function (
     h: hair[1],
     o: hair[2],
     L: lighter(hair[0]),
-    q: half(skin[2])
+    M: shine[0],
+    N: shine[1],
+    q: half(skin[2]),
+    U: mixColors(skin[0], "#fff0d7", 0.2 + 0.35 * luminance(skin[0])),
+    b: mixColors(OUTLINE, skin[2], 0.5),
+    S: mixColors(cloth[0], "#fffaf0", 0.28),
+    Z: mixColors(cloth[1], "#1c1030", 0.3)
   };
 };
 
@@ -2170,7 +2190,10 @@ const dye = function (
   }
   const role = (hex: string) => roleOf(hex.toUpperCase(), element);
   // The base last: a piece without a shade or a light has it twice.
+  const fold = element.legend.d;
   const dyed: Record<string, string> = {
+    // The soft folds of a shirt, between its base and its shade.
+    ...(fold ? { [role(fold)]: mixColors(ramp[1], ramp[0], 0.4) } : {}),
     [role(cloth.t)]: ramp[0],
     [role(cloth.l)]: ramp[2],
     [role(cloth.m)]: ramp[1]
@@ -2461,6 +2484,10 @@ const wearHood = function (
         putOn(g, y, x, alpha === 1 ? dark : veil(dark, alpha), HOOD);
       }
     });
+  });
+  // No hair left under the cloth: a head made smaller would let it out.
+  g.forEach((row, y) => {
+    g[y] = row.map((cell) => cell.filter((p) => p.layer !== "cheveux"));
   });
   if (view !== "dos") {
     softenHood(g, dy, dark);
@@ -2856,6 +2883,12 @@ export const buildFrame = function (
       trimHair(g, inView(library, pieceOf(library, NORMAL_BODY), view), hy);
     }
   }
+
+  lightCharacter(g, view, {
+    body: BODY,
+    underwear: UNDERWEAR,
+    clothes: [...GARMENTS, HOOD]
+  });
 
   if (drawnWalk) {
     const bob = SIDE_WALK_BOB[f] ?? 0;
