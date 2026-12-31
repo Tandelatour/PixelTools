@@ -25,7 +25,7 @@
 
   bottom: 46px;
   padding: 20px 3%;
-  border-radius: 3px;
+  border-radius: 0;
   background-color: rgba(0, 0, 0, 0.9);
   overflow: auto;
 }
@@ -94,7 +94,7 @@
   padding: 0 10px;
 
   border: 2px solid white;
-  border-radius: 2px;
+  border-radius: 0;
 
   text-align: center;
   font-family: monospace;
@@ -204,11 +204,11 @@
 .cheatsheet-icon-tool-palette-shade {
   background-image: linear-gradient(
     90deg,
-    #263344 0 20%,
+    #362c1f 0 20%,
     transparent 20% 26%,
-    #60758f 26% 48%,
+    #8b7b64 26% 48%,
     transparent 48% 54%,
-    #d5deea 54% 76%,
+    #e9e1d6 54% 76%,
     transparent 76% 100%
   );
   background-size: 30px 12px;

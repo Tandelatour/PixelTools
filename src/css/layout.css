@@ -25,8 +25,8 @@
 .left-column {
   vertical-align: top;
   height: 100%;
-  /* Tuile 96px + bordures 2x3px + padding liste 9px + scrollbar 6px + padding 7px */
-  width: 124px;
+  /* Tuile 72px + bordures 2x3px + padding liste 9px + scrollbar 6px + padding 7px */
+  width: 100px;
   box-sizing: border-box;
   padding-right: 7px;
   flex-shrink: 0;

@@ -84,6 +84,10 @@ export class FramesListController {
       this.updateScrollerOverflows.bind(this)
     );
     this.container.addEventListener("click", this.onContainerClick_.bind(this));
+    Dom.getElement<HTMLElement>("#timeline-actions").addEventListener(
+      "click",
+      this.onTimelineActionClick_.bind(this)
+    );
     this.rangeBar.addEventListener("click", this.onRangeBarClick_.bind(this));
     this.updateScrollerOverflows();
   }
@@ -202,6 +206,43 @@ export class FramesListController {
     this.flagForRedraw_();
   }
 
+  /** The buttons beside the row of frames act on the selected one. */
+  onTimelineActionClick_(event: Event): void {
+    const button = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-timeline-action]"
+    );
+    const tiles = assertInitialized(this.tiles, "tiles");
+    const tile = tiles[this.piskelController.getCurrentFrameIndex()];
+    const action = button?.dataset.timelineAction;
+    if (action === ACTION.NEW_FRAME) {
+      this.addFrameTile?.click();
+    } else if (action) {
+      tile?.querySelector<HTMLElement>(`[data-tile-action=${action}]`)?.click();
+    }
+  }
+
+  updateTimeline_(): void {
+    const count = this.piskelController.getFrameCount();
+    const index = this.piskelController.getCurrentFrameIndex();
+    Dom.getElement<HTMLElement>("#timeline-count").textContent =
+      `${index + 1} / ${count}`;
+    Dom.getElement<HTMLButtonElement>(
+      `#timeline-actions [data-timeline-action=${ACTION.DELETE}]`
+    ).disabled = count < 2;
+    // Follow the selection, without moving the page around it.
+    const scroller = this.previewListScroller;
+    const tile = assertInitialized(this.tiles, "tiles")[index];
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+      const left = tile.offsetLeft - scroller.offsetLeft;
+      if (
+        left < scroller.scrollLeft ||
+        left + tile.offsetWidth > scroller.scrollLeft + scroller.clientWidth
+      ) {
+        scroller.scrollLeft = left - scroller.clientWidth / 2;
+      }
+    }
+  }
+
   updatePreviews_(): void {
     let i;
     let length;
@@ -291,6 +332,7 @@ export class FramesListController {
     assertInitialized(this.tiles, "tiles")[
       this.piskelController.getCurrentFrameIndex()
     ].classList.add("selected");
+    this.updateTimeline_();
   }
 
   createPreviews_(): void {
@@ -335,7 +377,8 @@ export class FramesListController {
       items: ".preview-tile",
       handle: ".dnd-action",
       placeholder: "preview-tile preview-tile-drop-proxy",
-      layout: "vertical",
+      // A row under the drawing, or a column in the phone drawer.
+      layout: "grid",
       onUpdate: this.onUpdate_.bind(this),
       onStop: this.onSortableStop_.bind(this)
     });

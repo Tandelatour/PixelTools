@@ -9,9 +9,12 @@ import { assertInitialized } from "@/utils/core";
  * the side panels and the settings in drawers that open on demand.
  */
 const MOBILE_QUERY =
-  "(max-width: 820px), (pointer: coarse) and (max-height: 540px)";
+  "(max-width: 700px), (pointer: coarse) and (max-height: 540px)";
 
 const MOBILE_CLASS = "mobile-layout";
+
+/** The layout of tablets and computers: see workspace.css. */
+const WORKSPACE_CLASS = "workspace-layout";
 
 const TOOLS_OPEN_CLASS = "mobile-tools-open";
 
@@ -327,6 +330,11 @@ export class MobileLayoutController {
   applyLayout_(): void {
     const isMobile = assertInitialized(this.mediaQuery, "mediaQuery").matches;
     document.body.classList.toggle(MOBILE_CLASS, isMobile);
+    document.body.classList.toggle(WORKSPACE_CLASS, !isMobile);
+    // The pen sizes: in the tools row, or in the bar over the drawing.
+    Dom.getElement<HTMLElement>(
+      isMobile ? "#tool-section .vertical-centerer" : ".tool-options-size"
+    ).prepend(Dom.getElement<HTMLElement>(".pen-size-container"));
     if (!isMobile) {
       this.closeDrawers_();
       document.body.classList.remove(TOOLS_OPEN_CLASS);

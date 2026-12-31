@@ -30,6 +30,7 @@ import {
   createCharacterPiskel
 } from "@/model/creator/CharacterPiskel";
 import { SpritePresets } from "@/model/piskel/SpritePresets";
+import { StudioHome } from "./StudioHome";
 import type { CharacterLibraryService } from "@/service/CharacterLibraryService";
 import { BlobUtils } from "@/utils/BlobUtils";
 import { CanvasUtils } from "@/utils/CanvasUtils";
@@ -92,13 +93,13 @@ const tabOf = (key: string): string =>
 type Screen = "home" | "creator";
 
 /**
- * The Studio: a home screen leading to the tools (the editor, the character
- * creator, the library), and the character creator itself.
+ * The Studio: the home screen (see StudioHome) and the character creator.
  */
 export class StudioController {
   piskelController: PublicPiskelController;
   libraryService: CharacterLibraryService;
   root_: HTMLElement | undefined;
+  home_: StudioHome | undefined;
   library_: CreatorLibrary = new Map();
   groups_: CreatorGroup[] = [];
   state_: CreatorState = { ...DEFAULT_STATE };
@@ -156,6 +157,11 @@ export class StudioController {
       }
     });
 
+    this.home_ = new StudioHome(this.el_('[data-studio-screen="home"]'), () =>
+      this.hide()
+    );
+    this.home_.init();
+
     const background = localStorage.getItem(BACKGROUND_KEY) ?? "grass";
     this.setBackground_(background);
     this.el_(".studio-play").setAttribute(
@@ -189,11 +195,12 @@ export class StudioController {
     } else {
       this.stop_();
       this.drawHomePreview_();
+      void this.home_?.show();
     }
     const focus = root.querySelector<HTMLElement>(
       `[data-studio-screen="${screen}"] [data-studio-focus]`
     );
-    focus?.focus();
+    focus?.focus({ preventScroll: true });
   }
 
   /** Back to the editor. */
@@ -245,9 +252,6 @@ export class StudioController {
 
   onAction_(action: string): void {
     switch (action) {
-      case "draw":
-        this.hide();
-        break;
       case "creator":
         this.show("creator");
         break;
@@ -543,21 +547,12 @@ export class StudioController {
 
   /** Replace the sprite with the character, one layer per piece. */
   openInEditor_(): void {
-    if (
-      !window.confirm(
-        I18n.t(
-          "This will replace your current animation, are you sure you want to continue?"
-        )
-      )
-    ) {
-      return;
-    }
     const piskel = createCharacterPiskel(
       this.state_,
       this.library_,
       I18n.t("Character")
     );
-    this.piskelController.setPiskel(piskel);
+    this.piskelController.setPiskel(piskel, { newDrawing: "store" });
     const human = SpritePresets.get("human");
     if (human) {
       SpritePresets.applyGrid(human);

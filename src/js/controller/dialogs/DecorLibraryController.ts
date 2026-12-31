@@ -210,21 +210,16 @@ export class DecorLibraryController extends AbstractDialogController {
 
   async onOpen_(): Promise<void> {
     const entry = this.selected;
-    if (
-      !entry ||
-      !window.confirm(
-        I18n.t(
-          "This will replace your current animation, are you sure you want to continue?"
-        )
-      )
-    ) {
+    if (!entry) {
       return;
     }
     const model = await loadFrames(entry.frames);
     const drawing = entry.drawing
       ? await loadFrames(entry.drawing.frames)
       : null;
-    this.piskelController.setPiskel(createDecorPiskel(entry, model, drawing));
+    this.piskelController.setPiskel(createDecorPiskel(entry, model, drawing), {
+      newDrawing: "asIs"
+    });
     // The drawing layer, above the model.
     this.piskelController.setCurrentLayerIndex(1);
     this.service.opened = entry.id;

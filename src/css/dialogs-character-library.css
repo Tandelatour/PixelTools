@@ -59,7 +59,7 @@
 
 .character-library-category-title {
   margin: 10px 0 6px;
-  color: gold;
+  color: var(--gold-light);
 }
 
 .character-library-items {
@@ -71,9 +71,9 @@
 .character-library-item {
   width: 76px;
   padding: 4px;
-  border: 2px solid #444;
-  border-radius: 3px;
-  background: #2a2a2a;
+  border: 2px solid #3a2c19;
+  border-radius: 0;
+  background: #1a130c;
   color: white;
   cursor: pointer;
   text-align: center;
@@ -86,7 +86,7 @@
 }
 
 .character-library-item.selected {
-  border-color: gold;
+  border-color: var(--gold-light);
 }
 
 .character-library-item canvas {

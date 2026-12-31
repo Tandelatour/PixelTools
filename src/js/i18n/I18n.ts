@@ -84,6 +84,7 @@ const french: Record<string, string> = {
   Foliage: "Feuillage",
   Walls: "Murs",
   Roof: "Toit",
+  "Open as a new drawing": "ouvrir comme nouveau dessin",
   "add as layer": "ajouter comme calque",
   "Clean up AI pixel art": "Nettoyer du pixel art IA",
   "Pixel size": "Taille d'un pixel",
@@ -277,7 +278,39 @@ const french: Record<string, string> = {
   "A new version of PixelTools is ready.":
     "Une nouvelle version de PixelTools est prête.",
   Reload: "Recharger",
+  "Pen tool": "Crayon",
+  "Eraser tool": "Gomme",
+  "Paint bucket tool": "Pot de peinture",
+  "Paint all pixels of the same color":
+    "Peindre tous les pixels de cette couleur",
+  "Stroke tool": "Trait droit",
+  "Rectangle tool": "Rectangle",
+  "Circle tool": "Cercle",
+  "Move tool": "Déplacer",
+  "Rectangle selection": "Sélection rectangle",
+  "Lasso selection": "Sélection lasso",
+  "Shape selection": "Sélection par couleur",
+  "Lighten / Darken": "Éclaircir / Assombrir",
+  "Dithering tool": "Tramage",
+  "Palette shade": "Nuance de palette",
+  "Color picker": "Pipette",
   Guides: "Repères",
+  "Duplicate this frame": "Dupliquer cette image",
+  "Delete this frame": "Supprimer cette image",
+  "Show other layers": "Voir les autres calques",
+  "Preview opacity": "Opacité des autres calques",
+  Scale: "Échelle",
+  Resolution: "Résolution",
+  Others: "Autres",
+  "Open a file": "Ouvrir un fichier",
+  "A drawing saved as .piskel.": "Un dessin enregistré en .piskel.",
+  "Choose a .piskel file": "Choisir un fichier .piskel",
+  "Import a picture": "Importer une image",
+  "PNG, JPG, BMP or animated GIF.": "PNG, JPG, BMP ou GIF animé.",
+  "Choose a picture": "Choisir une image",
+  "Older saves": "Anciennes sauvegardes",
+  "Saves of this browser": "Sauvegardes du navigateur",
+  "Automatic backups": "Copies automatiques",
   "Guides tool": "Outil repères",
   "Blur tool": "Outil flou",
   "Only use the colors of the palette":
@@ -595,7 +628,57 @@ const french: Record<string, string> = {
   "The colors already come from the palette.":
     "Les couleurs viennent déjà de la palette.",
   "Colors converted to the palette (undo with Ctrl+Z).":
-    "Couleurs converties à la palette (Ctrl+Z pour annuler)."
+    "Couleurs converties à la palette (Ctrl+Z pour annuler).",
+  Collection: "Collection",
+  "The pixel workshop": "L’atelier du pixel",
+  "Blank page": "Page blanche",
+  "Start drawing": "Commencer à dessiner",
+  "New drawing": "Nouveau dessin",
+  Create: "Créer",
+  "Open an image or a file": "Ouvrir une image ou un fichier",
+  Workshops: "Ateliers",
+  Characters: "Personnages",
+  "Build one, piece by piece": "En composer un, pièce par pièce",
+  Pieces: "Pièces",
+  "Bodies, hair, faces to retouch": "Corps, cheveux, visages à retoucher",
+  World: "Monde",
+  "Maps and objects of the game": "Cartes et objets du jeu",
+  "The collection": "La collection",
+  "Every drawing is saved here by itself, on this device.":
+    "Chaque dessin s’enregistre ici tout seul, sur cet appareil.",
+  "Nothing yet. Your first drawing will show up here.":
+    "Rien pour l’instant. Votre premier dessin apparaîtra ici.",
+  "Ready to work without a connection": "Prêt à fonctionner sans connexion",
+  "To install it on the iPad: Share button, then “Add to Home Screen”.":
+    "Pour l’installer sur l’iPad : bouton Partager, puis « Sur l’écran d’accueil ».",
+  "Install the app": "Installer l’appli",
+  "Back up everything": "Tout sauvegarder",
+  "Restore a backup": "Restaurer une sauvegarde",
+  Rename: "Renommer",
+  Copy: "Copier",
+  "(copy)": "(copie)",
+  "Delete this drawing for good?": "Supprimer définitivement ce dessin ?",
+  frames: "images",
+  "This drawing can't be opened.": "Ce dessin ne peut pas être ouvert.",
+  "The backup failed.": "La sauvegarde a échoué.",
+  "Backup restored. Drawings added or updated: ":
+    "Sauvegarde restaurée. Dessins ajoutés ou mis à jour : ",
+  "This file is not a PixelTools backup.":
+    "Ce fichier n’est pas une sauvegarde PixelTools.",
+  "This drawing can't be saved on this device. Export it as a .piskel file to keep it.":
+    "Ce dessin ne peut pas être enregistré sur cet appareil. Exportez-le en fichier .piskel pour le garder.",
+  "Saved in the collection.": "Enregistré dans la collection.",
+  Saved: "Enregistré",
+  "Saving…": "Enregistrement…",
+  "Not saved": "Non enregistré",
+  "Rename this drawing": "Renommer ce dessin",
+  "Show or hide the panels": "Afficher ou masquer les panneaux",
+  Colors: "Couleurs",
+  Motion: "Animer",
+  Size: "Taille",
+  File: "Fichier",
+  Import: "Importer",
+  Export: "Exporter"
 };
 
 function getLocale(): Locale {
@@ -627,14 +710,18 @@ function translateNode(root: ParentNode): void {
 
   if (root instanceof Element || root instanceof DocumentFragment) {
     root
-      .querySelectorAll<HTMLElement>("[title], [placeholder], [alt], [value]")
+      .querySelectorAll<HTMLElement>(
+        "[title], [placeholder], [alt], [value], [aria-label]"
+      )
       .forEach((element) => {
-        ["title", "placeholder", "alt", "value"].forEach((attribute) => {
-          const value = element.getAttribute(attribute);
-          if (value !== null) {
-            element.setAttribute(attribute, translateText(value));
+        ["title", "placeholder", "alt", "value", "aria-label"].forEach(
+          (attribute) => {
+            const value = element.getAttribute(attribute);
+            if (value !== null) {
+              element.setAttribute(attribute, translateText(value));
+            }
           }
-        });
+        );
       });
   }
 }

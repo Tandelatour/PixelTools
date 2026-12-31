@@ -37,9 +37,9 @@
 }
 
 .dialog-performance-info-body ul {
-  border: 1px solid #424859;
+  border: 1px solid #635138;
   padding: 5px;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .dialog-performance-info-body li {

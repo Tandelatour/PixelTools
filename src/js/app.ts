@@ -22,6 +22,7 @@ import type { PreviewController } from "./controller/preview/PreviewController";
 import type { SettingsController } from "./controller/settings/SettingsController";
 import type { DrawingLoop } from "./rendering/DrawingLoop";
 import type { SelectionManager } from "./selection/SelectionManager";
+import type { DrawingsService } from "./service/DrawingsService";
 import type { BackupService } from "./service/BackupService";
 import type { CharacterLibraryPanelController } from "./controller/CharacterLibraryPanelController";
 import type { CharacterLibraryService } from "./service/CharacterLibraryService";
@@ -87,6 +88,7 @@ export type App = {
   importService: ImportService | undefined;
   savedStatusService: SavedStatusService | undefined;
   backupService: BackupService | undefined;
+  drawingsService: DrawingsService | undefined;
   beforeUnloadService: BeforeUnloadService | undefined;
   headerController: HeaderController | undefined;
   penSizeService: PenSizeService | undefined;
@@ -146,6 +148,7 @@ export const app: App = {
   importService: undefined,
   savedStatusService: undefined,
   backupService: undefined,
+  drawingsService: undefined,
   beforeUnloadService: undefined,
   headerController: undefined,
   penSizeService: undefined,

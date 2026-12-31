@@ -60,7 +60,7 @@ export class IndexedDbStorageService {
             assertInitialized(
               app.piskelController,
               "piskelController"
-            ).setPiskel(piskel);
+            ).setPiskel(piskel, { newDrawing: "store" });
           }
         );
       } else {

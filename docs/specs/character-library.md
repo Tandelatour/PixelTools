@@ -35,8 +35,8 @@ one file. A character editor can later build characters from it.
 
 ### Retouching an element
 
-- `character-library.open-element` Opening an element, after the same
-  confirmation as a new sprite, replaces the sprite with a 32×48 one: a
+- `character-library.open-element` Opening an element, starts a
+  new 32×48 drawing: a
   locked, faded "Reference" layer showing a plain character under the
   element, and a layer named after the element, selected. The sprite has
   as many frames as the element has images. The character grid and
@@ -70,9 +70,9 @@ one file. A character editor can later build characters from it.
 
 ### Library panel
 
-- `character-library.panel` A "Library" panel of the right column shows the
-  elements of one category as thumbnails; it can be folded by clicking its
-  title, and remembers the category, whether it is folded and its mode. A
+- `character-library.panel` The "Pieces" tab shows the
+  elements of one category as thumbnails. It remembers the category and its
+  mode. A
   "Use / Edit" switch picks what a click on a thumbnail does; a line of help
   under the category says it.
 - `character-library.panel-add` In "Use" mode, clicking a thumbnail adds the element as a
@@ -106,6 +106,5 @@ one file. A character editor can later build characters from it.
 
 ## UI and shortcuts
 
-"New…" menu of the header, last option. Library button (📚) of the layers
-panel. "Library" panel at the bottom of the right column, under "Palettes"; the
-right column scrolls when the window is too short for all its panels. Double-clicking an element opens it.
+"Pieces" workshop of the home screen. Library button (books) of the layers
+panel. "Pieces" tab of the panels. Double-clicking an element opens it.

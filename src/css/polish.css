@@ -7,18 +7,35 @@
 
 html,
 body {
-  --ui-bg: #0b0c10;
-  --ui-panel: #14161d;
-  --ui-panel-2: #191c24;
-  --ui-raised: #1f2330;
-  --ui-line: #262a36;
-  --ui-line-strong: #2e3342;
-  --ui-ink: #e3e6ed;
-  --ui-mute: #9aa1b2;
-  --ui-radius: 10px;
-  --ui-radius-small: 6px;
-  --ui-font:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --ui-bg: #080604;
+  --ui-panel: #0d0a07;
+  --ui-panel-2: #15100b;
+  --ui-raised: #221910;
+  --ui-line: rgba(201, 155, 66, 0.2);
+  --ui-line-strong: rgba(201, 155, 66, 0.4);
+  --ui-ink: #eee3d0;
+  --ui-mute: #bfb09a;
+  --gold: #c99b42;
+  --gold-light: #efd28a;
+  /* Square, as on tanlatour.fr. */
+  --ui-radius: 0px;
+  --ui-radius-small: 0px;
+  --ui-font: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-caps: Cinzel, Georgia, serif;
+  --font-title: "Grenze Gotisch", Georgia, serif;
+  --font-gothic: UnifrakturCook, "Grenze Gotisch", Georgia, serif;
+  --font-italic: "Cormorant Garamond", Georgia, serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  /* Four gold corners: what is chosen. */
+  --brackets:
+    linear-gradient(var(--gold-light) 0 0) 0 0 / 9px 2px,
+    linear-gradient(var(--gold-light) 0 0) 0 0 / 2px 9px,
+    linear-gradient(var(--gold-light) 0 0) 100% 0 / 9px 2px,
+    linear-gradient(var(--gold-light) 0 0) 100% 0 / 2px 9px,
+    linear-gradient(var(--gold-light) 0 0) 0 100% / 9px 2px,
+    linear-gradient(var(--gold-light) 0 0) 0 100% / 2px 9px,
+    linear-gradient(var(--gold-light) 0 0) 100% 100% / 9px 2px,
+    linear-gradient(var(--gold-light) 0 0) 100% 100% / 2px 9px;
 }
 
 /* Zero specificity, so the icon font of .piskel-icon-* still wins. */
@@ -31,56 +48,10 @@ html {
   accent-color: var(--highlight-color);
 }
 
-/* Header */
-
-.piskel-name {
-  font-size: 15px;
-}
-
-.fake-piskelapp-header {
-  background: var(--ui-bg);
-  border-bottom: 1px solid var(--ui-line);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--ui-ink);
-}
-
-.language-toggle,
-.studio-home-button.header-home,
-.new-sprite-preset {
-  height: 28px;
-  top: 6px;
-  border: 1px solid var(--ui-line-strong);
-  border-radius: 8px;
-  background: var(--ui-panel-2);
-  color: var(--ui-ink);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.language-toggle:hover,
-.studio-home-button.header-home:hover,
-.new-sprite-preset:hover {
-  background: var(--ui-raised);
-}
-
-.new-sprite-preset {
-  padding: 0 8px;
-}
-
-.new-piskel-desktop {
-  top: 6px;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  font-weight: 400;
-}
-
 /* Tools column */
 
 .tool-icon {
-  border-radius: 8px;
+  border-radius: 0;
   background-color: transparent;
 }
 
@@ -89,16 +60,18 @@ html {
 }
 
 .tool-icon.selected {
-  background-color: color-mix(in srgb, var(--highlight-color) 22%, transparent);
+  background-color: rgba(201, 155, 66, 0.12);
 }
 
 .tool-icon.selected:before {
-  border-width: 2px;
-  border-radius: 8px;
+  inset: 0;
+  border: 0;
+  background: var(--brackets);
+  background-repeat: no-repeat;
 }
 
 .size-picker-option {
-  border-radius: 4px;
+  border-radius: 0;
   border-color: var(--ui-line-strong);
 }
 
@@ -108,20 +81,20 @@ html {
 }
 
 .palette-wrapper .sp-replacer {
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 /* Frames */
 
 .preview-tile {
-  border-radius: 8px;
+  border-radius: 0;
   border-color: var(--ui-line-strong);
 }
 
 .preview-tile .tile-view,
 .preview-tile canvas {
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 .preview-tile.selected {
@@ -129,11 +102,11 @@ html {
 }
 
 .preview-tile .tile-overlay.tile-count {
-  border-radius: 5px 0 6px 0;
+  border-radius: 0;
 }
 
 .add-frame-action {
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 /* Drawing area */
@@ -165,13 +138,12 @@ html {
 
 .toolbox-title {
   height: auto;
-  padding: 9px 10px 7px;
+  padding: 12px 10px 8px;
   background: transparent;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font: 500 11px / 1 var(--font-caps);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ui-mute);
+  color: var(--gold-light);
 }
 
 .toolbox-buttons {
@@ -243,11 +215,6 @@ select {
 }
 
 /* Settings drawer on the right edge */
-
-#application-action-section .tool-icon {
-  margin: 2px 0;
-  transform: scale(0.82);
-}
 
 .drawer-content {
   border: 1px solid var(--ui-line);

@@ -259,7 +259,7 @@ export class LayersListController {
       Dom.getElement<HTMLElement>(
         ".layer-item-opacity",
         layerItem
-      ).style.color = "#a78bfa";
+      ).style.color = "#efd28a";
     } else if (opacity == 0) {
       Dom.getElement<HTMLElement>(
         ".layer-item-opacity",

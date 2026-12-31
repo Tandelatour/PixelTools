@@ -12,7 +12,7 @@ neighboring frames while drawing.
 - `preview.playback` Plays all visible frames (see hidden frames in
   [frames.md](frames.md)) with all layers composed, in a loop, at the
   sprite's FPS. It can play a single tag instead (see `tags.preview`).
-- `preview.fps` The FPS slider below the preview goes from 0 to the
+- `preview.fps` The FPS slider beside the preview goes from 0 to the
   "maximum FPS" preference. 0 stops the animation on the current frame.
   New sprites play at 12 FPS.
 - `preview.fps-saved` The FPS is part of the document: it is saved in
@@ -37,7 +37,7 @@ neighboring frames while drawing.
   canvas grid (same as `alt+G`).
 - `preview.popup` The popup preview button opens the preview in a
   separate, resizable window that stays in sync, and closes when the
-  editor closes.
+  editor closes. There is no such button on touch screens.
 
 ### Minimap
 

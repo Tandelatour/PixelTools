@@ -64,9 +64,11 @@ The bottom bar shows:
 - `canvas.coords-zoom` the zoom level;
 - `canvas.coords-frame` the current frame as `index/count`.
 
-- `canvas.coords-below-panels` The bar sits at the bottom of the right
-  column, below its panels, which shrink to make room for it: it never covers
-  the palette swatches.
+- `canvas.coords-below-panels` The bar sits over the drawing, at the right of the
+  bar of the current tool. It shows neither the frame, which the timeline
+  tells, nor on a phone.
+- `canvas.zoom-buttons` Zoom in, zoom out, move and fit buttons are at the
+  bottom right of the drawing (on the right edge on a phone).
 
 ### Rendering aids
 

@@ -93,7 +93,7 @@ export class MinimapController {
     assertInitialized(this.minimapEl, "minimapEl").style.height =
       Math.min(minimapSize.height, containerHeight) + "px";
     assertInitialized(this.minimapEl, "minimapEl").style.left =
-      Math.max(0, left) + Constants.RIGHT_COLUMN_PADDING_LEFT + "px";
+      Math.max(0, left) + "px";
     assertInitialized(this.minimapEl, "minimapEl").style.top =
       Math.max(0, top) + "px";
 

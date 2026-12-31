@@ -4,40 +4,89 @@
     data-studio-screen="home"
     aria-labelledby="studio-home-title"
   >
+    <span class="arch arch-left" aria-hidden="true"></span>
+    <span class="arch arch-right" aria-hidden="true"></span>
     <header class="studio-home-head">
+      <p class="kicker">The pixel workshop</p>
       <h1 class="studio-title" id="studio-home-title">PixelTools</h1>
-      <p class="studio-subtitle">The workshop of the game's images.</p>
+      <span class="rule" aria-hidden="true"></span>
     </header>
-    <div class="studio-tiles">
+
+    <div class="home-start">
       <button
         type="button"
-        class="studio-tile"
-        data-studio-action="draw"
+        class="home-resume"
+        data-studio-action="resume"
         data-studio-focus
-        data-test-id="studio-draw"
+        data-test-id="studio-resume"
       >
-        <span
-          class="studio-tile-art studio-tile-art-draw"
-          aria-hidden="true"
-        ></span>
-        <span class="studio-tile-title">Draw</span>
-        <span class="studio-tile-text"
-          >The editor: layers, frames and tools.</span
-        >
+        <span class="plate"> <img class="home-resume-image" alt=""> </span>
+        <span class="home-resume-text">
+          <span class="kicker">Resume</span>
+          <span class="home-resume-name"></span>
+          <span class="meta home-resume-meta"></span>
+        </span>
       </button>
+
+      <div class="home-new" data-test-id="studio-new">
+        <h2 class="kicker">New drawing</h2>
+        <div class="home-presets"></div>
+        <div class="home-creatures"></div>
+        <form class="home-custom">
+          <label
+            >Width
+            <input
+              name="width"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="1024"
+              value="32"
+              required
+            >
+          </label>
+          <span aria-hidden="true">×</span>
+          <label
+            >Height
+            <input
+              name="height"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="1024"
+              value="32"
+              required
+            >
+          </label>
+          <button type="submit" class="studio-button studio-button-ghost">
+            Create
+          </button>
+          <button
+            type="button"
+            class="studio-button studio-button-ghost home-open-file"
+            data-studio-action="open-file"
+          >
+            Open an image or a file
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <nav class="studio-tiles" aria-label="Workshops">
       <button
         type="button"
         class="studio-tile"
         data-studio-action="creator"
         data-test-id="studio-creator"
       >
-        <span class="studio-tile-art" aria-hidden="true">
-          <canvas class="studio-tile-preview" width="32" height="48"></canvas>
-        </span>
-        <span class="studio-tile-title">Create a character</span>
-        <span class="studio-tile-text"
-          >Pick a body, a face and hair, then open it in the editor.</span
-        >
+        <canvas
+          class="studio-tile-preview"
+          width="32"
+          height="48"
+          aria-hidden="true"
+        ></canvas>
+        <span class="studio-tile-title"><small>I</small>Characters</span>
+        <span class="studio-tile-text">Build one, piece by piece</span>
       </button>
       <button
         type="button"
@@ -45,14 +94,8 @@
         data-studio-action="library"
         data-test-id="studio-library"
       >
-        <span
-          class="studio-tile-art studio-tile-art-library"
-          aria-hidden="true"
-        ></span>
-        <span class="studio-tile-title">Library</span>
-        <span class="studio-tile-text"
-          >The pieces characters are made of, to retouch and grow.</span
-        >
+        <span class="studio-tile-title"><small>II</small>Pieces</span>
+        <span class="studio-tile-text">Bodies, hair, faces to retouch</span>
       </button>
       <button
         type="button"
@@ -60,16 +103,67 @@
         data-studio-action="decors"
         data-test-id="studio-decors"
       >
-        <span
-          class="studio-tile-art studio-tile-art-decors"
-          aria-hidden="true"
-        ></span>
-        <span class="studio-tile-title">Maps and objects</span>
-        <span class="studio-tile-text"
-          >The world, its zones, and every image of the game to redraw.</span
-        >
+        <span class="studio-tile-title"><small>III</small>World</span>
+        <span class="studio-tile-text">Maps and objects of the game</span>
       </button>
-    </div>
+    </nav>
+
+    <section class="home-collection" aria-labelledby="home-collection-title">
+      <header class="home-collection-head">
+        <h2 id="home-collection-title">The collection</h2>
+        <p class="home-collection-note">
+          Every drawing is saved here by itself, on this device.
+        </p>
+      </header>
+      <ul class="home-drawings" data-test-id="studio-drawings"></ul>
+      <p class="home-empty" hidden>
+        Nothing yet. Your first drawing will show up here.
+      </p>
+    </section>
+
+    <footer class="home-footer">
+      <p class="home-offline">Ready to work without a connection</p>
+      <p class="home-install" hidden>
+        To install it on the iPad: Share button, then “Add to Home Screen”.
+      </p>
+      <div class="home-footer-actions">
+        <button
+          type="button"
+          class="text-button pwa-install-button"
+          data-pwa-install
+        >
+          Install the app
+        </button>
+        <button
+          type="button"
+          class="text-button"
+          data-studio-action="export-all"
+          data-test-id="studio-export-all"
+        >
+          Back up everything
+        </button>
+        <button
+          type="button"
+          class="text-button"
+          data-studio-action="import-all"
+        >
+          Restore a backup
+        </button>
+      </div>
+      <input
+        type="file"
+        class="home-file-input"
+        hidden
+        data-test-id="studio-file-input"
+      >
+      <input
+        type="file"
+        class="home-backup-input"
+        accept=".json,application/json"
+        hidden
+        data-test-id="studio-backup-input"
+      >
+    </footer>
   </section>
 
   <section
@@ -85,7 +179,7 @@
         data-studio-action="home"
         data-studio-focus
       >
-        &larr; Home
+        &larr; Collection
       </button>
       <h2 class="studio-bar-title" id="studio-creator-title">
         Character creator

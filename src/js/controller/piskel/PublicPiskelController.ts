@@ -54,8 +54,12 @@ export class PublicPiskelController {
    *                 preserveState {Boolean} if true, keep the selected frame and layer
    *                 noSnapshot {Boolean} if true, do not save a snapshot in the piskel
    *                            history for this call to setPiskel
+   *                 newDrawing: see SetPiskelOptions
    */
   setPiskel(piskel: Piskel, options?: SetPiskelOptions): void {
+    if (options?.newDrawing) {
+      $.publish(Events.BEFORE_NEW_DRAWING);
+    }
     this.piskelController.setPiskel(piskel, options);
 
     $.publish(Events.FRAME_SIZE_CHANGED);
@@ -65,6 +69,9 @@ export class PublicPiskelController {
       $.publish(Events.PISKEL_SAVE_STATE, {
         type: HistoryService.SNAPSHOT
       });
+    }
+    if (options?.newDrawing) {
+      $.publish(Events.NEW_DRAWING, [options.newDrawing === "store"]);
     }
   }
 

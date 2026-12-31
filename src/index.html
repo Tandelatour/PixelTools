@@ -8,7 +8,7 @@
   <meta name="description" content="">
   <meta name="author" content="Julian Descottes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0c10">
+  <meta name="theme-color" content="#0e0b07">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,16 +23,15 @@
     style="
     position:fixed;
     top:0;right:0;bottom:0;left:0;
-    background:#0b0c10;
+    background:#0e0b07;
     opacity:1;
     text-align:center;
     z-index : 20000;
     transition:opacity 0.5s;
-    color:#c3c8d4;">
+    color:#dbcebc;">
       <span style="top:45%">Loading PixelTools ...</span>
   </div>
   @@include('templates/debug-header.html', {})
-  <button type="button" class="studio-home-button header-home" data-test-id="studio-home-button">Home</button>
   @@include('templates/studio.html', {})
 
   <!-- the comment below indicates the beginning of markup reused by the editor integrated in piskelapp.com -->
@@ -49,7 +48,7 @@
       <span class="mobile-toolbar-glyph">&#8631;</span>
     </button>
     <button type="button" class="mobile-toolbar-button studio-home-button" aria-label="Home">
-      <span class="mobile-toolbar-glyph">&#8962;</span><span class="mobile-toolbar-label">Home</span>
+      <span class="mobile-toolbar-glyph">&#8962;</span><span class="mobile-toolbar-label">Collection</span>
     </button>
     <span class="mobile-toolbar-spacer"></span>
     <button type="button" class="mobile-toolbar-button pwa-install-button" data-pwa-install aria-label="Install PixelTools as an app" title="Install PixelTools as an app">
@@ -66,12 +65,6 @@
   <button type="button" id="mobile-tools-toggle" class="mobile-tools-toggle" aria-label="All tools" title="All tools" data-test-id="mobile-tools-toggle">
     <span class="mobile-tools-toggle-glyph"></span>
   </button>
-  <div id="mobile-zoom-controls" class="mobile-zoom-controls" data-test-id="mobile-zoom-controls">
-    <button type="button" class="mobile-zoom-button" data-zoom-action="in" data-test-id="mobile-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-    <button type="button" class="mobile-zoom-button" data-zoom-action="out" data-test-id="mobile-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
-    <button type="button" class="mobile-zoom-button mobile-zoom-hand" data-zoom-action="hand" data-test-id="mobile-zoom-hand" aria-label="Move the drawing" title="Move the drawing" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></button>
-    <button type="button" class="mobile-zoom-button mobile-zoom-fit" data-zoom-action="fit" data-test-id="mobile-zoom-fit" aria-label="Fit to screen" title="Fit to screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
-  </div>
   <div id="mobile-tip" class="mobile-tip" hidden>
     <div class="mobile-tip-text">
       <div>Two fingers: zoom and move the drawing.</div>
@@ -82,26 +75,70 @@
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 
+    <div id="tool-options" class="tool-options" data-test-id="tool-options">
+      <span class="tool-options-name"></span>
+      <ul class="tool-options-family"></ul>
+      <div class="tool-options-size"></div>
+      <div class="cursor-coordinates" data-test-id="cursor-coordinates"></div>
+      <button
+        type="button"
+        class="topbar-button"
+        data-workspace-action="panel"
+        aria-label="Show or hide the panels"
+        title="Show or hide the panels"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h16v14H4zM14 5v14" />
+        </svg>
+      </button>
+    </div>
+
     <div id="column-wrapper" class="column-wrapper">
-      <div class='column left-column'>
+      <div class="column left-column">
+        <div id="timeline-actions" class="timeline-actions">
+          <span class="timeline-title">Frames</span>
+          <span id="timeline-count" class="timeline-count"></span>
+          <button type="button" data-timeline-action="newframe" data-test-id="timeline-add" aria-label="Add new frame" title="Add new frame" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg></button>
+          <button type="button" data-timeline-action="clone" data-test-id="timeline-duplicate" aria-label="Duplicate this frame" title="Duplicate this frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v12H4zM8 8V4h12v12h-4" /></svg></button>
+          <button type="button" data-timeline-action="delete" data-test-id="timeline-delete" aria-label="Delete this frame" title="Delete this frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg></button>
+        </div>
         @@include('templates/frames-list.html', {})
       </div>
 
-      <div class='column main-column'>
+      <div class="column main-column">
         <div id="drawing-canvas-container" class="drawing-canvas-container canvas-container" data-test-id="drawing-canvas">
           <div class="canvas-background"></div>
         </div>
         <div id="plant-shape-picker" class="plant-shape-picker" data-test-id="plant-shape-picker"></div>
+        <div id="mobile-zoom-controls" class="mobile-zoom-controls" data-test-id="mobile-zoom-controls">
+          <button type="button" class="mobile-zoom-button" data-zoom-action="in" data-test-id="mobile-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="mobile-zoom-button" data-zoom-action="out" data-test-id="mobile-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" class="mobile-zoom-button mobile-zoom-hand" data-zoom-action="hand" data-test-id="mobile-zoom-hand" aria-label="Move the drawing" title="Move the drawing" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></button>
+          <button type="button" class="mobile-zoom-button mobile-zoom-fit" data-zoom-action="fit" data-test-id="mobile-zoom-fit" aria-label="Fit to screen" title="Fit to screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>
+        </div>
       </div>
 
       <div class="column right-column">
         @@include('templates/preview.html', {})
-        @@include('templates/layers-list.html', {})
-@@include('templates/tags-list.html', {})
-        @@include('templates/transformations.html', {})
-        @@include('templates/palettes-list.html', {})
-        @@include('templates/character-library-panel.html', {})
-        <div class="cursor-coordinates" data-test-id="cursor-coordinates"></div>
+        <div class="panel-tabs" role="tablist">
+          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="colors" data-test-id="panel-tab-colors">Colors</button>
+          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="layers" data-test-id="panel-tab-layers">Layers</button>
+          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="motion" data-test-id="panel-tab-motion">Motion</button>
+          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="library" data-test-id="panel-tab-library">Pieces</button>
+        </div>
+        <div class="panel" data-panel="layers">
+          @@include('templates/layers-list.html', {})
+        </div>
+        <div class="panel" data-panel="motion">
+          @@include('templates/transformations.html', {})
+          @@include('templates/tags-list.html', {})
+        </div>
+        <div class="panel" data-panel="colors">
+          @@include('templates/palettes-list.html', {})
+        </div>
+        <div class="panel" data-panel="library">
+          @@include('templates/character-library-panel.html', {})
+        </div>
       </div>
     </div>
 

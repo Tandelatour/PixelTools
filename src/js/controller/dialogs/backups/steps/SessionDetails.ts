@@ -139,10 +139,7 @@ export class SessionDetails {
 
   onContainerClick_(evt: Event): void {
     const action = (evt.target as HTMLElement).dataset.action;
-    if (
-      action == "load" &&
-      window.confirm(I18n.t(Constants.CONFIRM_OVERWRITE))
-    ) {
+    if (action == "load") {
       const snapshotId = Number((evt.target as HTMLElement).dataset.snapshotId);
       assertInitialized(app.backupService, "backupService")
         .loadSnapshotById(snapshotId)

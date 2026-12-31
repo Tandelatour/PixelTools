@@ -66,6 +66,9 @@ export type EventArgs = {
   PEN_SIZE_CHANGED: [];
   MIRROR_MODE_CHANGED: [enabled: boolean];
   PISKEL_SAVED: [];
+  BEFORE_NEW_DRAWING: [];
+  NEW_DRAWING: [storeNow: boolean];
+  DRAWING_STATUS_CHANGED: [status: "saved" | "pending" | "failed"];
   BEFORE_SAVING_PISKEL: [];
   AFTER_SAVING_PISKEL: [];
   FRAME_SIZE_CHANGED: [];
@@ -161,6 +164,17 @@ export const Events: { [K in EventName]: K } = {
    * Fired when a Piskel is successfully saved
    */
   PISKEL_SAVED: "PISKEL_SAVED",
+  /**
+   * Fired before another drawing takes the place of the one in the editor,
+   * and after.
+   */
+  BEFORE_NEW_DRAWING: "BEFORE_NEW_DRAWING",
+  NEW_DRAWING: "NEW_DRAWING",
+  /**
+   * Fired when the sprite in the editor gets saved in the collection, or
+   * waits for it
+   */
+  DRAWING_STATUS_CHANGED: "DRAWING_STATUS_CHANGED",
   /**
    * Fired when a save action starts
    */

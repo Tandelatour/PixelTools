@@ -12,7 +12,8 @@ import { PopupPreviewController } from "./PopupPreviewController";
 import { PreviewActionsController } from "./PreviewActionsController";
 
 // Preview is a square of PREVIEW_SIZE x PREVIEW_SIZE
-const PREVIEW_SIZE = 200;
+// Keep in sync with .canvas-container-wrapper in toolbox-animated-preview.css
+const PREVIEW_SIZE = 160;
 
 const RENDER_MINIMUM_DELAY = 300;
 

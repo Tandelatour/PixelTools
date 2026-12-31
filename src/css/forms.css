@@ -6,7 +6,7 @@
   box-sizing: border-box;
 
   background: black;
-  border: 1px solid #2e3342;
+  border: 1px solid #392f20;
   border-radius: 2px;
   padding: 3px 10px;
   color: white;
@@ -19,7 +19,7 @@
 }
 
 .textfield[disabled="disabled"] {
-  background: #1d2029;
+  background: #241d14;
 }
 
 .textfield:focus {
@@ -34,7 +34,7 @@
 .button {
   box-sizing: border-box;
   height: 24px;
-  background-color: #424859;
+  background-color: #635138;
   border-style: none;
   border-radius: 2px;
   cursor: pointer;
@@ -65,8 +65,8 @@
 .button[disabled],
 .button[disabled]:hover {
   cursor: default;
-  background-color: #1a1d26;
-  color: #424859;
+  background-color: #211b12;
+  color: #635138;
 }
 
 .import-size-field,

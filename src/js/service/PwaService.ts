@@ -1,6 +1,7 @@
 import { Events } from "@/Events";
 import { I18n } from "@/i18n/I18n";
 import { app } from "@/app";
+import { UserAgent } from "@/utils/UserAgent";
 import { Environment } from "@/utils/Environment";
 import { assertInitialized } from "@/utils/core";
 
@@ -26,6 +27,8 @@ const SHARE_TARGET_PARAM = "share-target";
 
 const CAN_INSTALL_CLASS = "pwa-can-install";
 const STANDALONE_CLASS = "pwa-standalone";
+/** Set once the app can start without a connection. */
+const READY_CLASS = "pwa-ready";
 const OFFLINE_CLASS = "is-offline";
 
 /**
@@ -56,7 +59,7 @@ export class PwaService {
     this.initFileHandling_();
     this.initNetworkStatus_();
 
-    const standalone = this.isStandalone_();
+    const standalone = UserAgent.isInstalledApp();
     document.body.classList.toggle(STANDALONE_CLASS, standalone);
     if (standalone) {
       this.persistStorage_();
@@ -74,19 +77,16 @@ export class PwaService {
     );
   }
 
-  isStandalone_(): boolean {
-    return (
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true
-    );
-  }
-
   registerServiceWorker_(): void {
     const hadController = navigator.serviceWorker.controller !== null;
 
     navigator.serviceWorker.register("sw.js").catch(() => {
       // No service worker on this server (dev or test): online only.
     });
+    // Resolves once every file of the app is on the device.
+    void navigator.serviceWorker.ready.then(() =>
+      document.body.classList.add(READY_CLASS)
+    );
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (hadController) {

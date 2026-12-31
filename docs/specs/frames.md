@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Manage the frames of the animation: the timeline in the left column.
+Manage the frames of the animation: the timeline under the drawing (in a drawer on
+a phone).
 
 ## Behavior
 
@@ -15,14 +16,16 @@ Manage the frames of the animation: the timeline in the left column.
 - `frames.select` Clicking a tile makes it the current frame.
 - `frames.navigate` `up` / `down` select the previous / next frame.
   Nothing happens on the first / last frame (no wrap).
-- `frames.add` The "add new frame" tile at the bottom appends an empty
-  frame at the end of the animation and selects it.
+- `frames.add` The "+" button beside the frames (the tile at the end of
+  the list on a phone) appends an empty frame at the end of the animation and
+  selects it.
 - `frames.add-shortcut` `N` inserts an empty frame after the current one
   and selects it.
-- `frames.duplicate` The tile's clone action, or `shift+N`, inserts a copy
+- `frames.duplicate` The duplicate button beside the frames, the
+  tile's one on a phone, or `shift+N`, inserts a copy
   of the frame after it and selects it.
-- `frames.delete` The tile's delete action removes the frame. Hidden when
-  there is only one frame.
+- `frames.delete` The delete button, placed likewise, removes the frame. It
+  is off when there is only one frame.
 - `frames.delete-selection` Deleting the current frame selects the
   previous one (or the new first frame).
 - `frames.reorder` Dragging a tile by its handle moves the frame. The
@@ -42,8 +45,8 @@ Manage the frames of the animation: the timeline in the left column.
   use the individual duration.
 - `frames.duplicate-duration` A duplicated frame keeps the duration of
   the frame it copies.
-- `frames.overflow` With many frames, the list scrolls, with visual hints
-  at the top and bottom when content overflows.
+- `frames.overflow` With many frames, the list scrolls. The current frame is
+  kept in view.
 - `frames.undo` Every operation above, except selection, is one undo step.
 
 ### Frame ranges
@@ -64,5 +67,5 @@ Manage the frames of the animation: the timeline in the left column.
 
 ## UI and shortcuts
 
-Frames list in the left column. Each frame tile exposes its duration.
+Frames list under the drawing. Each frame tile exposes its duration.
 Shortcuts: `up`, `down`, `N`, `shift+N`. `shift`+click selects a range.

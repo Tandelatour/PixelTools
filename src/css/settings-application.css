@@ -27,11 +27,11 @@
   margin-right: 5px;
   padding: 1px;
   position: relative;
-  border: #2e3342 2px solid;
+  border: #392f20 2px solid;
 }
 
 .background-picker:hover {
-  border-color: #e3e6ed;
+  border-color: #efe9e1;
 }
 
 .background-picker.selected {
@@ -96,9 +96,9 @@
   position: relative;
   width: 34px;
   height: 18px;
-  border: 1px solid #565d70;
+  border: 1px solid #736653;
   border-radius: 10px;
-  background: #2e3342;
+  background: #392f20;
   transition: background-color 0.2s;
 }
 
@@ -110,7 +110,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #d3d7e0;
+  background: #e5dbce;
   transition: transform 0.2s;
 }
 
@@ -172,7 +172,7 @@
 
 .settings-item-grid-size .size-picker-option,
 .settings-item-grid-spacing .size-picker-option {
-  border-color: #2e3342;
+  border-color: #392f20;
 }
 
 .settings-item-grid-size .size-picker-option:not(.selected):hover,
@@ -195,7 +195,7 @@
   width: 20px;
   height: 20px;
   cursor: pointer;
-  border: 2px solid #2e3342;
+  border: 2px solid #392f20;
   margin-right: 2px;
   margin-bottom: 2px;
   box-sizing: border-box;
@@ -206,7 +206,7 @@
 }
 
 .grid-colors-item.selected {
-  border-color: #a78bfa;
+  border-color: #efd28a;
 }
 
 .settings-section-preferences > .settings-title {
@@ -219,7 +219,7 @@
 }
 
 .settings-item-guides {
-  border-top: 1px solid #232734;
+  border-top: 1px solid #2d2419;
   padding-top: 10px;
 }
 

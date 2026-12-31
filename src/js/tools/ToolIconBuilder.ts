@@ -1,3 +1,4 @@
+import { I18n } from "@/i18n/I18n";
 import { Template } from "@/utils/Template";
 import { TooltipFormatter } from "@/utils/TooltipFormatter";
 import type { Tool } from "./Tool";
@@ -17,7 +18,7 @@ export class ToolIconBuilder {
   getTooltipText(tool: Tool): string {
     const descriptors = tool.tooltipDescriptors;
     return TooltipFormatter.format(
-      tool.getHelpText(),
+      I18n.t(tool.getHelpText() ?? ""),
       tool.shortcut,
       descriptors
     );

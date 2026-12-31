@@ -26,15 +26,9 @@ const MAX_SNAPSHOTS_PER_SESSION = 12;
 
 const MAX_SESSIONS = 10;
 
-/** Date of the snapshot whose resume offer was declined. */
-const RESUME_DISMISSED_KEY = "piskel.resume.dismissed";
-
 export class BackupService {
   piskelController: PublicPiskelController;
   lastHash: string;
-  /** The sprite at startup: the resume offer is only for an untouched one. */
-  startHash: string;
-  resumeBanner: HTMLElement | null = null;
   nextSnapshotDate: number;
   backupDatabase: BackupDatabase;
 
@@ -46,7 +40,6 @@ export class BackupService {
     // Immediately store the current when initializing the Service to avoid storing
     // empty sessions.
     this.lastHash = this.getBackupHash_(this.piskelController.getPiskel());
-    this.startHash = this.lastHash;
     this.nextSnapshotDate = -1;
 
     // backupDatabase can be provided for testing purposes.
@@ -56,7 +49,6 @@ export class BackupService {
   init(): void {
     this.backupDatabase.init().then(() => {
       window.setInterval(this.backup.bind(this), BACKUP_INTERVAL);
-      void this.offerResume_();
     });
     // Phones close hidden tabs and apps without warning: back up as soon as
     // the page is hidden, as when switching apps or locking the screen.
@@ -76,112 +68,6 @@ export class BackupService {
       piskel.getHash() +
       JSON.stringify([piskel.frameDurations, piskel.guides, piskel.tags])
     );
-  }
-
-  /**
-   * At startup, offers to reopen the sprite of the previous session, saved
-   * by the backups. Only while the new sprite is untouched, and not again
-   * for a backup whose offer was declined.
-   */
-  async offerResume_(): Promise<void> {
-    let snapshot: Snapshot | null = null;
-    try {
-      snapshot = await this.getPreviousPiskelInfo();
-    } catch {
-      return;
-    }
-    if (
-      !snapshot ||
-      this.isResumeDismissed_(snapshot) ||
-      !this.isUntouched_()
-    ) {
-      return;
-    }
-    this.showResumeBanner_(snapshot);
-  }
-
-  isUntouched_(): boolean {
-    return (
-      this.getBackupHash_(this.piskelController.getPiskel()) === this.startHash
-    );
-  }
-
-  isResumeDismissed_(snapshot: Snapshot): boolean {
-    try {
-      return (
-        localStorage.getItem(RESUME_DISMISSED_KEY) === String(snapshot.date)
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  showResumeBanner_(snapshot: Snapshot): void {
-    const banner = document.createElement("div");
-    banner.className = "resume-banner";
-    banner.setAttribute("role", "dialog");
-    banner.setAttribute("data-test-id", "resume-banner");
-
-    const text = document.createElement("div");
-    text.className = "resume-banner-text";
-    const title = document.createElement("strong");
-    title.textContent = I18n.t("Resume your last drawing?");
-    const details = document.createElement("span");
-    details.className = "resume-banner-details";
-    details.textContent =
-      snapshot.name +
-      " · " +
-      snapshot.width +
-      "×" +
-      snapshot.height +
-      " · " +
-      new Date(snapshot.date).toLocaleString();
-    text.appendChild(title);
-    text.appendChild(details);
-    banner.appendChild(text);
-
-    const resume = document.createElement("button");
-    resume.type = "button";
-    resume.className = "button button-primary";
-    resume.textContent = I18n.t("Resume");
-    resume.setAttribute("data-test-id", "resume-banner-resume");
-    resume.addEventListener("click", () => {
-      this.hideResumeBanner_();
-      if (
-        this.isUntouched_() ||
-        window.confirm(
-          I18n.t("This will erase your current workspace. Continue ?")
-        )
-      ) {
-        void this.load();
-      }
-    });
-    banner.appendChild(resume);
-
-    const dismiss = document.createElement("button");
-    dismiss.type = "button";
-    dismiss.className = "button";
-    dismiss.textContent = I18n.t("Not now");
-    dismiss.setAttribute("data-test-id", "resume-banner-dismiss");
-    dismiss.addEventListener("click", () => {
-      try {
-        localStorage.setItem(RESUME_DISMISSED_KEY, String(snapshot.date));
-      } catch {
-        // Private browsing: the offer comes back next time.
-      }
-      this.hideResumeBanner_();
-    });
-    banner.appendChild(dismiss);
-
-    document.body.appendChild(banner);
-    this.resumeBanner = banner;
-  }
-
-  hideResumeBanner_(): void {
-    if (this.resumeBanner) {
-      this.resumeBanner.remove();
-      this.resumeBanner = null;
-    }
   }
 
   // This is purely exposed for testing, so that backup dates can be set programmatically.
@@ -306,7 +192,7 @@ export class BackupService {
             assertInitialized(
               app.piskelController,
               "piskelController"
-            ).setPiskel(piskel);
+            ).setPiskel(piskel, { newDrawing: "store" });
             resolve();
           }
         );
@@ -324,7 +210,7 @@ export class BackupService {
             assertInitialized(
               app.piskelController,
               "piskelController"
-            ).setPiskel(piskel);
+            ).setPiskel(piskel, { newDrawing: "store" });
             resolve();
           }
         );

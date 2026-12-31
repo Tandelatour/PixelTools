@@ -35,14 +35,8 @@ export class BrowseLocalController extends AbstractDialogController {
     const action = (evt.target as HTMLElement).getAttribute("data-action");
     const name = (evt.target as HTMLElement).getAttribute("data-name");
     if (action === "load") {
-      if (
-        window.confirm(
-          I18n.t("This will erase your current sprite. Continue ?")
-        )
-      ) {
-        assertInitialized(this.service_, "service_").load(String(name));
-        this.closeDialog();
-      }
+      assertInitialized(this.service_, "service_").load(String(name));
+      this.closeDialog();
     } else if (action === "delete") {
       if (
         window.confirm(

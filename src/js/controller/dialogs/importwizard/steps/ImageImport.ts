@@ -204,8 +204,9 @@ export class ImageImport extends AbstractImportStep {
       this.onImageLoaded_.bind(this)
     );
 
-    assertInitialized(this.nextButton, "nextButton").textContent =
-      I18n.t("add as layer");
+    assertInitialized(this.nextButton, "nextButton").textContent = I18n.t(
+      this.mergeData.asNewDrawing ? "Open as a new drawing" : "add as layer"
+    );
   }
 
   onNextClick(): void {
@@ -547,7 +548,7 @@ export class ImageImport extends AbstractImportStep {
       );
     }
     context.lineWidth = 1;
-    context.strokeStyle = "#a78bfa";
+    context.strokeStyle = "#efd28a";
     context.stroke();
     canvas.style.display = "block";
   }
@@ -764,7 +765,7 @@ export class ImageImport extends AbstractImportStep {
       }
 
       context.lineWidth = 1;
-      context.strokeStyle = "#a78bfa";
+      context.strokeStyle = "#efd28a";
       context.stroke();
 
       // Show the canvas

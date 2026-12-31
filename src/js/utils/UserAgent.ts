@@ -34,6 +34,10 @@ export type UserAgentInfo = {
   isSafari: boolean;
   supportedUserAgents: SupportedUserAgent[];
   version: number | undefined;
+  /** An iPad or an iPhone. An iPad says it is a Mac, but has a touch screen. */
+  isAppleTouch(): boolean;
+  /** Opened from its icon on the home screen, not in a browser tab. */
+  isInstalledApp(): boolean;
   isUnsupported(): boolean;
   getDisplayName(): string;
 };
@@ -49,6 +53,20 @@ export const UserAgent: UserAgentInfo = {
   isSafari: isSafari,
   supportedUserAgents: ["isEdge", "isChrome", "isFirefox"],
   version: getVersion(),
+
+  isAppleTouch(): boolean {
+    return (
+      /iPad|iPhone|iPod/.test(ua) ||
+      (UserAgent.isMac && navigator.maxTouchPoints > 1)
+    );
+  },
+
+  isInstalledApp(): boolean {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+  },
 
   isUnsupported(): boolean {
     // Check that none of the supported UAs are set to true.

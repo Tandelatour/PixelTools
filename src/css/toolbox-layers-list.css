@@ -20,7 +20,7 @@
   top: 0.3em;
   right: 0.5em;
 
-  color: #82899d;
+  color: #a1927e;
   font-size: 1.3em;
   cursor: pointer;
 
@@ -52,14 +52,14 @@
   gap: 6px;
   height: 28px;
   padding: 0 7px;
-  border-top: 1px solid #232734;
-  border-bottom: 1px solid #232734;
-  background: #12141a;
+  border-top: 1px solid #2d2419;
+  border-bottom: 1px solid #2d2419;
+  background: #18130c;
   font-size: 11px;
 }
 
 .layers-opacity-toolbar label {
-  color: #b0b6c5;
+  color: #cfbea6;
 }
 
 .selected-layer-opacity-control {
@@ -89,7 +89,7 @@
   display: flex;
   height: 24px;
   line-height: 24px;
-  border-top: 1px solid #232734;
+  border-top: 1px solid #2d2419;
   cursor: pointer;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .layer-item:hover {
-  background: #12141a;
+  background: #18130c;
 }
 
 .layer-item-opacity {
@@ -125,6 +125,6 @@
 
 .current-layer-item,
 .current-layer-item:hover {
-  background: #191c24;
+  background: #211a10;
   color: var(--highlight-color);
 }

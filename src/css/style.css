@@ -1,5 +1,5 @@
 body {
-  background: #0b0c10;
+  background: #0e0b07;
 }
 
 /* Browser fixes */
@@ -76,7 +76,7 @@ body {
 }
 
 .tooltip-descriptor {
-  color: #82899d;
+  color: #a1927e;
 }
 
 .tooltip-descriptor:last-child {
@@ -85,7 +85,7 @@ body {
 
 .tooltip-descriptor-button {
   padding: 2px;
-  border: 1px Solid #3a4053;
+  border: 1px Solid #483b29;
   font-size: 0.8em;
   margin-right: 5px;
   min-width: 35px;

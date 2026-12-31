@@ -79,10 +79,11 @@ export class FileDropperService {
   /**
    * Opens files that come from outside the page: opened with the installed
    * app (file handlers) or shared to it from another app (share target).
-   * A .piskel file replaces the sprite after confirmation, palettes are
-   * saved, and images go to the import wizard, which asks how to use them.
+   * A .piskel file becomes a new drawing, palettes are saved, and images go
+   * to the import wizard, which adds them to the sprite, or makes a new
+   * drawing of them.
    */
-  openFiles(files: File[]): void {
+  openFiles(files: File[], asNewDrawing = false): void {
     const images = files.filter((file) => file.type.indexOf("image") === 0);
     for (const file of files) {
       if (/\.piskel$/i.test(file.name)) {
@@ -102,7 +103,8 @@ export class FileDropperService {
       $.publish(Events.DIALOG_SHOW, {
         dialogId: "import",
         initArgs: {
-          rawFiles: images
+          rawFiles: images,
+          asNewDrawing
         }
       });
     }
@@ -116,11 +118,10 @@ export class FileDropperService {
   }
 
   onPiskelFileLoaded_(piskel: Piskel): void {
-    if (window.confirm(I18n.t(Constants.CONFIRM_OVERWRITE))) {
-      assertInitialized(app.piskelController, "piskelController").setPiskel(
-        piskel
-      );
-    }
+    assertInitialized(app.piskelController, "piskelController").setPiskel(
+      piskel,
+      { newDrawing: "store" }
+    );
   }
 
   onPiskelFileError_(reason: string): void {

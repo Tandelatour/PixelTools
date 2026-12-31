@@ -22,6 +22,21 @@ progress bars.
   names it (Safari or Opera), or shows its full identity for any other
   browser. Browsers based on Chrome count as Chrome, except Opera.
 
+### Layouts
+
+- `editor.workspace` On a computer and a tablet: a bar at the top (home,
+  undo, redo, name, settings), the tools on the left, the frames under the
+  drawing, and the panels on the right in four tabs: Colors, Layers, Motion
+  (transformations and tags) and Pieces. The last tab is remembered.
+- `editor.workspace-portrait` In portrait, up to 1100px wide, the panels go
+  across the bottom, beside the preview.
+- `editor.hide-panels` A button at the right of the tool bar hides the
+  panels, to draw on the whole width. It is remembered.
+- `editor.phone` Up to 700px wide, and on short touch screens, the phone
+  layout applies: tools at the bottom, frames, panels and settings in
+  drawers.
+- `editor.no-hover` No tooltip shows on screens without hover.
+
 ### Sprite presets
 
 Ready-made sizes for a game built on 32px tiles:
@@ -48,11 +63,9 @@ Creature presets also frame the visible size of the creature with guides:
 | Elf | 32×48 | 26×48 | 16 | Body, Clothes, Hair, Details, Outline |
 | Ogre | 64×64 | 56×60 | 32 | Body, Clothes, Hair, Details, Outline |
 
-- `editor.preset-new` The **New…** menu of the header lists the presets
-  with their size. Picking one asks for confirmation, then replaces the
-  sprite with a new one named after the preset, at its size, with its
-  layers and one empty frame. Cancelling keeps the current sprite. The menu
-  goes back to "New…" afterwards.
+- `editor.preset-new` The home screen lists the presets with their size.
+  Picking one starts a new drawing named after the preset, at its size, with
+  its layers and one empty frame.
 - `editor.preset-grid` A sprite created or resized from a preset turns the
   grid on with the preset's spacing. If the grid color is still the
   transparent default, it becomes light gray; a color picked by the user is

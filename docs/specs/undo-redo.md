@@ -24,15 +24,17 @@ Let users experiment freely: any change to the sprite can be undone.
   stays responsive when undo is held down.
 - `undo-redo.memory-only` History is kept in memory only and starts fresh
   on each page load.
-- `undo-redo.load-step` Loading or replacing a sprite (import, restore a
-  backup) and resizing are recorded as a single step, so they can be undone
-  too.
-- `undo-redo.load-step-browser` So is opening a sprite saved in the browser.
+- `undo-redo.load-step` Resizing and importing into the sprite are recorded
+  as a single step.
+- `undo-redo.new-drawing` Opening another drawing starts a new history: undo
+  never leads to another drawing, which is in the collection.
+- `undo-redo.buttons` The undo and redo buttons of the top bar are off when
+  there is nothing to undo or redo.
 - `undo-redo.cap` The number of recorded states is capped; the oldest
   states are dropped first.
 
 ## UI and shortcuts
 
-No UI besides the shortcuts: `ctrl+Z`, `ctrl+Y`, `ctrl+shift+Z`. On
+Buttons in the top bar, and shortcuts: `ctrl+Z`, `ctrl+Y`, `ctrl+shift+Z`. On
 touch screens, a two-finger tap undoes and a three-finger tap redoes (see
 `canvas.touch-tap-undo`).

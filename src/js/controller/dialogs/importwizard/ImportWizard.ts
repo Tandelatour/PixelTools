@@ -49,6 +49,8 @@ const stepDefinitions: Record<string, StepDefinition> = {
 
 export type MergeData = {
   rawFiles: File[];
+  /** The image becomes a drawing of its own, not a layer of the sprite. */
+  asNewDrawing?: boolean;
   mergePiskel: Piskel | null;
   origin: string | null;
   resize: string | null;
@@ -83,11 +85,12 @@ export class ImportWizard extends AbstractDialogController {
     };
   }
 
-  init(initArgs: { rawFiles: File[] }): void {
+  init(initArgs: { rawFiles: File[]; asNewDrawing?: boolean }): void {
     super.init();
 
     // Prepare mergeData  object and wizard steps.
     this.mergeData.rawFiles = initArgs.rawFiles;
+    this.mergeData.asNewDrawing = initArgs.asNewDrawing;
     this.steps = this.createSteps_();
 
     // Start wizard widget.
@@ -202,10 +205,8 @@ export class ImportWizard extends AbstractDialogController {
 
     if (mode === SelectMode.MODES.REPLACE) {
       // Replace the current piskel and close the dialog.
-      if (window.confirm(I18n.t(Constants.CONFIRM_OVERWRITE))) {
-        this.piskelController.setPiskel(piskel);
-        this.closeDialog();
-      }
+      this.piskelController.setPiskel(piskel, { newDrawing: "store" });
+      this.closeDialog();
     } else if (mode === SelectMode.MODES.MERGE) {
       const merge = MergeUtils.merge(
         this.piskelController.getPiskel(),
@@ -235,6 +236,12 @@ export class ImportWizard extends AbstractDialogController {
       this.mergeData.mergePiskel,
       "mergePiskel"
     );
+    if (this.mergeData.asNewDrawing) {
+      this.piskelController.setPiskel(importedPiskel, { newDrawing: "store" });
+      this.closeDialog();
+      return;
+    }
+
     const piskel = this.piskelController.getPiskel();
     const layerIndex = piskel.getLayers().length;
 

@@ -1,5 +1,6 @@
 import { Events } from "@/Events";
 import { app } from "@/app";
+import { I18n } from "@/i18n/I18n";
 import type { JQueryEvent } from "@/lib/jquery-1.8.0";
 import { ToolIconBuilder } from "@/tools/ToolIconBuilder";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
@@ -26,32 +27,33 @@ import { ArrayUtils } from "@/utils/Array";
 import { Dom } from "@/utils/Dom";
 import { assertInitialized } from "@/utils/core";
 
+/**
+ * The tools, by family. The tool column shows one tool per family, the last
+ * one used; the bar over the drawing shows the others of its family.
+ */
+const TOOL_GROUPS: (new () => BaseTool)[][] = [
+  [SimplePen],
+  [Eraser],
+  [PaintBucket, ColorSwap],
+  [Stroke, Rectangle, Circle, PlantShapeTool],
+  [Lighten, PaletteShade, DitheringTool, Blur],
+  [RectangleSelect, LassoSelect, ShapeSelect],
+  [Move],
+  [ColorPicker],
+  [GuideTool]
+];
+
 export class ToolController {
   tools: BaseTool[];
+  /** The tool the column shows for each family. */
+  shownTools_: Set<string> = new Set();
   toolIconBuilder: ToolIconBuilder;
   currentSelectedTool: BaseTool | undefined;
 
   constructor() {
-    this.tools = [
-      new SimplePen(),
-      new PaintBucket(),
-      new ColorSwap(),
-      new Eraser(),
-      new Stroke(),
-      new Rectangle(),
-      new Circle(),
-      new PlantShapeTool(),
-      new Move(),
-      new ShapeSelect(),
-      new RectangleSelect(),
-      new LassoSelect(),
-      new Lighten(),
-      new PaletteShade(),
-      new DitheringTool(),
-      new Blur(),
-      new ColorPicker(),
-      new GuideTool()
-    ];
+    this.tools = TOOL_GROUPS.flatMap((group) =>
+      group.map((Tool) => new Tool())
+    );
 
     this.toolIconBuilder = new ToolIconBuilder();
   }
@@ -70,6 +72,12 @@ export class ToolController {
     const toolSection = Dom.getElement<HTMLElement>("#tool-section");
     toolSection.addEventListener(
       "mousedown",
+      this.onToolIconClicked_.bind(this)
+    );
+
+    // The other tools of the family, in the bar over the drawing.
+    Dom.getElement<HTMLElement>("#tool-options").addEventListener(
+      "click",
       this.onToolIconClicked_.bind(this)
     );
 
@@ -122,7 +130,7 @@ export class ToolController {
     }
 
     const toolElement = Dom.getElement<HTMLElement>(
-      "[data-tool-id=" + tool.toolId + "]"
+      "#tools-container [data-tool-id=" + tool.toolId + "]"
     );
     toolElement.classList.add("selected");
     toolElement.classList.toggle(
@@ -130,7 +138,64 @@ export class ToolController {
       tool instanceof PaletteShade && tool.darkenMode
     );
 
+    this.updateToolOptions_(tool);
+
     $.publish(Events.TOOL_SELECTED, [tool]);
+  }
+
+  /** The name of the tool, its family and the pen size over the drawing. */
+  updateToolOptions_(tool: BaseTool): void {
+    const group = this.getGroup_(tool);
+    const ids = group.map((other) => String(other.toolId));
+    ids.forEach((id) => this.shownTools_.delete(id));
+    this.shownTools_.add(String(tool.toolId));
+    this.updateShownTools_();
+
+    const options = Dom.getElement<HTMLElement>("#tool-options");
+    Dom.getElement<HTMLElement>(".tool-options-name", options).textContent =
+      I18n.t(tool.getHelpText() ?? "");
+    const family = Dom.getElement<HTMLElement>(".tool-options-family", options);
+    family.hidden = group.length < 2;
+    family.innerHTML =
+      group.length < 2
+        ? ""
+        : group
+            .map((other) => this.toolIconBuilder.createIcon(other, "bottom"))
+            .join("");
+    family.querySelectorAll<HTMLElement>("[data-tool-id]").forEach((icon) => {
+      icon.removeAttribute("data-test-id");
+      icon.classList.toggle("selected", icon.dataset.toolId === tool.toolId);
+      icon.classList.toggle(
+        "palette-shade-darken",
+        icon.dataset.toolId === tool.toolId &&
+          tool instanceof PaletteShade &&
+          tool.darkenMode
+      );
+    });
+    options.classList.toggle("no-pen-size", !tool.supportsDynamicPenSize());
+  }
+
+  getGroup_(tool: BaseTool): BaseTool[] {
+    // Some tools extend others: compare the classes themselves.
+    const classes =
+      TOOL_GROUPS.find((group) =>
+        group.some((Tool) => tool.constructor === Tool)
+      ) ?? [];
+    return this.tools.filter((other) =>
+      classes.some((Tool) => other.constructor === Tool)
+    );
+  }
+
+  /** Mark the tools left out of the column (the phone shows them all). */
+  updateShownTools_(): void {
+    document
+      .querySelectorAll<HTMLElement>("#tools-container [data-tool-id]")
+      .forEach((icon) =>
+        icon.classList.toggle(
+          "tool-in-family",
+          !this.shownTools_.has(String(icon.dataset.toolId))
+        )
+      );
   }
 
   /**
@@ -180,6 +245,13 @@ export class ToolController {
     }
     const container = Dom.getElement<HTMLElement>("#tools-container");
     container.innerHTML = html + this.createMirrorModeDom_();
+    if (!this.shownTools_.size) {
+      TOOL_GROUPS.forEach(([First]) => {
+        const tool = this.tools.find((t) => t.constructor === First);
+        this.shownTools_.add(String(tool?.toolId));
+      });
+    }
+    this.updateShownTools_();
     this.updateMirrorModeUi_();
   }
 

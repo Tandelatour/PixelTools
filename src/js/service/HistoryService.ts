@@ -89,6 +89,11 @@ export class HistoryService {
 
   init(): void {
     $.subscribe(Events.PISKEL_SAVE_STATE, this.onSaveStateEvent.bind(this));
+    // Undo never goes back to another drawing: it is in the collection.
+    $.subscribe(Events.BEFORE_NEW_DRAWING, () => {
+      this.stateQueue = [];
+      this.currentIndex = -1;
+    });
 
     const shortcuts = Shortcuts;
     this.shortcutService.registerShortcut(
@@ -160,6 +165,14 @@ export class HistoryService {
 
   undo(): void {
     this.loadState(this.currentIndex - 1);
+  }
+
+  canUndo(): boolean {
+    return this.currentIndex > 0;
+  }
+
+  canRedo(): boolean {
+    return this.currentIndex < this.stateQueue.length - 1;
   }
 
   redo(): void {

@@ -3,6 +3,7 @@ import { I18n } from "@/i18n/I18n";
 import { app } from "@/app";
 import { Dom } from "@/utils/Dom";
 import { Environment } from "@/utils/Environment";
+import { UserAgent } from "@/utils/UserAgent";
 import { assertInitialized } from "@/utils/core";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { AbstractSettingController } from "./AbstractSettingController";
@@ -65,6 +66,10 @@ export class ImportController extends AbstractSettingController {
         "click",
         this.onOpenPiskelClick_
       );
+      if (UserAgent.isAppleTouch()) {
+        // The file picker of the iPad greys out types it doesn't know.
+        this.hiddenOpenPiskelInput?.removeAttribute("accept");
+      }
     }
   }
 
@@ -162,13 +167,7 @@ export class ImportController extends AbstractSettingController {
   }
 
   onRestorePreviousSessionClick_(): void {
-    if (
-      window.confirm(
-        I18n.t("This will erase your current workspace. Continue ?")
-      )
-    ) {
-      assertInitialized(app.backupService, "backupService").load();
-      $.publish(Events.CLOSE_SETTINGS_DRAWER);
-    }
+    assertInitialized(app.backupService, "backupService").load();
+    $.publish(Events.CLOSE_SETTINGS_DRAWER);
   }
 }

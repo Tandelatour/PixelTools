@@ -23,6 +23,7 @@ import { TransformationsController } from "./controller/TransformationsControlle
 import { CharacterLibraryPanelController } from "./controller/CharacterLibraryPanelController";
 import { StudioController } from "./controller/StudioController";
 import { UserWarningController } from "./controller/UserWarningController";
+import { WorkspaceController } from "./controller/WorkspaceController";
 import { DialogsController } from "./controller/dialogs/DialogsController";
 import { PiskelController } from "./controller/piskel/PiskelController";
 import { PublicPiskelController } from "./controller/piskel/PublicPiskelController";
@@ -42,6 +43,7 @@ import { BeforeUnloadService } from "./service/BeforeUnloadService";
 import { ClipboardService } from "./service/ClipboardService";
 import { PwaService } from "./service/PwaService";
 import { CurrentColorsService } from "./service/CurrentColorsService";
+import { DrawingsService } from "./service/DrawingsService";
 import { FileDropperService } from "./service/FileDropperService";
 import { HistoryService } from "./service/HistoryService";
 import { ImportService } from "./service/ImportService";
@@ -83,6 +85,10 @@ import { Deserializer } from "./utils/serialization/Deserializer";
 const REMOVED_PALETTE_IDS = ["__cosyrpg", "__character-2d"];
 
 function initTooltips_(): void {
+  if (window.matchMedia("(hover: none)").matches) {
+    // A tap would leave the tooltip on the screen.
+    return;
+  }
   $("body").tooltip({
     selector: "[rel=tooltip]"
   });
@@ -248,6 +254,11 @@ function init(): void {
   app.characterLibraryPanelController = characterLibraryPanelController;
   characterLibraryPanelController.init();
 
+  // Before the home screen, which lists the collection.
+  const drawingsService = new DrawingsService(piskelController);
+  app.drawingsService = drawingsService;
+  drawingsService.init();
+
   // The home screen, shown over the editor at start.
   const studioController = new StudioController(
     piskelController,
@@ -309,6 +320,9 @@ function init(): void {
   app.headerController = headerController;
   headerController.init();
 
+  const workspaceController = new WorkspaceController();
+  workspaceController.init();
+
   const penSizeService = new PenSizeService();
   app.penSizeService = penSizeService;
   penSizeService.init();
@@ -357,7 +371,7 @@ function init(): void {
       return;
     }
     Deserializer.deserialize(externalPiskel, (piskel: Piskel) => {
-      piskelController.setPiskel(piskel);
+      piskelController.setPiskel(piskel, { newDrawing: "store" });
     });
   });
 
@@ -373,6 +387,7 @@ function init(): void {
   if (
     !Environment.isIntegrationTest() &&
     !MobileLayoutController.isTouchDevice() &&
+    !UserAgent.isAppleTouch() &&
     UserAgent.isUnsupported()
   ) {
     $.publish(Events.DIALOG_SHOW, {

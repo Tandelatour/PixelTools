@@ -64,7 +64,8 @@ export class DesktopStorageService {
           // store save path so we can re-save without opening the save dialog
           piskel.savePath = savePath;
           assertInitialized(app.piskelController, "piskelController").setPiskel(
-            piskel
+            piskel,
+            { newDrawing: "store" }
           );
         },
         function () {}

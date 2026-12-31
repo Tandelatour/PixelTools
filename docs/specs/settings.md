@@ -9,7 +9,7 @@ such as the canvas size.
 
 - `settings.storage` Preferences are saved in this browser
   and are not part of `.piskel` files.
-- `settings.drawers` The Preferences (gear icon) and Resize drawers open
+- `settings.drawers` The Settings and Size sheets of the top bar open
   from the right toolbar. `Escape` or clicking outside closes the open
   drawer.
 - `settings.drawer-toggle` Clicking the icon of the open drawer closes it.
@@ -83,4 +83,4 @@ Three tabs: Misc, Grid and Tile mode.
 
 ## UI and shortcuts
 
-Right toolbar: Preferences (gear icon) and Resize drawers.
+Top bar: Settings and Size sheets.

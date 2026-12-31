@@ -66,15 +66,6 @@ export const openElementInEditor = function (
   entry: LibraryElement,
   entries: LibraryElement[]
 ): boolean {
-  if (
-    !window.confirm(
-      I18n.t(
-        "This will replace your current animation, are you sure you want to continue?"
-      )
-    )
-  ) {
-    return false;
-  }
   const front = REFERENCE_PARTS.map(
     (id) =>
       entries.find((el) => el.id === id) ??
@@ -90,7 +81,9 @@ export const openElementInEditor = function (
       : front
           .map((el) => pieceInView(library, el, view))
           .filter((el): el is LibraryElement => Boolean(el));
-  piskelController.setPiskel(createElementPiskel(entry, references));
+  piskelController.setPiskel(createElementPiskel(entry, references), {
+    newDrawing: "asIs"
+  });
   // The element's layer, above the reference.
   piskelController.setCurrentLayerIndex(1);
   service.opened = { category: entry.category, name: entry.name };

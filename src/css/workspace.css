@@ -1,0 +1,1374 @@
+/**
+ * The editor on a tablet and a computer, active when MobileLayoutController
+ * puts .workspace-layout on the body.
+ *
+ * Landscape: top bar; tools | drawing over its frames | panels.
+ * Portrait: top bar; tools | drawing over its frames; panels across the
+ * bottom, so that the drawing keeps the whole width.
+ */
+
+:root {
+  --topbar-height: 48px;
+  --rail-width: 60px;
+  --panel-width: 272px;
+}
+
+.workspace-layout,
+.workspace-layout button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.workspace-layout {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+.workspace-layout .drawing-canvas-container {
+  touch-action: none;
+}
+
+.mobile-layout .topbar,
+.mobile-layout .tool-options,
+.mobile-layout .timeline-actions,
+.mobile-layout .panel-tabs {
+  display: none;
+}
+
+/* Top bar */
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  height: var(--topbar-height);
+  padding: var(--safe-top) 8px 0;
+  background: linear-gradient(#120d08, var(--ui-bg));
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.topbar button,
+.tool-options button,
+.timeline-actions button {
+  border: 0;
+  background-color: transparent;
+  color: var(--ui-mute);
+  cursor: pointer;
+}
+
+.topbar-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px 0 4px;
+  font: 500 12px / 1 var(--font-caps);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.topbar button:hover,
+.topbar button:active {
+  color: var(--gold-light);
+}
+
+/* The sword of tanlatour.fr, in its circle. */
+.seal {
+  position: relative;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  margin: 0 6px;
+  border: 1px solid rgba(239, 230, 214, 0.7);
+  border-radius: 50%;
+}
+
+.seal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 39px;
+  transform: translate(-50%, -58%);
+  background: url(../img/sword.svg) center / contain no-repeat;
+  filter: invert(1) sepia(0.5) brightness(0.95);
+}
+
+.topbar-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.topbar-button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 12px;
+  /* The settings are fixed over the right end. */
+  margin-right: 440px;
+}
+
+.topbar .piskel-name {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ui-ink);
+  font: italic 500 21px / 44px var(--font-italic);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar .piskel-name[hidden] {
+  display: none;
+}
+
+.edit-in-place {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 280px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  outline: 0;
+  background: #000;
+  color: var(--ui-ink);
+  /* Under 16px, Safari zooms the page on the field. */
+  font: 400 16px / 1 var(--ui-font);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.drawing-status {
+  flex: none;
+  color: #8c7d66;
+  font: 400 11px / 1 var(--font-mono);
+}
+
+.drawing-status[data-status="failed"] {
+  color: #ff8f78;
+}
+
+/* Settings: words at the right end of the top bar, each opening a sheet. */
+
+.workspace-layout .right-sticky-section.sticky-section {
+  top: var(--safe-top);
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: var(--topbar-height);
+  z-index: 1100;
+  transition: none;
+}
+
+.workspace-layout .right-sticky-section .sticky-section-wrap {
+  display: block;
+}
+
+.workspace-layout .right-sticky-section .vertical-centerer {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.workspace-layout .right-sticky-section .tool-icon {
+  float: none;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  background: none;
+}
+
+.workspace-layout .setting-label {
+  color: var(--ui-mute);
+  font: 500 12px / 1 var(--font-caps);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace-layout .tool-icon:hover .setting-label,
+.workspace-layout .has-expanded-drawer .setting-label {
+  color: var(--gold-light);
+}
+
+.workspace-layout .has-expanded-drawer::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.workspace-layout .right-sticky-section .tool-icon[data-setting="export"] {
+  height: 34px;
+  margin: 0 8px;
+  background: var(--gold-light);
+}
+
+.workspace-layout [data-setting="export"] .setting-label,
+.workspace-layout .tool-icon:hover [data-setting="export"].setting-label {
+  color: #080604;
+  font-weight: 600;
+}
+
+.workspace-layout .has-expanded-drawer[data-setting="export"]::after {
+  bottom: -8px;
+}
+
+.workspace-layout .right-sticky-section .drawer {
+  position: fixed;
+  top: calc(var(--topbar-height) + var(--safe-top) + 6px);
+  right: 8px;
+  display: none;
+  height: auto;
+}
+
+.workspace-layout .right-sticky-section.expanded .drawer {
+  display: block;
+}
+
+.workspace-layout .drawer-content {
+  box-sizing: border-box;
+  width: 320px;
+  height: auto;
+  max-height: calc(100vh - var(--topbar-height) - var(--safe-top) - 24px);
+  max-height: calc(100dvh - var(--topbar-height) - var(--safe-top) - 24px);
+  overflow-y: auto;
+  padding: 4px 0 12px;
+  border: 1px solid var(--ui-line-strong);
+  background: #100c08;
+}
+
+/* The page under the top bar */
+
+.workspace-layout .main-wrapper {
+  top: calc(var(--topbar-height) + var(--safe-top) + 1px);
+  bottom: 0;
+  display: grid;
+  grid-template:
+    "tools options panel" 45px
+    "tools canvas panel" minmax(0, 1fr)
+    "tools frames panel" auto
+    / var(--rail-width) minmax(0, 1fr) var(--panel-width);
+}
+
+.workspace-layout .column-wrapper {
+  display: contents;
+}
+
+/* Tool column */
+
+.workspace-layout .left-sticky-section.sticky-section {
+  position: relative;
+  grid-area: tools;
+  max-width: none;
+  min-height: 0;
+  padding-bottom: var(--safe-bottom);
+  border-right: 1px solid var(--ui-line);
+  overflow-y: auto;
+  scrollbar-width: none;
+  z-index: 2;
+}
+
+.workspace-layout .left-sticky-section .sticky-section-wrap,
+.workspace-layout .left-sticky-section .vertical-centerer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: auto;
+}
+
+.workspace-layout .left-sticky-section .vertical-centerer {
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.workspace-layout #tools-container {
+  float: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.workspace-layout #tools-container .tool-in-family {
+  display: none;
+}
+
+/* A tool with a family: a small gold corner. */
+.workspace-layout .tool-icon {
+  opacity: 0.82;
+}
+
+.workspace-layout .tool-icon:hover,
+.workspace-layout .tool-icon.selected {
+  opacity: 1;
+}
+
+/* The two colors, half covering each other, and their swap. */
+.workspace-layout .palette-wrapper {
+  float: none;
+  position: relative;
+  width: 54px;
+  height: 92px;
+  margin: 0;
+}
+
+.workspace-layout .palette-wrapper .tool-color-picker {
+  position: absolute;
+  margin: 0;
+  opacity: 1;
+}
+
+.workspace-layout .palette-wrapper .sp-replacer {
+  display: block;
+  width: 38px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 0;
+  background: var(--ui-bg);
+}
+
+.workspace-layout .palette-wrapper .sp-preview {
+  width: 100%;
+  height: 100%;
+}
+
+.workspace-layout .palette-wrapper .tool-color-picker:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+
+.workspace-layout .palette-wrapper .tool-color-picker:nth-child(2) {
+  top: 24px;
+  left: 16px;
+}
+
+.workspace-layout .swap-colors-button {
+  position: absolute;
+  top: 66px;
+  left: 12px;
+  opacity: 0.8;
+}
+
+/* A target as wide as a finger around the small arrow. */
+.workspace-layout .swap-colors-button::after {
+  content: "";
+  position: absolute;
+  inset: -2px -13px -10px;
+}
+
+/* Bar over the drawing: the tool, its family, the pen size. */
+
+.tool-options {
+  grid-area: options;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 0 0 0 14px;
+  border-bottom: 1px solid var(--ui-line);
+  overflow: hidden;
+}
+
+.tool-options-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-ink);
+  font: 500 11px / 1.2 var(--font-caps);
+  letter-spacing: 0.1em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tool-options-family {
+  flex: none;
+  display: flex;
+  height: 44px;
+  align-items: center;
+}
+
+.tool-options-family[hidden],
+.no-pen-size .tool-options-size {
+  display: none;
+}
+
+.tool-options .tool-icon {
+  margin: 0;
+  transform: scale(0.88);
+}
+
+.tool-options-size {
+  flex: none;
+}
+
+.workspace-layout .pen-size-container {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+}
+
+.workspace-layout .pen-size-row {
+  display: flex;
+  margin: 0;
+}
+
+/* The targets are bigger than the marks they show. */
+.workspace-layout .pen-size-option {
+  float: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.workspace-layout .pen-size-option::before {
+  width: var(--mark);
+  height: var(--mark);
+  background-color: #a3947d;
+}
+
+.workspace-layout .pen-size-option.selected {
+  background: var(--brackets);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  padding: 7px 2px;
+}
+
+.workspace-layout .pen-size-square [data-size="1"] {
+  --mark: 4px;
+}
+.workspace-layout .pen-size-square [data-size="2"] {
+  --mark: 7px;
+}
+.workspace-layout .pen-size-square [data-size="3"] {
+  --mark: 10px;
+}
+.workspace-layout .pen-size-square [data-size="4"] {
+  --mark: 13px;
+}
+.workspace-layout .pen-size-round [data-size="3"] {
+  --mark: 7px;
+}
+.workspace-layout .pen-size-round [data-size="5"] {
+  --mark: 10px;
+}
+.workspace-layout .pen-size-round [data-size="8"] {
+  --mark: 14px;
+}
+.workspace-layout .pen-size-round [data-size="12"] {
+  --mark: 18px;
+}
+
+.workspace-layout .cursor-coordinates {
+  flex: 1 1 0;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #8c7d66;
+  font: 400 11px / 1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.workspace-layout .cursor-coordinates .frame-info {
+  display: none;
+}
+
+.tool-options [data-workspace-action="panel"][aria-pressed="true"] {
+  color: var(--gold-light);
+}
+
+/* Drawing */
+
+.workspace-layout .main-column {
+  grid-area: canvas;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+  background: #14110d;
+}
+
+.workspace-layout .drawing-canvas-container {
+  position: absolute;
+  inset: 0;
+}
+
+.workspace-layout .plant-shape-picker {
+  left: 8px;
+}
+
+.workspace-layout .mobile-zoom-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
+  display: flex;
+  border: 1px solid var(--ui-line);
+  background: rgba(8, 6, 4, 0.82);
+  touch-action: none;
+}
+
+.workspace-layout .mobile-zoom-button {
+  width: 44px;
+  height: 40px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-mute);
+  font: 400 22px / 1 var(--ui-font);
+}
+
+.workspace-layout .mobile-zoom-button:active,
+.workspace-layout .mobile-zoom-button.active {
+  background: rgba(201, 155, 66, 0.22);
+  color: var(--gold-light);
+}
+
+.workspace-layout .mobile-zoom-button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+
+/* Frames: a row under the drawing. */
+
+.workspace-layout .left-column {
+  grid-area: frames;
+  display: flex;
+  align-items: stretch;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0 0 var(--safe-bottom);
+  border-top: 1px solid var(--ui-line);
+}
+
+.timeline-actions {
+  flex: none;
+  display: grid;
+  grid-template: "title title count" 24px "add clone delete" 48px / 44px 44px 44px;
+  align-content: center;
+  gap: 0 2px;
+  padding: 4px 8px;
+  border-right: 1px solid var(--ui-line);
+  text-align: left;
+}
+
+.timeline-title {
+  grid-area: title;
+  align-self: center;
+  color: var(--gold-light);
+  font: 500 11px / 1 var(--font-caps);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.timeline-count {
+  grid-area: count;
+  align-self: center;
+  justify-self: end;
+  color: #8c7d66;
+  font: 400 11px / 1 var(--font-mono);
+}
+
+.timeline-actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  font-size: 17px;
+}
+
+.timeline-actions svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+
+.timeline-actions button:not(:disabled):hover {
+  color: var(--gold-light);
+}
+
+.timeline-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.workspace-layout .preview-list-wrapper {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+}
+
+.workspace-layout .preview-list-scroller {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+.workspace-layout .preview-list {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  padding: 8px 10px;
+}
+
+.workspace-layout .top-overflow,
+.workspace-layout .bottom-overflow {
+  display: none;
+}
+
+.workspace-layout .preview-tile {
+  flex: none;
+  margin: 0;
+  border-width: 2px;
+  border-color: transparent;
+  background: var(--ui-panel-2);
+}
+
+.workspace-layout .preview-tile.selected {
+  border-color: var(--gold-light);
+}
+
+.workspace-layout .preview-tile.selected::after {
+  display: none;
+}
+
+.workspace-layout .preview-tile .delete-frame-action,
+.workspace-layout .preview-tile .duplicate-frame-action {
+  display: none !important;
+}
+
+.workspace-layout .preview-tile .tile-overlay.tile-count {
+  width: 24px;
+  height: 22px;
+  background: rgba(8, 6, 4, 0.7);
+  color: var(--ui-mute);
+  font: 400 12px / 22px var(--font-mono);
+}
+
+.workspace-layout .preview-tile .tile-overlay.tile-count.toggled {
+  background: rgba(8, 6, 4, 0.7);
+  color: var(--gold-light);
+}
+
+.workspace-layout .preview-tile .tile-overlay.dnd-action {
+  bottom: 28px;
+}
+
+.workspace-layout .preview-tile.selected .dnd-action {
+  opacity: 1;
+}
+
+.workspace-layout .add-frame-action {
+  display: none;
+}
+
+.workspace-layout .frame-range-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 10px 0;
+}
+
+.workspace-layout .frame-range-bar[hidden] {
+  display: none;
+}
+
+.workspace-layout .frame-range-label {
+  margin: 0;
+}
+
+/* Panels */
+
+.workspace-layout .right-column {
+  grid-area: panel;
+  width: auto !important;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border-left: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+  overflow: hidden;
+}
+
+.workspace-layout .preview-container {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  background: transparent !important;
+}
+
+.workspace-layout .preview-container > div:nth-child(1) {
+  flex: none;
+  margin: 0;
+}
+
+.workspace-layout .preview-container > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  text-align: left;
+}
+
+.workspace-layout .preview-container > div:nth-child(3) {
+  display: none;
+}
+
+.workspace-layout .preview-toggle-onion-skin {
+  display: grid;
+  place-items: center;
+  float: none;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ui-line);
+  color: var(--ui-mute);
+}
+
+.workspace-layout .preview-toggle-onion-skin-enabled {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.workspace-layout .display-fps {
+  float: none;
+  color: var(--ui-mute);
+  font: 400 12px / 20px var(--font-mono);
+}
+
+.workspace-layout .range-fps {
+  width: 100%;
+}
+
+.panel-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.panel-tab-button {
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-mute);
+  font: 500 11px / 1 var(--font-caps);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.panel-tab-button[aria-selected="true"] {
+  color: var(--gold-light);
+}
+
+.panel-tab-button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.panel {
+  display: contents;
+}
+
+.workspace-layout .panel {
+  display: none;
+}
+
+.workspace-layout .panel.active {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--safe-bottom);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.workspace-layout .panel .toolbox-container {
+  flex: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.workspace-layout .panel .toolbox-container + .toolbox-container {
+  border-top: 1px solid var(--ui-line);
+}
+
+/* The tab already says it. */
+.workspace-layout .palettes-title,
+.workspace-layout .character-library-panel-title {
+  display: none;
+}
+
+.workspace-layout .character-library-panel .character-library-panel-body {
+  display: flex;
+  border: 0;
+  background: transparent;
+}
+
+.workspace-layout .panel .toolbox-buttons {
+  height: auto;
+  padding: 6px;
+  gap: 4px;
+  background: transparent;
+}
+
+.workspace-layout .panel .toolbox-buttons .button {
+  height: 40px;
+  border: 1px solid var(--ui-line);
+  background-color: transparent;
+  color: var(--ui-mute);
+  font-size: 14px;
+}
+
+.workspace-layout .panel .toolbox-buttons .button:hover {
+  color: var(--gold-light);
+}
+
+.workspace-layout .panel .toolbox-buttons .palettes-list-select {
+  flex-grow: 5;
+  color: var(--ui-ink);
+  font-size: 13px;
+}
+
+/* Colors: the panel scrolls, not the palette in it. */
+
+.workspace-layout [data-panel="colors"] .palettes-list-container {
+  flex: 1 0 auto;
+}
+
+.workspace-layout .palettes-list-colors {
+  flex: 1;
+  height: auto;
+  max-height: none;
+  padding: 2px 4px;
+  overflow: visible;
+}
+
+.workspace-layout .palettes-list-ramp {
+  gap: 2px;
+  margin: 0;
+  padding: 1px;
+}
+
+.workspace-layout .palettes-list-color {
+  height: 32px;
+}
+
+/* The digits of the keyboard shortcuts hide the colors, and an iPad has no
+   use for them. */
+.workspace-layout .palettes-list-color::after {
+  display: none;
+}
+
+.workspace-layout .palettes-list-primary-color {
+  outline: 2px solid var(--gold-light);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 3px #080604;
+  z-index: 1;
+}
+
+.workspace-layout .palettes-list-primary-color div {
+  margin: 3px;
+  height: calc(100% - 6px);
+}
+
+.workspace-layout .palettes-list-primary-color::before {
+  display: none;
+}
+
+.workspace-layout .palettes-list-convert {
+  position: sticky;
+  bottom: 0;
+  padding: 6px;
+  background: var(--ui-panel);
+}
+
+.workspace-layout .palettes-list-convert-toggle {
+  height: 38px;
+  border: 1px solid var(--ui-line);
+  background: transparent;
+  color: var(--ui-mute);
+  font-size: 13px;
+}
+
+/* Layers */
+
+.workspace-layout .layers-title {
+  padding-right: 48px;
+}
+
+.workspace-layout .layers-toggle-preview {
+  top: 0;
+  right: 4px;
+  width: 44px;
+  font-size: 20px;
+  line-height: 36px;
+  text-align: center;
+}
+
+.workspace-layout .layers-list {
+  max-height: none;
+  font-size: 14px;
+}
+
+.workspace-layout .layers-opacity-toolbar {
+  height: 40px;
+  background: transparent;
+  border-bottom: 0;
+  font-size: 12px;
+}
+
+.workspace-layout .layer-item {
+  height: 42px;
+  margin: 0;
+  line-height: 42px;
+}
+
+.workspace-layout .current-layer-item {
+  background: rgba(201, 155, 66, 0.12);
+  box-shadow: inset 2px 0 var(--gold-light);
+}
+
+.workspace-layout .layer-item-opacity,
+.workspace-layout .layer-item-lock {
+  min-width: 26px;
+  text-align: center;
+}
+
+.workspace-layout .layer-name-input {
+  height: 34px;
+  margin: 4px;
+  font-size: 16px;
+}
+
+/* Frames and transformations */
+
+.workspace-layout .transformations-container .tools-wrapper {
+  float: none;
+  height: auto;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0 8px 8px;
+}
+
+.workspace-layout .transformations-show-more-link {
+  display: none;
+}
+
+.workspace-layout .tags-toolbar {
+  border: 0;
+  background: transparent;
+}
+
+.workspace-layout .tags-add-button,
+.workspace-layout .tags-preview-select {
+  height: 38px;
+}
+
+.workspace-layout .tags-list {
+  max-height: none;
+}
+
+.workspace-layout .tag-play-button,
+.workspace-layout .tag-delete-button,
+.workspace-layout .tag-color {
+  width: 36px;
+  height: 36px;
+}
+
+.workspace-layout .tag-name-input,
+.workspace-layout .tag-frame-input,
+.workspace-layout .tag-direction-select {
+  height: 36px;
+}
+
+/* Touch: fields big enough for a finger, and that don't zoom the page. */
+@media (pointer: coarse) {
+  .workspace-layout .textfield,
+  .workspace-layout .tag-name-input,
+  .workspace-layout .tag-frame-input {
+    font-size: 16px;
+  }
+
+  .workspace-layout .settings-section {
+    font-size: 14px;
+  }
+
+  .workspace-layout .settings-section .textfield,
+  .workspace-layout .settings-section .button {
+    min-height: 38px;
+  }
+
+  .workspace-layout .settings-section .tab-item {
+    padding: 12px 10px;
+  }
+
+  .workspace-layout .cheatsheet-link,
+  .workspace-layout .open-popup-preview-button {
+    display: none;
+  }
+
+  /* No hover to reveal them. */
+  .workspace-layout .preview-contextual-actions {
+    opacity: 0.75;
+  }
+}
+
+.workspace-layout .cheatsheet-link {
+  left: 7px;
+  z-index: 3;
+}
+
+/* The drawing alone, on demand. */
+
+.workspace-layout.panel-hidden .right-column {
+  display: none;
+}
+
+.workspace-layout.panel-hidden .main-wrapper {
+  grid-template-columns: var(--rail-width) minmax(0, 1fr) 0;
+}
+
+/* Portrait: the panels go under the drawing, side by side. */
+
+@media (orientation: portrait) and (max-width: 1100px) {
+  .workspace-layout .main-wrapper,
+  .workspace-layout.panel-hidden .main-wrapper {
+    grid-template:
+      "tools options" 45px
+      "tools canvas" minmax(0, 1fr)
+      "tools frames" auto
+      "panel panel" 280px
+      / var(--rail-width) minmax(0, 1fr);
+  }
+
+  .workspace-layout .right-column {
+    display: grid;
+    grid-template: "preview tabs" 45px "preview panel" minmax(0, 1fr) / 184px minmax(
+        0,
+        1fr
+      );
+    border-top: 1px solid var(--ui-line);
+    border-left: 0;
+  }
+
+  .workspace-layout .preview-container {
+    grid-area: preview;
+    flex-direction: column;
+    border-right: 1px solid var(--ui-line);
+    border-bottom: 0;
+  }
+
+  .workspace-layout .preview-container > div:nth-child(2) {
+    display: grid;
+    grid-template: "onion fps" 20px "onion range" 26px / 44px 1fr;
+    gap: 0 10px;
+  }
+
+  .workspace-layout .preview-toggle-onion-skin {
+    grid-area: onion;
+  }
+
+  .workspace-layout .panel-tabs {
+    grid-area: tabs;
+  }
+
+  .workspace-layout .panel.active {
+    grid-area: panel;
+  }
+
+  .workspace-layout .palettes-list-colors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 2px 8px;
+  }
+
+  .workspace-layout .palettes-list-no-colors {
+    grid-column: 1 / -1;
+  }
+
+  .workspace-layout .palettes-list-color {
+    height: 30px;
+  }
+
+  .topbar-label {
+    display: none;
+  }
+
+  .topbar-home {
+    padding-right: 4px;
+  }
+
+  .topbar-title {
+    margin-right: 420px;
+    padding: 0 6px;
+  }
+
+  .workspace-layout .right-sticky-section .tool-icon {
+    padding: 0 8px;
+  }
+
+  .tool-options-name {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 790px) {
+  .drawing-status {
+    display: none;
+  }
+}
+
+/* Messages: a quiet line at the bottom. */
+
+.user-message {
+  right: 50%;
+  bottom: calc(18px + var(--safe-bottom));
+  max-width: min(440px, calc(100vw - 40px));
+  padding: 12px 44px 12px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: #100c08;
+  color: var(--ui-ink);
+  font: 400 14px / 1.4 var(--ui-font);
+  transform: translateX(50%);
+  box-shadow: 0 12px 32px -8px #000;
+}
+
+.user-message .close {
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 100%;
+  color: var(--gold-light);
+}
+
+/* Phone: the same clothes on its own layout. */
+
+.mobile-layout .mobile-toolbar,
+.mobile-layout .mobile-color-strip,
+.mobile-layout .mobile-tools-toggle,
+.mobile-layout .left-sticky-section.sticky-section {
+  background: #0d0a07;
+  border-color: var(--ui-line);
+}
+
+.mobile-layout .mobile-tools-toggle {
+  box-shadow: -10px 0 10px -4px #0d0a07;
+}
+
+.mobile-toolbar-button {
+  border-radius: 0;
+  color: var(--ui-mute);
+  font: 500 12px / 1 var(--font-caps);
+  letter-spacing: 0.04em;
+}
+
+.mobile-color-ramp,
+.mobile-layout .mobile-tip:not([hidden]),
+.mobile-tip-close {
+  border-radius: 0;
+}
+
+.mobile-layout .mobile-zoom-controls {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
+  background: rgba(8, 6, 4, 0.82);
+}
+
+.mobile-layout .mobile-zoom-button {
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-mute);
+}
+
+.mobile-layout .mobile-zoom-button.active {
+  background: rgba(201, 155, 66, 0.22);
+  color: var(--gold-light);
+}
+
+/* Sheets and dialogs: titles in small capitals, thin gold borders. */
+
+.settings-title,
+.dialog-head {
+  font-family: var(--font-caps);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.settings-title {
+  color: var(--gold-light);
+}
+
+.settings-section {
+  font-weight: 400;
+  color: var(--ui-ink);
+}
+
+.settings-section .button:not(.button-primary),
+.panel .button:not(.button-primary) {
+  border: 1px solid var(--ui-line-strong);
+  background-color: transparent;
+  color: var(--ui-ink);
+}
+
+.settings-section .button:not(.button-primary):hover,
+.panel .button:not(.button-primary):hover {
+  color: var(--gold-light);
+}
+
+.resize-presets .resize-preset-button.selected {
+  background-color: rgba(201, 155, 66, 0.2);
+  color: var(--gold-light);
+}
+
+.button-glyph {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.layer-item-lock {
+  filter: grayscale(1);
+}
+
+.topbar-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.settings-section select {
+  height: 30px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+}
+
+@media (max-width: 480px) {
+  .mobile-toolbar .studio-home-button .mobile-toolbar-label {
+    display: none;
+  }
+}
+
+.settings-section .export-panel-row .button {
+  flex: none;
+  width: auto;
+}
+
+#dialog-container {
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: #100c08;
+}
+
+.dialog-head {
+  background: transparent;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--gold-light);
+  font-size: 16px;
+  line-height: 25px;
+  text-transform: uppercase;
+}
+
+.dialog-close {
+  width: 45px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--ui-font);
+  font-size: 18px;
+}
+
+.import-step-container {
+  background: transparent;
+}
+
+.workspace-layout #dialog-container.import {
+  width: 660px;
+  height: 500px;
+  margin-left: -330px;
+  margin-top: -250px;
+}
+
+.workspace-layout .import .dialog-content {
+  overflow-y: auto;
+}
+
+.workspace-layout .import-subsection .dialog-section-title {
+  width: 120px;
+}
+
+.dialog-content {
+  top: 52px;
+}

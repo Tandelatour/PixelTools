@@ -61,7 +61,8 @@ export class LocalStorageService {
       JSON.parse(String(piskelString)),
       function (piskel: Piskel) {
         assertInitialized(app.piskelController, "piskelController").setPiskel(
-          piskel
+          piskel,
+          { newDrawing: "store" }
         );
       }
     );

@@ -11,14 +11,31 @@ character library.
 ### Home screen
 
 - `studio.home-at-start` The home screen opens over the editor at start
-  (not in integration tests). It offers three tiles: "Draw", "Create a
-  character" and "Library".
-- `studio.draw` "Draw" closes the home screen and shows the editor, with
-  the sprite as it was.
-- `studio.library` "Library" closes the home screen and opens the
+  (not in integration tests).
+- `studio.resume` The plate at the top shows the drawing of the editor, or
+  the last one changed, and opens it. Without any drawing, it opens the
+  editor on a blank page.
+- `studio.new-drawing` "New drawing" starts from a preset (see
+  `editor.preset-new`) or from a size, up to 1024×1024. The drawing that
+  was open stays in the collection: nothing is asked.
+- `studio.open-file` "Open a picture or a file" opens a `.piskel` file as a
+  new drawing. A picture goes through the import wizard, and becomes a new
+  drawing too.
+- `studio.collection` The collection lists every drawing of this device,
+  the last changed first, with its first frame, name, size, number of
+  frames and date (see [save-and-storage.md](save-and-storage.md)). A
+  drawing opens with a tap; it can be renamed in place, copied, or deleted
+  after confirmation.
+- `studio.backup` "Back up everything" and "Restore a backup" are at the
+  bottom (see `save-and-storage.full-backup`), with a line telling when the
+  app is ready to work offline. On an iPad or iPhone, in the browser, a
+  line explains how to install it.
+- `studio.workshops` Three workshops follow: "Characters" (the creator),
+  "Pieces" (the character library) and "World" (the decor library).
+- `studio.library` "Pieces" closes the home screen and opens the
   character library window.
-- `studio.home-button` The "Home" button, in the header and in the phone
-  toolbar, opens the home screen again.
+- `studio.home-button` The "Collection" button, in the top bar and in the phone
+  toolbar, saves the drawing and opens the home screen again.
 - `studio.escape` Escape goes from the creator back to the home screen,
   and from the home screen to the editor.
 - `studio.home-preview` The creator tile shows the last character made.
@@ -94,8 +111,8 @@ character library.
   missing from the library goes back to the default choice.
   A character kept with the former man or woman body gets the masculine
   or feminine silhouette, and its chest if it was a woman.
-- `studio.creator-open` "Open in the editor", after the same confirmation
-  as a new sprite, replaces the sprite with the character: 8 frames of
+- `studio.creator-open` "Open in the editor" makes a new drawing of
+  the character: 8 frames of
   32×48 in the chosen direction, or 32 with "The 4 directions" (front,
   left, right, back: the rows of a game's sprite sheet), one layer per
   piece, named like "Corps – Normal masculin" or "Yeux – Ronds", bottom

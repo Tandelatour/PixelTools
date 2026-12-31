@@ -5,7 +5,7 @@ body {
   margin: 0;
   overflow: hidden;
   cursor: default;
-  font-family: Arial;
+  font-family: Manrope, system-ui, Arial, sans-serif;
   font-size: 11px;
   line-height: 1.1;
   -webkit-touch-callout: none;
@@ -27,7 +27,7 @@ li {
 button,
 input,
 input[type="submit"] {
-  font-family: Arial;
+  font-family: Manrope, system-ui, Arial, sans-serif;
 }
 
 /* IE11 applies a big default margin for range inputs */
@@ -43,7 +43,7 @@ input[type="range"] {
 
 ::-webkit-scrollbar-thumb {
   border-radius: 2px;
-  background-color: #424859;
+  background-color: #635138;
 }
 
 ::-webkit-scrollbar-track {

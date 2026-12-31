@@ -40,7 +40,11 @@ Piskel supports the following browsers:
 
 ### Mobile/Tablets
 
-Screens up to 820px wide (and short touch screens in landscape) get a mobile layout:
+Tablets and computers share one layout, with the panels on the right in landscape and
+across the bottom in portrait. A stylus draws at once, and once it has been used a finger
+only moves the view.
+
+Screens up to 700px wide (and short touch screens in landscape) get a mobile layout:
 a top bar (frames, undo, redo, layers, menu), the drawing tools in a scrollable bottom bar,
 and the frames, side panels and settings in drawers. On the canvas, one finger draws and
 two fingers pinch to zoom and pan.

@@ -24,7 +24,7 @@
 
 .transformations-show-more-link {
   position: absolute;
-  color: #82899d;
+  color: #a1927e;
   right: 10px;
   font-weight: normal;
   cursor: pointer;
@@ -36,5 +36,5 @@
 }
 
 .show-more .transformations-show-more-link {
-  color: #a78bfa;
+  color: #efd28a;
 }

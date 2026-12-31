@@ -3,9 +3,9 @@
   align-items: center;
   gap: 6px;
   padding: 5px;
-  border-top: 1px solid #424859;
-  border-bottom: 1px solid #12141a;
-  background: #14161d;
+  border-top: 1px solid #635138;
+  border-bottom: 1px solid #18130c;
+  background: #1a150d;
   font-size: 12px;
 }
 
@@ -22,7 +22,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  color: #b0b6c5;
+  color: #cfbea6;
 }
 
 .tags-preview-select {
@@ -30,9 +30,9 @@
   min-width: 0;
   height: 26px;
   color: white;
-  background: #1f2330;
-  border: 1px solid #2e3342;
-  border-radius: 2px;
+  background: #282117;
+  border: 1px solid #392f20;
+  border-radius: 0;
   font-size: 12px;
 }
 
@@ -46,12 +46,12 @@
 
 .tags-list-item {
   padding: 5px;
-  border-bottom: 1px solid #191c24;
+  border-bottom: 1px solid #211a10;
   font-size: 12px;
 }
 
 .tags-list-item.previewing {
-  background: rgba(167, 139, 250, 0.12);
+  background: rgba(201, 155, 66, 0.12);
 }
 
 .tag-header,
@@ -64,7 +64,7 @@
 .tag-details {
   margin-top: 4px;
   padding-left: 24px;
-  color: #b0b6c5;
+  color: #cfbea6;
 }
 
 .tag-color {
@@ -72,8 +72,8 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid #07080b;
-  border-radius: 3px;
+  border: 1px solid #0a0805;
+  border-radius: 0;
   cursor: pointer;
 }
 
@@ -83,9 +83,9 @@
   height: 22px;
   padding: 0 4px;
   color: white;
-  background: #181b23;
-  border: 1px solid #2e3342;
-  border-radius: 2px;
+  background: #201910;
+  border: 1px solid #392f20;
+  border-radius: 0;
   font-size: 12px;
 }
 
@@ -94,9 +94,9 @@
   height: 22px;
   padding: 0 2px;
   color: white;
-  background: #181b23;
-  border: 1px solid #2e3342;
-  border-radius: 2px;
+  background: #201910;
+  border: 1px solid #392f20;
+  border-radius: 0;
   font-size: 12px;
   text-align: center;
 }
@@ -106,9 +106,9 @@
   min-width: 0;
   height: 24px;
   color: white;
-  background: #1f2330;
-  border: 1px solid #2e3342;
-  border-radius: 2px;
+  background: #282117;
+  border: 1px solid #392f20;
+  border-radius: 0;
   font-size: 11px;
 }
 
@@ -126,9 +126,9 @@
   height: 24px;
   padding: 0;
   color: white;
-  background: #1f2330;
-  border: 1px solid #2e3342;
-  border-radius: 2px;
+  background: #282117;
+  border: 1px solid #392f20;
+  border-radius: 0;
   cursor: pointer;
   font-size: 12px;
   line-height: 22px;
@@ -136,7 +136,7 @@
 
 .tag-play-button:hover,
 .tag-delete-button:hover {
-  background: #2e3342;
+  background: #392f20;
 }
 
 .previewing .tag-play-button {
@@ -147,7 +147,7 @@
 .tags-empty {
   margin: 0;
   padding: 6px 8px;
-  color: #82899d;
+  color: #a1927e;
   font-size: 11px;
 }
 

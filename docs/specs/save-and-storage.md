@@ -13,25 +13,46 @@ closed tabs, and never lose changes silently.
   **description** fields. Edits apply to the sprite when it is saved, with
   any save button or `Enter` in the form; closing the drawer without
   saving discards them.
-- `save-and-storage.header-name` The sprite title is shown in the header.
+- `save-and-storage.header-name` The sprite title is shown in the top
+  bar. A click on it renames the drawing in place.
 - `save-and-storage.file-names` The sprite title names downloaded files:
   `.piskel` files are named `<title>-<date>-<time>.piskel`, and exports
   `<title>.<ext>`. The selected frame is `<title>-<n>.png`.
 
-### Save in browser
+### Collection
 
-- `save-and-storage.browser-save` The **Save in Browser** button, or
-  `ctrl+S`, saves the sprite in this browser under its title.
-- `save-and-storage.browser-overwrite` Saving again with the same title
-  overwrites the previous save without asking.
+- `save-and-storage.autosave` The sprite of the editor saves itself in the
+  collection, on this device, one second after a change, and at once when
+  the page is hidden or closed. A sprite that is still blank is not saved.
+- `save-and-storage.autosave-status` The top bar says "Saved", "Saving…" or
+  "Not saved". A failed save also shows a message, and is tried again at the
+  next change.
+- `save-and-storage.new-keeps-old` Whatever opens another sprite (a preset,
+  a file, a backup, a library piece) starts a new drawing: the one that was
+  open stays in the collection, so there is no confirmation.
+- `save-and-storage.adoption` The first time, the sprites saved in the
+  browser by older versions, and the last automatic backup, join the
+  collection.
+- `save-and-storage.full-backup` "Back up everything" makes one file with
+  the drawings, the library pieces, the redrawn decors and the palettes.
+  "Restore a backup" adds them on another device. Of two versions of a
+  drawing the last changed stays, except for the drawing open in the
+  editor: both are kept.
+- `save-and-storage.share-sheet` On an iPad or iPhone, files go through the
+  share sheet (Files, Photos, Procreate…) rather than a download.
+
+### Older browser saves
+
+- `save-and-storage.browser-save` `ctrl+S` saves the drawing in the
+  collection at once, and says so.
 - `save-and-storage.save-feedback` A save shows a confirmation message, or
   an error message if it fails. A successful save closes the drawer. After a
   failed one, the drawer stays open and the `*` stays. While a save runs, the
   save buttons are disabled.
-- `save-and-storage.browse-local` **Browse local saves** (Import drawer)
-  lists saved sprites with their date, newest first.
-- `save-and-storage.browse-local-load` A listed sprite can be loaded,
-  replacing the current sprite, after confirmation.
+- `save-and-storage.browse-local` **Saves of this browser** (Import sheet)
+  lists the sprites saved by older versions with their date, newest first.
+- `save-and-storage.browse-local-load` A listed sprite opens as a new
+  drawing.
 - `save-and-storage.browse-local-delete` A listed sprite can be deleted,
   after confirmation.
 
@@ -50,8 +71,8 @@ closed tabs, and never lose changes silently.
 
 ### Unsaved changes
 
-- `save-and-storage.dirty-indicator` The header shows the sprite name,
-  followed by `*` when there are unsaved changes. Saving clears the `*`.
+- `save-and-storage.dirty-indicator` A `*` follows the name in the title of the
+  page while there are unsaved changes.
 - `save-and-storage.dirty-undo` Undoing or redoing back to the saved state
   clears the `*`. Moving away from that state shows it again. A new sprite
   counts as saved.
@@ -69,14 +90,10 @@ closed tabs, and never lose changes silently.
 - `save-and-storage.backup-on-close` A last backup is attempted when the
   page is closed, and whenever it is hidden, such as when switching to
   another app on a phone.
-- `save-and-storage.resume` On startup, when the previous session has a
-  backup, a banner offers to resume it. **Resume** restores it, replacing
-  the new sprite; dismissing it hides the offer for that backup. The banner
-  goes away once the new sprite is changed.
-- `save-and-storage.browse-backups` **Browse backups** (Import drawer)
+- `save-and-storage.browse-backups` **Automatic backups** (Import sheet)
   lists previous sessions (not the current one) and their snapshots, each
   with a preview, its date, frame count, size and FPS. Any snapshot can be
-  restored, after confirmation, replacing the current sprite.
+  restored, as a new drawing.
 - `save-and-storage.backups-order` **Browse backups** lists sessions and their
   snapshots newest first.
 - `save-and-storage.backups-delete` A whole session can be deleted from
@@ -88,5 +105,5 @@ closed tabs, and never lose changes silently.
 
 - Save drawer.
 - Import drawer: browse local saves, browse backups.
-- Header (sprite name and unsaved indicator).
+- Top bar (sprite name, state of the save), home screen (collection).
 - Shortcuts: `ctrl+S`.

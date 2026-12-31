@@ -12,6 +12,12 @@ import { Serializer } from "@/utils/serialization/Serializer";
 export type SetPiskelOptions = {
   preserveState?: boolean;
   noSnapshot?: boolean;
+  /**
+   * The piskel is another drawing, not a new state of the current one: it
+   * gets its own place in the collection and starts a new history. "asIs"
+   * keeps it out of the collection until it changes.
+   */
+  newDrawing?: "store" | "asIs";
 };
 
 export class PiskelController {

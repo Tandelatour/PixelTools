@@ -45,10 +45,12 @@ Le détail est dans [specs/studio.md](specs/studio.md).
 - Cela marche dans Chrome et Edge (ils peuvent écrire dans un dossier choisi),
   et dans la version bureau de PixelTools.
 
-### 4. L'habillage
+### 4. L'habillage — fait (2026-12-31)
 
-- Menus en français, style propre et unique sur tous les écrans, et
-  utilisable sur téléphone.
+- Menus en français, style de tanlatour.fr sur tous les écrans (couleurs et
+  polices dans `src/css/polish.css` et `src/css/fonts.css`), utilisable sur
+  iPad au stylet, sur téléphone et sans connexion.
+- Une collection de dessins enregistrée toute seule sur l'appareil.
 
 ### Plus tard : le serveur
 

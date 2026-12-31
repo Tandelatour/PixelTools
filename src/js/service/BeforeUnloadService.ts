@@ -39,6 +39,7 @@ export class BeforeUnloadService {
     // Attempt one last backup. Some of it may fail due to the asynchronous
     // nature of IndexedDB.
     assertInitialized(app.backupService, "backupService").backup();
+    void app.drawingsService?.saveNow();
     if (
       assertInitialized(app.savedStatusService, "savedStatusService").isDirty()
     ) {

@@ -33,7 +33,7 @@
 }
 
 .decor-library-progress {
-  color: gold;
+  color: var(--gold-light);
 }
 
 .decor-library-opened,
@@ -50,7 +50,7 @@
 
 .decor-library-category-title {
   margin: 10px 0 6px;
-  color: gold;
+  color: var(--gold-light);
 }
 
 .decor-library-items {
@@ -62,9 +62,9 @@
 .decor-library-item {
   width: 96px;
   padding: 4px;
-  border: 2px solid #444;
-  border-radius: 3px;
-  background: #2a2a2a;
+  border: 2px solid #3a2c19;
+  border-radius: 0;
+  background: #1a130c;
   color: white;
   cursor: pointer;
   text-align: center;
@@ -77,7 +77,7 @@
 }
 
 .decor-library-item.selected {
-  border-color: gold;
+  border-color: var(--gold-light);
 }
 
 .decor-library-item img {
@@ -127,5 +127,5 @@
   width: 14px;
   height: 14px;
   border: 1px solid #000;
-  border-radius: 2px;
+  border-radius: 0;
 }

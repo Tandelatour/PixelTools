@@ -2,6 +2,7 @@ import { Events } from "@/Events";
 import { app } from "@/app";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import type { Piskel } from "@/model/Piskel";
+import { I18n } from "@/i18n/I18n";
 import { Environment } from "@/utils/Environment";
 import { assertInitialized } from "@/utils/core";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
@@ -102,13 +103,21 @@ export class StorageService {
     if (Environment.detectNodeWebkit()) {
       this.saveToDesktop(this.piskelController.getPiskel());
     } else {
-      // saveToLocalStorage might display a native confirm dialog
-      // on Firefox, the native 'save' window will then be displayed
-      // wrap in timeout in order to start saving only after event.preventDefault
-      // has been done
-      window.setTimeout(() => {
-        this.saveToIndexedDb(this.piskelController.getPiskel());
-      }, 0);
+      // The collection saves by itself: this only makes sure, right away.
+      const drawings = assertInitialized(
+        app.drawingsService,
+        "drawingsService"
+      );
+      void drawings.saveNow().then(() => {
+        if (drawings.status === "saved") {
+          $.publish(Events.SHOW_NOTIFICATION, [
+            {
+              content: I18n.t("Saved in the collection."),
+              hideDelay: 2000
+            }
+          ]);
+        }
+      });
     }
   }
 

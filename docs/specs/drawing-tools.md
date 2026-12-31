@@ -27,6 +27,10 @@ Common to all drawing tools:
 - `drawing-tools.transparent-color` Drawing with a transparent color is
   allowed and behaves like erasing.
 
+- `drawing-tools.families` On a computer and a tablet, the tool column shows
+  one tool per family. The bar over the drawing shows the name of the current
+  tool, the others of its family, and the pen sizes when it uses them.
+
 `alt`+click and middle-click pick a color whatever the tool, see
 [canvas.md](canvas.md).
 

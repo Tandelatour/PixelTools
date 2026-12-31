@@ -14,7 +14,7 @@ function cssReplace() {
         // Apply CSS variable replacement to any CSS assets
         if (fileName.endsWith('.css') && chunk.type === 'asset' && typeof chunk.source === 'string') {
           chunk.source = chunk.source
-            .replace(/var\(--highlight-color\)/g, '#a78bfa')
+            .replace(/var\(--highlight-color\)/g, '#efd28a')
             // Placeholder left by Vite at the end of the stylesheet.
             .replace(/\n?\/\*\$vite\$:\d+\*\//g, '');
         }

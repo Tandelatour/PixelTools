@@ -255,6 +255,7 @@ export class DrawingController {
 
     const container = Dom.getElement<HTMLElement>("#main-wrapper");
     this.resizeObserver.observe(container);
+    this.resizeObserver.observe(Dom.getElement<HTMLElement>(".main-column"));
   }
 
   initMouseBehavior(): void {
@@ -1111,36 +1112,20 @@ export class DrawingController {
   }
 
   getAvailableHeight_(): number {
-    return Dom.getElement<HTMLElement>("#main-wrapper").getBoundingClientRect()
-      .height;
+    // On a tablet or a computer, the layout gives the drawing area its size.
+    return this.getMeasuredElement_().getBoundingClientRect().height;
   }
 
-  getSelectorWidth_(selector: string): number {
-    return Dom.getElement<HTMLElement>(selector).getBoundingClientRect().width;
+  getMeasuredElement_(): HTMLElement {
+    return Dom.getElement<HTMLElement>(
+      MobileLayoutController.isActive() ? "#main-wrapper" : ".main-column"
+    );
   }
 
   getAvailableWidth_(): number {
-    const comfortMargin = 10;
-    if (MobileLayoutController.isActive()) {
-      // The columns are drawers over the drawing area: it gets the full width.
-      return this.getSelectorWidth_("#main-wrapper") - comfortMargin;
-    }
-
-    const leftSectionWidth = this.getSelectorWidth_(".left-column");
-    const rightSectionWidth = this.getSelectorWidth_(".right-column");
-    const toolsContainerWidth = this.getSelectorWidth_("#tool-section");
-    const settingsContainerWidth = this.getSelectorWidth_(
-      "#application-action-section"
-    );
-
-    const usedWidth =
-      leftSectionWidth +
-      rightSectionWidth +
-      toolsContainerWidth +
-      settingsContainerWidth;
-    const availableWidth = this.getSelectorWidth_("#main-wrapper") - usedWidth;
-
-    return availableWidth - comfortMargin;
+    const width = this.getMeasuredElement_().getBoundingClientRect().width;
+    // On a phone the columns are drawers over the drawing area.
+    return MobileLayoutController.isActive() ? width - 10 : width;
   }
 
   getContainerHeight_(): number {

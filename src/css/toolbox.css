@@ -1,9 +1,9 @@
 .toolbox-container {
-  border: 2px solid #2e3342;
+  border: 2px solid #392f20;
   font-size: medium;
   color: white;
   text-align: left;
-  border-radius: 2px;
+  border-radius: 0;
   margin-top: 5px;
   overflow: hidden;
 }
@@ -14,30 +14,30 @@
   font-size: 15px;
   /* reset for firefox */
   height: 16px;
-  background: #12141a;
+  background: #18130c;
 }
 
 .toolbox-buttons {
   flex-shrink: 0;
   overflow: hidden;
-  border-top: 1px solid #424859;
-  border-bottom: 1px solid #12141a;
+  border-top: 1px solid #635138;
+  border-bottom: 1px solid #18130c;
 }
 
 .toolbox-buttons .button {
   /* Override border propery on .button elements from form.css */
   border-style: solid;
-  border-color: #191c24;
+  border-color: #211a10;
   border-width: 0 1px 0 0;
   border-radius: 0;
 
-  background-color: #1f2330;
+  background-color: #282117;
 }
 
 .toolbox-buttons .button[disabled],
 .toolbox-buttons .button[disabled]:hover {
-  background-color: #14161d;
-  color: #424859;
+  background-color: #1a150d;
+  color: #635138;
 }
 
 .toolbox-buttons button:last-child {

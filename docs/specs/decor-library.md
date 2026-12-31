@@ -37,8 +37,8 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
 
 ### Redrawing a decor
 
-- `decor-library.open` Opening a decor, after the same confirmation as a
-  new sprite, replaces the sprite with one of the new size: a locked,
+- `decor-library.open` Opening a decor starts a new drawing of the new
+  size: a locked,
   faded "Modèle" layer showing the game image enlarged without smoothing,
   and a "Dessin" layer above it, selected, holding the drawing so far
   (empty the first time). The sprite has as many frames as the decor has

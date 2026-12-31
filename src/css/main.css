@@ -1,3 +1,4 @@
+@import "./fonts.css";
 @import "./variables.css";
 @import "./reset.css";
 @import "./style.css";
@@ -46,4 +47,6 @@
 @import "./plant-shapes.css";
 @import "./polish.css";
 @import "./mobile.css";
+@import "./workspace.css";
 @import "./studio.css";
+@import "./home.css";

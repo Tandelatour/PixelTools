@@ -105,7 +105,7 @@ export class SaveController extends AbstractSettingController {
       return [PARTIALS.DESKTOP, PARTIALS.LOCALSTORAGE];
     }
 
-    return [PARTIALS.FILEDOWNLOAD, PARTIALS.LOCALSTORAGE];
+    return [PARTIALS.FILEDOWNLOAD];
   }
 
   updateDescriptorInputs_(): void {
@@ -119,7 +119,8 @@ export class SaveController extends AbstractSettingController {
     evt.preventDefault();
     evt.stopPropagation();
 
-    this.saveToIndexedDb_();
+    this.piskelController.getPiskel().setDescriptor(this.getDescriptor_());
+    $.publish(Events.CLOSE_SETTINGS_DRAWER);
   }
 
   saveToFileDownload_(): void {

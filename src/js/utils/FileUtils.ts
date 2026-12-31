@@ -1,3 +1,5 @@
+import { UserAgent } from "@/utils/UserAgent";
+
 const stopPropagation = function (e: Event) {
   e.stopPropagation();
 };
@@ -31,7 +33,29 @@ export const FileUtils = {
     });
   },
 
+  /**
+   * Give a file to the user. On an iPad or an iPhone, the share sheet offers
+   * to save it in Files or Photos, or to send it to another app such as
+   * Procreate; elsewhere it is downloaded.
+   */
   downloadAsFile(content: Blob, filename: string): void {
+    if (UserAgent.isAppleTouch() && navigator.canShare) {
+      const file = new File([content], filename, { type: content.type });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch((error: DOMException) => {
+          // Closing the sheet is a choice. The rest is not: a long export can
+          // end too late after the tap for the sheet to open.
+          if (error.name !== "AbortError") {
+            FileUtils.saveAsDownload_(content, filename);
+          }
+        });
+        return;
+      }
+    }
+    FileUtils.saveAsDownload_(content, filename);
+  },
+
+  saveAsDownload_(content: Blob, filename: string): void {
     const downloadLink = document.createElement("a");
     const url = window.URL.createObjectURL(content);
     downloadLink.setAttribute("href", url);

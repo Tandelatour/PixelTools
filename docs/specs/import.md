@@ -10,15 +10,15 @@ one.
 
 ### Entry points
 
-The **Import** drawer (right toolbar) offers:
+The **Import** sheet (top bar) offers:
 
-- `import.browse-images` **Browse images**: any image the browser can
+- `import.browse-images` **Choose a picture**: any image the browser can
   decode (PNG, JPG, BMP, animated GIF, ...). Opens the import wizard.
-- `import.browse-piskel` **Browse .piskel files**: loads a `.piskel` file.
+- `import.browse-piskel` **Choose a .piskel file**: loads a `.piskel` file.
   Opens the wizard at the "replace or combine" step.
-- `import.browse-local` **Browse local saves**: sprites saved in this
+- `import.browse-local` **Saves of this browser**: sprites saved in this
   browser (see [save-and-storage.md](save-and-storage.md)).
-- `import.browse-backups` **Browse backups**: automatic session backups
+- `import.browse-backups` **Automatic backups**: automatic session backups
   (see [save-and-storage.md](save-and-storage.md)).
 
 **Drag and drop** on the editor:
@@ -31,8 +31,7 @@ The **Import** drawer (right toolbar) offers:
 - `import.drop-several-images` Several images: for each image, a new frame
   is inserted after the current one and the image is drawn centered on the
   drop position, whatever its size (no wizard).
-- `import.drop-piskel` A `.piskel` file replaces the current sprite, after
-  confirmation.
+- `import.drop-piskel` A `.piskel` file opens as a new drawing.
 - `import.open-with` When Piskel is installed as an app, `.piskel` files
   and images can be opened with it from the system, and files shared to it
   from another app (such as a photo from the gallery) are imported. They
@@ -216,9 +215,9 @@ variants of an item.
   after the file, without its extension.
 - `import.piskel-error` An invalid `.piskel` file, browsed or dropped,
   shows an error message.
-- `import.replace-confirm` Replacing always asks for confirmation, even when
-  the current sprite is empty.
-- `import.undo` Both replace and combine are a single undo step.
+- `import.replace-new-drawing` Replacing starts a new drawing: the one that
+  was open stays in the collection.
+- `import.undo` Combining is a single undo step.
 
 ## UI and shortcuts
 

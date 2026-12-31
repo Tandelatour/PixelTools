@@ -17,7 +17,7 @@ export const Constants = {
   // GIF generation is different if the color count goes over 256.
   MAX_WORKER_COLORS: 256,
 
-  PREVIEW_FILM_SIZE: 96,
+  PREVIEW_FILM_SIZE: 72,
   ANIMATED_PREVIEW_WIDTH: 200,
   // Keep in sync with padding-left: 10px in layout.css
   RIGHT_COLUMN_PADDING_LEFT: 10,
@@ -43,7 +43,7 @@ export const Constants = {
   TOOL_HIGHLIGHT_COLOR_LIGHT: "rgba(255, 255, 255, 0.2)",
   TOOL_HIGHLIGHT_COLOR_DARK: "rgba(0, 0, 0, 0.2)",
 
-  ZOOMED_OUT_BACKGROUND_COLOR: "#1b1e27",
+  ZOOMED_OUT_BACKGROUND_COLOR: "#14110d",
 
   LEFT_BUTTON: 0,
   MIDDLE_BUTTON: 1,
