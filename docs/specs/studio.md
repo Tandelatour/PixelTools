@@ -25,7 +25,7 @@ character library.
   picture goes through the import wizard, and becomes a new drawing too.
 - `studio.brand` The pencil tile is the logo: beside the name in the gallery,
   large in an empty gallery and while PixelTools loads, and as the icon of the
-  tab and of the installed app. It is always shown in whole, sharp pixels.
+  tab and of the installed app. Its pixels stay sharp.
 - `studio.theme` A button switches between the dark and the light theme
   (see `settings.theme`).
 - `studio.backup` "Back up everything" and "Restore a backup" are at the

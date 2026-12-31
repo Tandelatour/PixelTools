@@ -55,11 +55,13 @@
 }
 
 .studio-title .brand-tile {
+  border-radius: 11px;
   margin-right: 14px;
 }
 
-/* Two CSS pixels for a pixel of the logo: it stays as it was drawn. */
-.brand-tile {
+/* A whole number of screen pixels for each pixel of the logo. */
+.home-empty .brand-tile {
+  border-radius: 35px;
   image-rendering: pixelated;
 }
 
