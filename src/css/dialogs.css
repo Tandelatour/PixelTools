@@ -63,7 +63,7 @@
 
 .dialog-head {
   width: 100%;
-  background: var(--highlight-color);
+  background: var(--brand);
   margin: 0;
   padding: 10px;
   color: var(--on-accent);

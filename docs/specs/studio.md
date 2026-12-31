@@ -18,11 +18,14 @@ character library.
   on its name renames it in place. Its "..." menu renames, copies, or
   deletes it after confirmation. Without any drawing, a button makes the
   first one.
-- `studio.new-drawing` The "+" button opens a list: a size, up to
+- `studio.new-drawing` "New" opens a list: a size, up to
   1024×1024, or a preset (see `editor.preset-new`). The drawing that was open
   stays in the gallery: nothing is asked.
 - `studio.open-file` "Import" opens a `.piskel` file as a new drawing. A
   picture goes through the import wizard, and becomes a new drawing too.
+- `studio.brand` The pencil tile is the logo: beside the name in the gallery,
+  large in an empty gallery and while PixelTools loads, and as the icon of the
+  tab and of the installed app. It is always shown in whole, sharp pixels.
 - `studio.theme` A button switches between the dark and the light theme
   (see `settings.theme`).
 - `studio.backup` "Back up everything" and "Restore a backup" are at the

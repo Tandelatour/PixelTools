@@ -140,7 +140,7 @@
   padding: 10px;
   overflow: hidden;
 
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
 }
 
 .cheatsheet-helptext {

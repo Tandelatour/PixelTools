@@ -141,7 +141,7 @@
 
 .previewing .tag-play-button {
   color: var(--on-accent);
-  background: var(--highlight-color);
+  background: var(--brand);
 }
 
 .tags-empty {

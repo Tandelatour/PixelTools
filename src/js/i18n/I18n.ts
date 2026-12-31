@@ -318,7 +318,10 @@ const french: Record<string, string> = {
   Theme: "Thème",
   "Light or dark theme": "Thème clair ou foncé",
   More: "Plus",
-  "No drawing yet.": "Aucun dessin pour l’instant.",
+  "Your first pixel is waiting": "Ton premier pixel t’attend",
+  "Draw, animate and export, even without a connection.":
+    "Dessine, anime et exporte, même sans connexion.",
+  New: "Nouveau",
   "Guides tool": "Outil repères",
   "Blur tool": "Outil flou",
   "Only use the colors of the palette":

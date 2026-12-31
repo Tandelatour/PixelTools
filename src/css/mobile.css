@@ -564,7 +564,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 6px;
-  background: var(--highlight-color);
+  background: var(--brand);
   color: var(--ui-bg);
   font: bold 13px var(--ui-font);
 }
@@ -627,7 +627,7 @@
 }
 
 .mobile-zoom-button.active {
-  background: var(--highlight-color);
+  background: var(--brand);
   color: var(--ui-bg);
 }
 

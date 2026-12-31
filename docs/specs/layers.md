@@ -37,7 +37,7 @@ its colors, across the whole animation.
   for the selected layer. The α indicator reflects each layer's value. New
   layers have an opacity of 100%.
 - `layers.opacity-indicator` The indicator's color shows whether the layer
-  is opaque (gold), fully transparent (gray) or in between (white).
+  is in between (red), opaque (gray) or fully transparent (paler).
 - `layers.opacity-rendering` Opacity applies consistently to the canvas,
   preview and exports, including for the current layer. Other layers shown by
   layer preview combine their own opacity with the "layer opacity" preference:

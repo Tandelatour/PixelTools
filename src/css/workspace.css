@@ -302,7 +302,7 @@
 }
 
 .workspace-layout .pen-size-option.selected::before {
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
 }
 
 .workspace-layout .pen-size-square [data-size="1"] {
@@ -1158,7 +1158,7 @@
 }
 
 .resize-presets .resize-preset-button.selected {
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
   color: var(--on-accent);
 }
 

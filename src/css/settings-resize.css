@@ -27,6 +27,6 @@
 }
 
 .resize-presets .resize-preset-button.selected {
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
   color: var(--on-accent);
 }

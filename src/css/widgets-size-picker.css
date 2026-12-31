@@ -48,7 +48,7 @@
 }
 
 .size-picker-option.selected:before {
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
 }
 
 .size-picker-option.selected {

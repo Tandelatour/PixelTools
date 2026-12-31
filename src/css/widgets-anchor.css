@@ -58,7 +58,7 @@
   content: "";
   width: 4px;
   height: 4px;
-  background: var(--highlight-color);
+  background: var(--brand);
 }
 
 .disabled .anchor-option.selected:before {

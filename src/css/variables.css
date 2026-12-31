@@ -1,48 +1,52 @@
 /*
  * The two themes. Dark is the default; .theme-light on <html> (see
  * utils/Theme.ts) gives the light one. Neutral surfaces, so that they don't
- * tint the drawing; the gold of tanlatour.fr only marks what is chosen.
+ * tint the drawing; the red of the logo's pencil only marks what is chosen.
  */
 
 :root {
   color-scheme: dark;
   /* Around the drawing. Keep in sync with utils/Theme.ts */
-  --ui-canvas: #1c1c1e;
-  --ui-bar: #242426;
-  --ui-bg: #1a1a1c;
-  --ui-panel: #2a2a2d;
-  --ui-panel-2: #343437;
-  --ui-raised: #434347;
+  --ui-canvas: #1b1c20;
+  --ui-bar: #232429;
+  --ui-bg: #17181c;
+  --ui-panel: #292a30;
+  --ui-panel-2: #33353c;
+  --ui-raised: #42444d;
   --ui-line: rgba(255, 255, 255, 0.08);
   --ui-line-strong: rgba(255, 255, 255, 0.2);
-  --ui-ink: #ece9e4;
-  --ui-mute: #a09c96;
-  --ui-faint: #827e79;
-  --highlight-color: #dcb870;
-  --accent-rgb: 220, 184, 112;
-  --on-accent: #15120c;
+  --ui-ink: #f1f2f5;
+  --ui-mute: #a3a6b0;
+  --ui-faint: #80838e;
+  --highlight-color: #ff4d5c;
+  --accent-rgb: 255, 77, 92;
+  --on-accent: #ffffff;
+  /* Under white text: the red of the pencil itself. */
+  --brand: #e2051a;
   --ui-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
-  --plate-1: #323235;
-  --plate-2: #39393c;
+  --plate-1: #303138;
+  --plate-2: #373940;
 }
 
 :root.theme-light {
   color-scheme: light;
-  --ui-canvas: #dedcd8;
-  --ui-bar: #f7f6f3;
+  --ui-canvas: #dfe1e7;
+  --ui-bar: #fafbfc;
   --ui-bg: #ffffff;
-  --ui-panel: #fbfaf8;
-  --ui-panel-2: #efede9;
-  --ui-raised: #e2dfd9;
-  --ui-line: rgba(30, 24, 14, 0.12);
-  --ui-line-strong: rgba(30, 24, 14, 0.28);
-  --ui-ink: #1f1c18;
-  --ui-mute: #69635a;
-  --ui-faint: #8b8479;
-  --highlight-color: #8f6414;
-  --accent-rgb: 160, 112, 24;
+  --ui-panel: #ffffff;
+  --ui-panel-2: #eff0f4;
+  --ui-raised: #dfe1e8;
+  --ui-line: rgba(16, 18, 32, 0.12);
+  --ui-line-strong: rgba(16, 18, 32, 0.28);
+  --ui-ink: #14151c;
+  --ui-mute: #5c606d;
+  --ui-faint: #7f8390;
+  --highlight-color: #cf0a20;
+  --accent-rgb: 226, 5, 26;
   --on-accent: #ffffff;
-  --ui-shadow: 0 12px 40px rgba(40, 32, 20, 0.22);
-  --plate-1: #eceae6;
-  --plate-2: #e4e1dc;
+  /* Under white text: the red of the pencil itself. */
+  --brand: #e2051a;
+  --ui-shadow: 0 12px 40px rgba(20, 24, 48, 0.22);
+  --plate-1: #f3f4f7;
+  --plate-2: #e8eaef;
 }

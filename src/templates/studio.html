@@ -11,7 +11,13 @@
         tabindex="-1"
         data-studio-focus
       >
-        PixelTools
+        <img
+          class="brand-tile"
+          src="img/app/tile.png"
+          alt=""
+          width="50"
+          height="52"
+        ><span>PixelTools</span>
       </h1>
       <nav class="gallery-workshops" aria-label="Workshops">
         <button
@@ -72,6 +78,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 4v16M4 12h16" />
           </svg>
+          <span>New</span>
         </button>
       </div>
     </header>
@@ -107,8 +114,20 @@
 
     <ul class="home-drawings" data-test-id="studio-drawings"></ul>
     <div class="home-empty" hidden>
-      <p>No drawing yet.</p>
-      <button type="button" class="studio-button" data-studio-action="new">
+      <img
+        class="brand-tile"
+        src="img/app/tile.png"
+        alt=""
+        width="150"
+        height="156"
+      >
+      <h2>Your first pixel is waiting</h2>
+      <p>Draw, animate and export, even without a connection.</p>
+      <button
+        type="button"
+        class="studio-button button-brand"
+        data-studio-action="new"
+      >
         New drawing
       </button>
     </div>

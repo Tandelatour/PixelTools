@@ -71,7 +71,7 @@ Creature presets also frame the visible size of the creature with guides:
 | Elf | 32×48 | 26×48 | 16 | Body, Clothes, Hair, Details, Outline |
 | Ogre | 64×64 | 56×60 | 32 | Body, Clothes, Hair, Details, Outline |
 
-- `editor.preset-new` The "+" list of the gallery has the presets with their size.
+- `editor.preset-new` The "New" list of the gallery has the presets with their size.
   Picking one starts a new drawing named after the preset, at its size, with
   its layers and one empty frame.
 - `editor.preset-grid` A sprite created or resized from a preset turns the

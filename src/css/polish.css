@@ -10,7 +10,6 @@
   --ui-radius-small: 8px;
   --ui-font: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* The lettering of tanlatour.fr, for the name of the app only. */
-  --font-gothic: UnifrakturCook, Georgia, serif;
 }
 
 /* Zero specificity, so the icon font of .piskel-icon-* still wins. */

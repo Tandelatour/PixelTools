@@ -115,7 +115,7 @@
 }
 
 .switch input:checked + .switch-slider {
-  background: var(--highlight-color);
+  background: var(--brand);
 }
 
 .switch input:checked + .switch-slider::after {

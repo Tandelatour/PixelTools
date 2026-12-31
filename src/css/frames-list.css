@@ -155,7 +155,7 @@
 }
 
 .preview-tile .tile-overlay.tile-count.toggled {
-  background-color: var(--highlight-color);
+  background-color: var(--brand);
   color: var(--on-accent);
 }
 

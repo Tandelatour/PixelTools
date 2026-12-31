@@ -7,12 +7,12 @@ export type ThemeName = "dark" | "light";
 
 /** Around the drawing and behind the top bar. Same values in variables.css. */
 const CANVAS_COLORS: Record<ThemeName, string> = {
-  dark: "#1c1c1e",
-  light: "#dedcd8"
+  dark: "#1b1c20",
+  light: "#dfe1e7"
 };
 const BAR_COLORS: Record<ThemeName, string> = {
-  dark: "#242426",
-  light: "#f7f6f3"
+  dark: "#232429",
+  light: "#fafbfc"
 };
 
 /** The checkerboard behind the drawing, unless the user picked another one. */

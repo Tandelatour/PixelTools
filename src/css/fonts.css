@@ -1,13 +1,5 @@
-/* The fonts of tanlatour.fr, in the app so that they work offline.
-   Licences: fonts/OFL-LICENSES.txt */
-
-@font-face {
-  font-family: "UnifrakturCook";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(./fonts/unifrakturcook-latin-700-normal.woff2) format("woff2");
-}
+/* The font of the interface, in the app so that it works offline.
+   Licence: fonts/OFL-LICENSES.txt */
 
 @font-face {
   font-family: "Manrope";
@@ -28,7 +20,7 @@
 @font-face {
   font-family: "Manrope";
   font-style: normal;
-  font-weight: 700;
+  font-weight: 700 800;
   font-display: swap;
   src: url(./fonts/manrope-latin-700-normal.woff2) format("woff2");
 }
