@@ -10,6 +10,7 @@ export class ToolIconBuilder {
     return Template.replace(tpl, {
       cssclass: ["tool-icon", "icon-" + tool.toolId].join(" "),
       toolid: tool.toolId,
+      label: I18n.t(tool.getHelpText() ?? ""),
       title: this.getTooltipText(tool),
       tooltipposition: tooltipPosition
     });

@@ -32,6 +32,8 @@ out
 # spriting artifacts
 src/img/icons.png
 src/img/icons@2x.png
+src/img/icons-dark.png
+src/img/icons-dark@2x.png
 src/css/icons.css
 
 # plato report directory

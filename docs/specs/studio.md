@@ -2,43 +2,41 @@
 
 ## Purpose
 
-Make PixelTools the workshop of the CosyRPG images: a home screen leading
-to the tools, and a character creator that builds characters from the
+Make PixelTools the workshop of the CosyRPG images: a gallery of the drawings
+that leads to the tools, and a character creator that builds characters from the
 character library.
 
 ## Behavior
 
-### Home screen
+### Gallery (home screen)
 
-- `studio.home-at-start` The home screen opens over the editor at start
+- `studio.home-at-start` The gallery opens over the editor at start
   (not in integration tests).
-- `studio.resume` The plate at the top shows the drawing of the editor, or
-  the last one changed, and opens it. Without any drawing, it opens the
-  editor on a blank page.
-- `studio.new-drawing` "New drawing" starts from a preset (see
-  `editor.preset-new`) or from a size, up to 1024×1024. The drawing that
-  was open stays in the collection: nothing is asked.
-- `studio.open-file` "Open a picture or a file" opens a `.piskel` file as a
-  new drawing. A picture goes through the import wizard, and becomes a new
-  drawing too.
-- `studio.collection` The collection lists every drawing of this device,
-  the last changed first, with its first frame, name, size, number of
-  frames and date (see [save-and-storage.md](save-and-storage.md)). A
-  drawing opens with a tap; it can be renamed in place, copied, or deleted
-  after confirmation.
+- `studio.collection` It lists every drawing of this device, the last
+  changed first, with its first frame, name, size and number of frames (see
+  [save-and-storage.md](save-and-storage.md)). A tap opens a drawing. A tap
+  on its name renames it in place. Its "..." menu renames, copies, or
+  deletes it after confirmation. Without any drawing, a button makes the
+  first one.
+- `studio.new-drawing` The "+" button opens a list: a size, up to
+  1024×1024, or a preset (see `editor.preset-new`). The drawing that was open
+  stays in the gallery: nothing is asked.
+- `studio.open-file` "Import" opens a `.piskel` file as a new drawing. A
+  picture goes through the import wizard, and becomes a new drawing too.
+- `studio.theme` A button switches between the dark and the light theme
+  (see `settings.theme`).
 - `studio.backup` "Back up everything" and "Restore a backup" are at the
   bottom (see `save-and-storage.full-backup`), with a line telling when the
   app is ready to work offline. On an iPad or iPhone, in the browser, a
   line explains how to install it.
-- `studio.workshops` Three workshops follow: "Characters" (the creator),
+- `studio.workshops` Three links lead to "Characters" (the creator),
   "Pieces" (the character library) and "World" (the decor library).
-- `studio.library` "Pieces" closes the home screen and opens the
+- `studio.library` "Pieces" closes the gallery and opens the
   character library window.
-- `studio.home-button` The "Collection" button, in the top bar and in the phone
-  toolbar, saves the drawing and opens the home screen again.
-- `studio.escape` Escape goes from the creator back to the home screen,
-  and from the home screen to the editor.
-- `studio.home-preview` The creator tile shows the last character made.
+- `studio.home-button` The "Gallery" button of the top bar, and the house of
+  the phone toolbar, save the drawing and open the gallery again.
+- `studio.escape` Escape goes from the creator back to the gallery,
+  and from the gallery to the editor.
 
 ### Character creator
 

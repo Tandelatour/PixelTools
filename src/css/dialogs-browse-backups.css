@@ -18,7 +18,7 @@
   width: 100%;
   height: 10px;
   flex-grow: 1;
-  background: #2d2419;
+  background: var(--ui-panel-2);
 
   padding: 20px;
   overflow: auto;
@@ -50,7 +50,7 @@
 }
 
 .browse-backups .browse-backups-disclaimer .backups-icon {
-  border: 1px solid #efd28a;
+  border: 1px solid var(--highlight-color);
   flex-shrink: 0;
   width: 90px;
   height: 90px;
@@ -71,12 +71,12 @@
 
 .browse-backups .session-list-empty,
 .browse-backups .snapshot-list-empty {
-  color: #cfbea6;
+  color: var(--ui-mute);
 }
 
 .browse-backups .session-list-error,
 .browse-backups .snapshot-list-error {
-  color: white;
+  color: var(--ui-ink);
 }
 
 .browse-backups .session-item {
@@ -101,7 +101,7 @@
   margin-bottom: 10px;
   padding: 0 20px;
 
-  border: 1px solid #635138;
+  border: 1px solid var(--ui-raised);
   box-sizing: border-box;
 }
 
@@ -130,7 +130,7 @@
 .browse-backups .session-details-info,
 .browse-backups .snapshot-details-info {
   font-size: 11px;
-  color: #cfbea6;
+  color: var(--ui-mute);
   line-height: 1.5em;
 }
 

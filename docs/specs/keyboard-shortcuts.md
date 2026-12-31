@@ -23,8 +23,7 @@ claims here are about the shortcut system itself:
 
 ### Cheatsheet
 
-- `keyboard-shortcuts.cheatsheet-open` `?` or the link in the bottom bar
-  opens the cheatsheet dialog. `?`, `Escape` or the close button closes it.
+- `keyboard-shortcuts.cheatsheet-open` `?` opens the cheatsheet dialog. `?`, `Escape` or the close button closes it.
 - `keyboard-shortcuts.custom-marker` In the cheatsheet, customized
   shortcuts are marked with `*`.
 - `keyboard-shortcuts.missing-key` A shortcut left without a key (its key

@@ -5,7 +5,7 @@
 .preview-container {
   flex-shrink: 0;
 
-  border: 0 Solid black;
+  border: 0 Solid var(--ui-line);
   border-radius: 0 0 0 5px;
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
   font-size: 0;
@@ -25,7 +25,7 @@
 }
 
 #animated-preview-container {
-  background: #211a10;
+  background: var(--ui-panel-2);
   border-radius: 0 0 2px 2px;
   overflow: hidden;
 }
@@ -47,7 +47,7 @@
 
 .display-fps {
   float: left;
-  color: #c1ab8c;
+  color: var(--ui-mute);
   font-size: 12px;
   min-width: 55px;
   vertical-align: bottom;
@@ -64,19 +64,19 @@
 
 .preview-toggle-onion-skin {
   font-size: 2rem;
-  color: #c1ab8c;
+  color: var(--ui-mute);
   float: left;
   line-height: 26px;
   height: 100%;
   padding-left: 5px;
   padding-right: 5px;
-  border-right: 1px solid #18130c;
+  border-right: 1px solid var(--ui-panel);
   transition: 0.2s linear;
   cursor: pointer;
 }
 
 .preview-toggle-onion-skin:hover {
-  color: white;
+  color: var(--ui-ink);
 }
 
 .preview-toggle-onion-skin-enabled,
@@ -112,7 +112,7 @@
 
   border: 2px solid white;
   background-color: rgba(0, 0, 0, 0.3);
-  color: white;
+  color: var(--ui-ink);
 
   font-size: 10px;
   font-weight: bold;
@@ -129,7 +129,7 @@
 }
 
 /**
- * If the icon represents an enabled state, the border should always be #efd28a.
+ * If the icon represents an enabled state, the border should always be var(--highlight-color).
  */
 .preview-contextual-action-enabled {
   color: var(--highlight-color);
@@ -182,8 +182,8 @@
 
 .preview-drop-down .size-button-selected {
   opacity: 1;
-  color: #efd28a;
-  border-color: #efd28a;
+  color: var(--highlight-color);
+  border-color: var(--highlight-color);
   z-index: 5;
 }
 

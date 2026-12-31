@@ -1,4 +1,5 @@
 import { Dom } from "@/utils/Dom";
+import { Theme } from "@/utils/Theme";
 import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
@@ -37,6 +38,12 @@ export class MiscPreferencesController extends AbstractSettingController {
     if (selectedBackground) {
       selectedBackground.classList.add("selected");
     }
+
+    const themeSelect = Dom.getElement<HTMLSelectElement>(".theme-select");
+    themeSelect.value = Theme.get();
+    this.addEventListener(themeSelect, "change", () =>
+      Theme.set(themeSelect.value === "light" ? "light" : "dark")
+    );
 
     // Max FPS
     const maxFpsInput = Dom.getElement<HTMLInputElement>(".max-fps-input");

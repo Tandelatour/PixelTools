@@ -80,7 +80,7 @@
 }
 
 .cheatsheet-description {
-  color: white;
+  color: var(--ui-ink);
   font-size: 14px;
   margin-left: 10px;
   line-height: 30px;
@@ -93,14 +93,14 @@
   line-height: 26px;
   padding: 0 10px;
 
-  border: 2px solid white;
+  border: 2px solid var(--ui-ink);
   border-radius: 0;
 
   text-align: center;
   font-family: monospace;
   font-weight: bold;
   font-size: 18px;
-  color: white;
+  color: var(--ui-ink);
 }
 
 .cheatsheet-shorcut-conflict .cheatsheet-key {
@@ -147,7 +147,7 @@
   font-size: 14px;
   height: 26px;
   line-height: 26px;
-  color: black;
+  color: var(--on-accent);
 }
 
 .cheatsheet-helptext-tooltip {
@@ -204,11 +204,11 @@
 .cheatsheet-icon-tool-palette-shade {
   background-image: linear-gradient(
     90deg,
-    #362c1f 0 20%,
+    var(--ui-raised) 0 20%,
     transparent 20% 26%,
-    #8b7b64 26% 48%,
+    var(--ui-faint) 26% 48%,
     transparent 48% 54%,
-    #e9e1d6 54% 76%,
+    var(--ui-ink) 54% 76%,
     transparent 76% 100%
   );
   background-size: 30px 12px;

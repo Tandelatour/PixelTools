@@ -1,3 +1,4 @@
+import { Theme } from "@/utils/Theme";
 import { Dom } from "@/utils/Dom";
 import { Constants } from "@/Constants";
 import { Events } from "@/Events";
@@ -416,7 +417,7 @@ export class FrameRenderer extends AbstractRenderer {
     // on some chromebooks (cf https://github.com/piskelapp/piskel/issues/651)
     if (isZoomedOut) {
       // Draw background
-      displayContext.fillStyle = Constants.ZOOMED_OUT_BACKGROUND_COLOR;
+      displayContext.fillStyle = Theme.getCanvasColor();
       // The -1 on the width and height here is a workaround for a Chrome-only bug
       // that was potentially fixed, but is very hardware dependant. Seems to be
       // triggered when doing clear rect or fill rect using the full width & height

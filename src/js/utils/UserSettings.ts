@@ -134,7 +134,7 @@ export const UserSettings: UserSettingsApi = {
     PALETTE_RAMP_SIZES: {},
     SEAMLESS_OPACITY: 0.3,
     SEAMLESS_MODE: false,
-    PREVIEW_SIZE: "original",
+    PREVIEW_SIZE: "full",
     ONION_SKIN: false,
     LAYER_OPACITY: 1,
     LAYER_PREVIEW: true,

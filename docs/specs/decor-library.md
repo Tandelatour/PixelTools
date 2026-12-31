@@ -29,8 +29,7 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
 
 ### Browsing
 
-- `decor-library.open-dialog` "Decor library…" in the "New…" menu, and the
-  "Maps and objects" tile of the home screen, open the library window. It lists the
+- `decor-library.open-dialog` The "World" link of the gallery opens the library window. It lists the
   decors by category, each with a thumbnail, its name, its size once
   redrawn and its status: to redraw or redrawn. A redrawn decor shows its
   drawing as thumbnail. A line counts the decors redrawn.

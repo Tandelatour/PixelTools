@@ -259,17 +259,17 @@ export class LayersListController {
       Dom.getElement<HTMLElement>(
         ".layer-item-opacity",
         layerItem
-      ).style.color = "#efd28a";
+      ).style.color = "var(--ui-faint)";
     } else if (opacity == 0) {
       Dom.getElement<HTMLElement>(
         ".layer-item-opacity",
         layerItem
-      ).style.color = "#969696";
+      ).style.color = "var(--ui-line-strong)";
     } else {
       Dom.getElement<HTMLElement>(
         ".layer-item-opacity",
         layerItem
-      ).style.color = "#ffffff";
+      ).style.color = "var(--highlight-color)";
     }
   }
 

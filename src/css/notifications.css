@@ -6,11 +6,11 @@
   max-width: 300px;
 
   border-top-left-radius: 7px;
-  border: #c99b42 2px solid;
+  border: var(--highlight-color) 2px solid;
   border-right: 0;
   border-bottom: 0;
 
-  color: #18130c;
+  color: var(--ui-panel);
   background-color: var(--highlight-color);
 
   font-weight: bold;
@@ -31,7 +31,7 @@
 }
 
 .user-message .close:hover {
-  color: black;
+  color: var(--on-accent);
 }
 
 .progress-bar-container {
@@ -44,10 +44,10 @@
   border: var(--highlight-color) 2px solid;
   border-left: 0;
   border-bottom: 0;
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
   font-size: 14px;
   z-index: 30000;
-  color: #efe9e1;
+  color: var(--ui-ink);
 }
 
 .progress-bar-item {

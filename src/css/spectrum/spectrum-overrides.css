@@ -6,7 +6,7 @@
 .sp-container {
   border-radius: 4px;
   background-color: #2B2B2B;
-  border: solid 4px #888;
+  border: solid 4px var(--ui-mute);
   padding: 5px 5px 0 5px;
   box-shadow : 0 0 5px 0 black;
 }
@@ -35,7 +35,7 @@
 }
 
 .sp-replacer:hover {
-  background-color: #888;
+  background-color: var(--ui-mute);
 }
 
 /* Hide the triangle */

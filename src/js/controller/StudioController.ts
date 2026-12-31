@@ -194,7 +194,6 @@ export class StudioController {
       this.loadLibrary_();
     } else {
       this.stop_();
-      this.drawHomePreview_();
       void this.home_?.show();
     }
     const focus = root.querySelector<HTMLElement>(
@@ -491,25 +490,6 @@ export class StudioController {
         )
       );
     localStorage.setItem(BACKGROUND_KEY, background);
-  }
-
-  /** The last character made, on the home screen's creator tile. */
-  async drawHomePreview_(): Promise<void> {
-    const canvas = this.root().querySelector<HTMLCanvasElement>(
-      ".studio-tile-preview"
-    );
-    if (!canvas) {
-      return;
-    }
-    const library = indexLibrary(await this.libraryService.list());
-    const state = fixState(this.state_, creatorGroups(library));
-    const frame = buildFrame(
-      { ...state, anim: "attente", direction: "face" },
-      library,
-      0
-    );
-    Dom.getContext2d(canvas).clearRect(0, 0, canvas.width, canvas.height);
-    drawColors(canvas, mergedColors(frame, creatorPalette(state)), 0, 0);
   }
 
   /**

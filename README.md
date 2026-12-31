@@ -40,8 +40,8 @@ Piskel supports the following browsers:
 
 ### Mobile/Tablets
 
-Tablets and computers share one layout, with the panels on the right in landscape and
-across the bottom in portrait. A stylus draws at once, and once it has been used a finger
+Tablets and computers share one layout: the drawing takes the whole window, under a top
+bar whose buttons open one panel at a time. There is a dark and a light theme. A stylus draws at once, and once it has been used a finger
 only moves the view.
 
 Screens up to 700px wide (and short touch screens in landscape) get a mobile layout:

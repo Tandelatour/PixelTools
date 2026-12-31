@@ -30,8 +30,8 @@
 
   height: 460px;
 
-  border: 1px solid black;
-  background: #211a10;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-panel-2);
 }
 
 .color-picker-container {
@@ -40,7 +40,7 @@
   top: 0;
   bottom: 0;
   right: 0;
-  background: #18130c;
+  background: var(--ui-panel);
 }
 
 .create-palette-actions {
@@ -104,7 +104,7 @@
 }
 
 .create-palette-color {
-  border: 1px solid #1a150d;
+  border: 1px solid var(--ui-panel);
   transition: border-color 0.2s;
 }
 .create-palette-color:hover {
@@ -112,7 +112,7 @@
 }
 
 .colors-list-drop-proxy {
-  border: 2px dotted #efe9e1;
+  border: 2px dotted var(--ui-ink);
 }
 
 .create-palette-new-color {

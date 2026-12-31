@@ -7,11 +7,7 @@
   overflow: auto;
   background: var(--studio-bg);
   color: var(--studio-ink);
-  font:
-    15px / 1.45 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  font: 15px / 1.45 var(--ui-font);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -183,7 +179,7 @@
 }
 
 .studio-bg-night {
-  background: radial-gradient(circle at 30% 20%, #2d3d66, #121a2a 70%);
+  background: radial-gradient(circle at 30% 20%, #2d3d66, var(--ui-panel) 70%);
 }
 
 .studio-big {

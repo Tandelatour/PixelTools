@@ -17,7 +17,7 @@
   opacity: 0;
   pointer-events: none;
 
-  color: white;
+  color: var(--ui-ink);
 }
 
 #dialog-container-wrapper.animated {
@@ -40,7 +40,7 @@
 
   border-radius: 0;
   border: 3px solid var(--highlight-color);
-  background: #2d2419;
+  background: var(--ui-panel-2);
   overflow: auto;
 }
 
@@ -66,7 +66,7 @@
   background: var(--highlight-color);
   margin: 0;
   padding: 10px;
-  color: black;
+  color: var(--on-accent);
   font-size: 1.8em;
   height: 45px;
   box-sizing: border-box;

@@ -60,6 +60,10 @@ export type EventArgs = {
   PISKEL_SAVED_STATUS_UPDATE: [];
   HISTORY_STATE_SAVED: [];
   HISTORY_STATE_LOADED: [];
+  /** Open a panel of the top bar, or close it if it is open. */
+  TOGGLE_POPOVER: [name: string];
+  /** The panel of the top bar now open, if any. */
+  POPOVER_CHANGED: [name: string | null];
   GUIDES_CHANGED: [];
   /** The tag the preview plays changed: its index, or null for all frames. */
   PREVIEW_TAG_CHANGED: [index: number | null];
@@ -153,6 +157,8 @@ export const Events: { [K in EventName]: K } = {
   PISKEL_SAVED_STATUS_UPDATE: "PISKEL_SAVED_STATUS_UPDATE",
 
   HISTORY_STATE_SAVED: "HISTORY_STATE_SAVED",
+  POPOVER_CHANGED: "POPOVER_CHANGED",
+  TOGGLE_POPOVER: "TOGGLE_POPOVER",
   HISTORY_STATE_LOADED: "HISTORY_STATE_LOADED",
   GUIDES_CHANGED: "GUIDES_CHANGED",
   PREVIEW_TAG_CHANGED: "PREVIEW_TAG_CHANGED",

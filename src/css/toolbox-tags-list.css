@@ -3,9 +3,9 @@
   align-items: center;
   gap: 6px;
   padding: 5px;
-  border-top: 1px solid #635138;
-  border-bottom: 1px solid #18130c;
-  background: #1a150d;
+  border-top: 1px solid var(--ui-raised);
+  border-bottom: 1px solid var(--ui-panel);
+  background: var(--ui-panel);
   font-size: 12px;
 }
 
@@ -22,16 +22,16 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  color: #cfbea6;
+  color: var(--ui-mute);
 }
 
 .tags-preview-select {
   flex: 1 1 auto;
   min-width: 0;
   height: 26px;
-  color: white;
-  background: #282117;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   font-size: 12px;
 }
@@ -46,12 +46,12 @@
 
 .tags-list-item {
   padding: 5px;
-  border-bottom: 1px solid #211a10;
+  border-bottom: 1px solid var(--ui-panel-2);
   font-size: 12px;
 }
 
 .tags-list-item.previewing {
-  background: rgba(201, 155, 66, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
 }
 
 .tag-header,
@@ -64,7 +64,7 @@
 .tag-details {
   margin-top: 4px;
   padding-left: 24px;
-  color: #cfbea6;
+  color: var(--ui-mute);
 }
 
 .tag-color {
@@ -72,7 +72,7 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid #0a0805;
+  border: 1px solid var(--ui-bg);
   border-radius: 0;
   cursor: pointer;
 }
@@ -82,9 +82,9 @@
   min-width: 0;
   height: 22px;
   padding: 0 4px;
-  color: white;
-  background: #201910;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   font-size: 12px;
 }
@@ -93,9 +93,9 @@
   width: 44px;
   height: 22px;
   padding: 0 2px;
-  color: white;
-  background: #201910;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   font-size: 12px;
   text-align: center;
@@ -105,9 +105,9 @@
   flex: 1 1 auto;
   min-width: 0;
   height: 24px;
-  color: white;
-  background: #282117;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   font-size: 11px;
 }
@@ -125,9 +125,9 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  color: white;
-  background: #282117;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   cursor: pointer;
   font-size: 12px;
@@ -136,18 +136,18 @@
 
 .tag-play-button:hover,
 .tag-delete-button:hover {
-  background: #392f20;
+  background: var(--ui-raised);
 }
 
 .previewing .tag-play-button {
-  color: black;
+  color: var(--on-accent);
   background: var(--highlight-color);
 }
 
 .tags-empty {
   margin: 0;
   padding: 6px 8px;
-  color: #a1927e;
+  color: var(--ui-mute);
   font-size: 11px;
 }
 

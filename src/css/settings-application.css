@@ -27,11 +27,11 @@
   margin-right: 5px;
   padding: 1px;
   position: relative;
-  border: #392f20 2px solid;
+  border: var(--ui-raised) 2px solid;
 }
 
 .background-picker:hover {
-  border-color: #efe9e1;
+  border-color: var(--ui-ink);
 }
 
 .background-picker.selected {
@@ -96,9 +96,9 @@
   position: relative;
   width: 34px;
   height: 18px;
-  border: 1px solid #736653;
+  border: 1px solid var(--ui-faint);
   border-radius: 10px;
-  background: #392f20;
+  background: var(--ui-raised);
   transition: background-color 0.2s;
 }
 
@@ -110,7 +110,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #e5dbce;
+  background: var(--ui-ink);
   transition: transform 0.2s;
 }
 
@@ -123,7 +123,7 @@
 }
 
 .switch input:focus-visible + .switch-slider {
-  outline: 2px solid white;
+  outline: 2px solid var(--ui-ink);
   outline-offset: 2px;
 }
 
@@ -172,12 +172,12 @@
 
 .settings-item-grid-size .size-picker-option,
 .settings-item-grid-spacing .size-picker-option {
-  border-color: #392f20;
+  border-color: var(--ui-raised);
 }
 
 .settings-item-grid-size .size-picker-option:not(.selected):hover,
 .settings-item-grid-spacing .size-picker-option:not(.selected):hover {
-  border-color: white;
+  border-color: var(--ui-ink);
 }
 
 .grid-width-select,
@@ -195,18 +195,18 @@
   width: 20px;
   height: 20px;
   cursor: pointer;
-  border: 2px solid #392f20;
+  border: 2px solid var(--ui-raised);
   margin-right: 2px;
   margin-bottom: 2px;
   box-sizing: border-box;
 }
 
 .grid-colors-item:hover {
-  border-color: white;
+  border-color: var(--ui-ink);
 }
 
 .grid-colors-item.selected {
-  border-color: #efd28a;
+  border-color: var(--highlight-color);
 }
 
 .settings-section-preferences > .settings-title {
@@ -219,7 +219,7 @@
 }
 
 .settings-item-guides {
-  border-top: 1px solid #2d2419;
+  border-top: 1px solid var(--ui-panel-2);
   padding-top: 10px;
 }
 

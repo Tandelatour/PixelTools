@@ -17,6 +17,8 @@ const ROOT = path.resolve(__dirname, '..');
 const ICONS_DIR = path.resolve(ROOT, 'src/img/icons');
 const OUTPUT_IMAGE = path.resolve(ROOT, 'src/img/icons.png');
 const OUTPUT_RETINA = path.resolve(ROOT, 'src/img/icons@2x.png');
+const OUTPUT_DARK_IMAGE = path.resolve(ROOT, 'src/img/icons-dark.png');
+const OUTPUT_DARK_RETINA = path.resolve(ROOT, 'src/img/icons-dark@2x.png');
 const OUTPUT_CSS = path.resolve(ROOT, 'src/css/icons.css');
 
 function findPngs(dir, filter) {
@@ -94,6 +96,25 @@ function renderSheet(layout, filesByKey, scale) {
   return PNG.sync.write(sheet);
 }
 
+/**
+ * The same sheet for the light theme: light icons become dark, and colored
+ * ones get darker. Icons that are already dark stay as they are.
+ */
+function darkenSheet(buffer) {
+  const png = PNG.sync.read(buffer);
+  const { data } = png;
+  for (let i = 0; i < data.length; i += 4) {
+    const max = Math.max(data[i], data[i + 1], data[i + 2]);
+    const min = Math.min(data[i], data[i + 1], data[i + 2]);
+    if (max < 110) continue;
+    const isGray = max - min < 40;
+    for (let c = 0; c < 3; c++) {
+      data[i + c] = isGray ? Math.round((255 - data[i + c]) * 0.6) + 34 : Math.round(data[i + c] * 0.6);
+    }
+  }
+  return PNG.sync.write(png);
+}
+
 async function main() {
   console.log('Generating sprites...');
 
@@ -110,7 +131,9 @@ async function main() {
   // Generate 1x spritesheet
   const layout = packLayout(normalFiles);
   const normalByKey = Object.fromEntries(normalFiles.map(f => [f, f]));
-  fs.writeFileSync(OUTPUT_IMAGE, renderSheet(layout, normalByKey, 1));
+  const sheet = renderSheet(layout, normalByKey, 1);
+  fs.writeFileSync(OUTPUT_IMAGE, sheet);
+  fs.writeFileSync(OUTPUT_DARK_IMAGE, darkenSheet(sheet));
   console.log(`  Created ${path.relative(ROOT, OUTPUT_IMAGE)} (${normalFiles.length} icons)`);
 
   // Generate 2x retina spritesheet with the same layout, doubled
@@ -129,7 +152,9 @@ async function main() {
       }
       retinaByKey[normal] = file;
     }
-    fs.writeFileSync(OUTPUT_RETINA, renderSheet(layout, retinaByKey, 2));
+    const retinaSheet = renderSheet(layout, retinaByKey, 2);
+    fs.writeFileSync(OUTPUT_RETINA, retinaSheet);
+    fs.writeFileSync(OUTPUT_DARK_RETINA, darkenSheet(retinaSheet));
     console.log(`  Created ${path.relative(ROOT, OUTPUT_RETINA)} (${retinaFiles.length} icons)`);
   }
 
@@ -161,7 +186,15 @@ async function main() {
     retinaCss = `\n@media (-webkit-min-device-pixel-ratio: 2),\n       (min-resolution: 192dpi) {\n${retinaEntries.join('\n')}\n}`;
   }
 
-  const fullCss = normalCss + retinaCss + '\n';
+  // The light theme only changes the image. :root makes it win over the rules above.
+  const themeRule = (indent, image) =>
+    `${indent}:root.theme-light [class*='icon-']:not([class*='piskel-icon']) {\n${indent}  background-image: url(../img/${image});\n${indent}}\n`;
+  const lightCss =
+    '\n' +
+    themeRule('', 'icons-dark.png') +
+    `\n@media (-webkit-min-device-pixel-ratio: 2),\n       (min-resolution: 192dpi) {\n${themeRule('  ', 'icons-dark@2x.png')}}`;
+
+  const fullCss = normalCss + retinaCss + lightCss + '\n';
   fs.writeFileSync(OUTPUT_CSS, fullCss);
   console.log(`  Created ${path.relative(ROOT, OUTPUT_CSS)}`);
   console.log('Sprites generated successfully.');

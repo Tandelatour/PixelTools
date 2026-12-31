@@ -1,459 +1,296 @@
-/* The home screen: resume, start, or open a drawing of the collection.
-   Style of tanlatour.fr. */
+/* The home screen: a gallery of drawings, and the character creator in the
+   same clothes. Colors: variables.css */
 
 .studio {
-  --studio-bg: #080604;
-  --studio-panel: #0d0a07;
-  --studio-panel-2: #15100b;
-  --studio-line: rgba(201, 155, 66, 0.28);
-  --studio-ink: #eee3d0;
-  --studio-mute: #bfb09a;
-  --studio-accent: #efd28a;
-  --studio-accent-ink: #080604;
-  font-family: var(--ui-font);
+  --studio-bg: var(--ui-canvas);
+  --studio-panel: var(--ui-panel);
+  --studio-panel-2: var(--ui-panel-2);
+  --studio-line: var(--ui-line);
+  --studio-ink: var(--ui-ink);
+  --studio-mute: var(--ui-mute);
+  --studio-accent: var(--highlight-color);
+  --studio-accent-ink: var(--on-accent);
   overscroll-behavior: none;
 }
 
-.studio button,
-.studio-home button {
+.studio button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
+.studio button:focus-visible {
+  outline-width: 2px;
+}
+
 .studio-home {
   position: relative;
-  display: block;
-  max-width: none;
+  display: flex;
+  flex-direction: column;
   min-height: 100%;
-  padding: calc(26px + var(--safe-top)) max(20px, 5vw)
-    calc(20px + var(--safe-bottom));
-  background: radial-gradient(
-    ellipse 70% 480px at 50% 260px,
-    rgba(110, 74, 24, 0.2),
-    transparent
-  );
 }
 
-.studio-home > * {
-  max-width: 1080px;
-  margin-inline: auto;
-}
-
-.arch {
-  position: absolute;
+.gallery-bar {
+  position: sticky;
   top: 0;
-  width: clamp(84px, 13vw, 190px);
-  aspect-ratio: 543 / 546;
-  background: url(../img/arch.svg) 0 0 / contain no-repeat;
-  filter: invert(1);
-  opacity: 0.92;
-  pointer-events: none;
-}
-
-.arch-left {
-  left: 0;
-  transform: scaleX(-1);
-}
-
-.arch-right {
-  right: 0;
-}
-
-.studio-home-head {
-  text-align: center;
-}
-
-.kicker {
-  margin: 0;
-  color: var(--gold-light);
-  font: 500 12px / 1.2 var(--font-caps);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: calc(8px + var(--safe-top)) 18px 8px 26px;
+  background: var(--ui-canvas);
 }
 
 .studio-title {
-  margin: 14px 0 12px;
-  color: #f4e6c5;
-  font: 700 clamp(52px, 8vw, 84px) / 0.85 var(--font-gothic);
-  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--ui-ink);
+  /* The lettering of tanlatour.fr. */
+  font: 700 32px / 44px var(--font-gothic);
+  letter-spacing: -0.01em;
 }
 
-/* A line fading at both ends around a diamond. */
-.rule {
-  position: relative;
-  display: block;
-  width: 260px;
-  height: 7px;
-  margin: 0 auto;
-  background:
-    linear-gradient(90deg, transparent, var(--gold)) 0 50% / 44% 1px no-repeat,
-    linear-gradient(-90deg, transparent, var(--gold)) 100% 50% / 44% 1px
-    no-repeat;
+.gallery-workshops {
+  display: flex;
+  margin-left: 10px;
 }
 
-.rule::after {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  background: var(--gold-light);
-  transform: translateX(-50%) rotate(45deg);
+.gallery-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.gallery-button {
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-mute) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+.gallery-button:hover,
+.gallery-button:active {
+  color: var(--ui-ink) !important;
+}
+
+.gallery-bar .topbar-button .filled {
+  fill: currentColor;
 }
 
 .meta {
-  color: #96866d;
-  font: 400 11px / 1.3 var(--font-mono);
+  color: var(--ui-mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .text-button {
   min-height: 40px;
-  padding: 0 2px;
+  padding: 0 4px;
   border: 0;
   background: transparent;
-  color: var(--gold-light) !important;
-  font: 500 11px / 1 var(--font-caps) !important;
-  letter-spacing: 0.1em;
-  text-decoration: underline;
-  text-decoration-color: rgba(201, 155, 66, 0.4);
-  text-decoration-thickness: 1px;
-  text-transform: uppercase;
-  text-underline-offset: 6px;
+  color: var(--ui-mute) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
 }
 
 .text-button:hover {
-  text-decoration-color: currentColor;
+  color: var(--ui-ink) !important;
 }
 
-/* A plate with hollowed corners, as around the portrait of the site. The
-   gold line is the background showing around the inner shape. */
-.plate {
-  --notch: 16px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  background: rgba(201, 155, 66, 0.55);
-  -webkit-mask: var(--plate-shape);
-  mask: var(--plate-shape);
-  --plate-shape:
-    radial-gradient(circle at 0 0, transparent var(--notch), #000 0) 0 0 / 51%
-    51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent var(--notch), #000 0) 100% 0 /
-    51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent var(--notch), #000 0) 0 100% /
-    51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 0) 100%
-    100% / 51% 51% no-repeat;
-}
-
-.plate::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  /* Light enough for the dark outlines of a sprite. */
-  background:
-    repeating-conic-gradient(#3b3329 0 25%, #443b30 0 50%) 50% 50% / 20px 20px;
-  -webkit-mask: var(--plate-shape);
-  mask: var(--plate-shape);
-}
-
-.plate img {
-  position: relative;
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-/* Resume and new drawing */
-
-.home-start {
-  display: grid;
-  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 48px);
-  align-items: stretch;
-  margin-top: 26px;
-}
-
-.home-resume {
-  display: grid;
-  grid-template-rows: minmax(200px, 300px) auto;
-  align-content: start;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-}
-
-.home-resume .plate {
-  --notch: 24px;
-  min-height: 200px;
-  max-height: 300px;
-}
-
-.home-resume .plate img {
-  position: absolute;
-}
-
-.home-resume .plate img[hidden] {
-  display: none;
-}
-
-.home-resume-text {
-  display: grid;
-  gap: 5px;
-}
-
-.home-resume-name {
-  overflow: hidden;
-  font: italic 500 24px / 1.15 var(--font-italic);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-resume:hover .plate,
-.drawing-open:hover .plate,
-.home-resume:focus-visible .plate {
-  background: var(--gold-light);
-}
-
-.home-resume:focus-visible {
-  outline: 0 !important;
-}
+/* New drawing: a list of sizes under the + */
 
 .home-new {
-  display: grid;
-  align-content: start;
-  gap: 16px;
+  position: fixed;
+  top: calc(58px + var(--safe-top));
+  right: 14px;
+  z-index: 6;
+  width: 320px;
+  max-height: calc(100vh - 80px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100dvh - 80px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  padding: 14px 0 8px;
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  box-shadow: var(--ui-shadow);
 }
 
-.home-presets {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  border: 1px solid var(--studio-line);
-}
-
-.home-preset {
-  display: grid;
-  grid-template-rows: 68px auto auto;
-  justify-items: center;
-  gap: 4px;
-  padding: 12px 4px;
-  border: 0;
-  background: transparent;
-  text-align: center;
-}
-
-.home-preset + .home-preset {
-  border-left: 1px solid var(--studio-line);
-}
-
-.home-preset:hover,
-.home-preset:active {
-  background: rgba(201, 155, 66, 0.12);
-}
-
-.home-preset-shape {
-  display: grid;
-  align-items: end;
-}
-
-/* The presets at the same scale: 96 pixels are 62 on the screen. */
-.home-preset-shape i {
-  width: calc(var(--w) * 0.65px);
-  height: calc(var(--h) * 0.65px);
-  border: 1px solid var(--gold);
-  background: rgba(201, 155, 66, 0.14);
-}
-
-.home-preset-name {
-  align-self: center;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.home-creatures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.home-new-title {
+  margin: 0 18px 10px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .home-custom {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  color: var(--studio-mute);
-  font-size: 13px;
-}
-
-.home-custom label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  padding: 0 18px 12px;
+  color: var(--ui-mute);
 }
 
 .home-custom input {
-  width: 68px;
+  flex: 1;
+  min-width: 0;
   height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--studio-line);
-  border-radius: 0;
-  background: #000;
-  color: var(--studio-ink);
-  font: 400 16px / 1 var(--font-mono);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ui-radius-small);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  /* Under 16px, Safari zooms the page on the field. */
+  font: 400 16px / 1 var(--ui-font);
+  text-align: center;
   -webkit-user-select: text;
   user-select: text;
 }
 
-.home-open-file {
-  margin-left: auto;
-}
-
-/* Workshops */
-
-.studio-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  margin-top: 26px;
-  border-block: 1px solid var(--studio-line);
-}
-
-.studio-tile {
-  position: relative;
-  display: grid;
-  align-content: center;
-  gap: 5px;
-  min-height: 84px;
-  padding: 12px 18px;
+.home-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 0;
+  border-top: 1px solid var(--ui-line);
   background: transparent;
   text-align: left;
-  transition: none;
 }
 
-.studio-tile + .studio-tile {
-  border-left: 1px solid var(--studio-line);
+.home-preset:hover,
+.home-preset:active {
+  background: var(--ui-panel-2);
 }
 
-.studio-tile:hover {
-  background: rgba(201, 155, 66, 0.08);
-  transform: none;
-}
+/* Drawings */
 
-.studio-tile-title {
-  color: var(--gold-light);
-  font: 500 14px / 1 var(--font-caps);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.studio-tile-title small {
-  margin-right: 8px;
-  color: var(--gold);
-  font: italic 500 14px / 1 var(--font-italic);
-}
-
-.studio-tile-text {
-  color: var(--studio-mute);
-  font-size: 13px;
-}
-
-/* Not over the text, in a narrow tile. */
-.studio-tile:has(.studio-tile-preview) .studio-tile-text {
-  padding-right: 54px;
-}
-
-.studio-tile-preview {
-  position: absolute;
-  right: 14px;
-  bottom: 0;
-  width: 48px;
-  height: 72px;
-}
-
-/* The collection */
-
-.home-collection {
-  margin-top: 34px;
-}
-
-.home-collection-head {
-  text-align: center;
-}
-
-.home-collection-head h2 {
-  margin: 0;
-  font: 500 44px / 1 var(--font-title);
-}
-
-.home-collection-note,
-.home-empty {
-  margin: 8px 0 0;
-  color: var(--studio-mute);
-  font: italic 500 19px / 1.3 var(--font-italic);
-  text-align: center;
+/* It takes the focus when the gallery opens, for the screen readers. */
+.studio-title:focus {
+  outline: none;
 }
 
 .home-drawings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-  gap: 26px 20px;
-  margin-top: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 26px 24px;
+  margin: 0;
+  padding: 18px 26px 30px;
 }
 
 .drawing {
+  position: relative;
   display: grid;
   align-content: start;
-  gap: 3px;
+  justify-items: center;
   min-width: 0;
 }
 
 .drawing-open {
-  padding: 0 0 6px;
-  border: 0;
-  background: transparent;
-}
-
-.drawing-open .plate {
+  position: relative;
+  width: 100%;
   aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background:
+    repeating-conic-gradient(var(--plate-1) 0 25%, var(--plate-2) 0 50%) 50% 50%
+    / 20px 20px;
 }
 
 .drawing-open img {
   position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.drawing-open:active {
+  transform: scale(0.98);
 }
 
 .drawing-name {
+  max-width: calc(100% - 60px);
+  min-height: 30px;
+  margin-top: 4px;
+  padding: 0;
   overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
+  border: 0;
+  background: transparent;
+  font-size: 14px !important;
+  font-weight: 600 !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.drawing-name[hidden] {
+.drawing .edit-in-place {
+  margin: 4px 0;
+  text-align: center;
+}
+
+.drawing-more {
+  position: absolute;
+  right: -6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-mute) !important;
+}
+
+.drawing-more svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.drawing-menu {
+  position: absolute;
+  right: 0;
+  bottom: 50px;
+  z-index: 3;
   display: none;
+  min-width: 150px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ui-panel);
+  box-shadow: var(--ui-shadow);
 }
 
-.drawing-actions {
-  display: flex;
-  justify-content: space-between;
+.menu-open .drawing-menu {
+  display: grid;
 }
 
-.drawing-actions .text-button {
-  color: var(--studio-mute) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.04em;
+.drawing-menu button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
 }
 
-.drawing-actions .text-button:hover {
-  color: var(--gold-light) !important;
+.drawing-menu button + button {
+  border-top: 1px solid var(--ui-line);
+}
+
+.drawing-menu button:hover {
+  background: var(--ui-panel-2);
+}
+
+.home-empty {
+  margin: 14vh auto 0;
+  text-align: center;
+  color: var(--ui-mute);
 }
 
 /* Foot */
@@ -462,20 +299,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 24px;
-  margin-top: 36px;
-  padding-top: 12px;
-  border-top: 1px solid var(--studio-line);
-  color: var(--studio-mute);
+  gap: 0 20px;
+  margin-top: auto;
+  padding: 8px 70px calc(14px + var(--safe-bottom)) 26px;
+  color: var(--ui-faint);
   font-size: 13px;
 }
 
 .home-footer p {
   margin: 0;
-}
-
-.home-footer p[hidden] {
-  display: none;
 }
 
 .home-offline {
@@ -486,28 +318,16 @@
   display: block;
 }
 
-.home-offline::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin: 0 10px 1px 2px;
-  background: var(--gold-light);
-  transform: rotate(45deg);
-}
-
 .home-install {
   flex-basis: 100%;
-  color: var(--studio-ink);
+  color: var(--ui-ink);
 }
 
 .home-footer-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
+  gap: 0 18px;
   margin-left: auto;
-  /* Room for the language. */
-  padding-right: 48px;
 }
 
 .pwa-can-install .home-footer .pwa-install-button {
@@ -516,17 +336,16 @@
 
 .language-toggle {
   position: fixed;
-  right: 14px;
+  right: 20px;
   bottom: calc(14px + var(--safe-bottom));
   z-index: 1501;
   display: none;
-  min-width: 40px;
+  min-width: 36px;
   height: 40px;
-  border: 1px solid var(--ui-line-strong);
-  border-radius: 0;
-  background: #080604;
+  border: 0;
+  background: transparent;
   color: var(--ui-mute);
-  font: 500 11px / 1 var(--font-caps);
+  font: 600 13px / 1 var(--ui-font);
   cursor: pointer;
 }
 
@@ -538,30 +357,34 @@
   display: none;
 }
 
-/* Character creator, in the same clothes */
+/* Character creator */
 
 .studio-button {
   min-height: 40px;
-  border-radius: 0;
-  font: 600 12px / 1 var(--font-caps) !important;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  border-radius: 10px;
 }
 
 .studio-button-ghost {
-  border-color: rgba(201, 155, 66, 0.45);
+  border: 0;
+  color: var(--ui-mute) !important;
+}
+
+.studio-button-ghost:hover {
+  color: var(--ui-ink) !important;
 }
 
 .studio-chip {
   min-height: 38px;
   padding: 4px 14px;
-  border-radius: 0;
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--ui-panel-2);
 }
 
 .studio-chip[aria-pressed="true"] {
-  background: rgba(201, 155, 66, 0.14);
-  border-color: var(--gold-light);
-  color: var(--gold-light) !important;
+  background: var(--highlight-color);
+  border-color: transparent;
+  color: var(--on-accent) !important;
 }
 
 .studio-swatch {
@@ -570,103 +393,13 @@
 }
 
 .studio-bar {
-  padding-top: calc(8px + var(--safe-top));
-}
-
-.studio-bar-title {
-  font: 500 26px / 1 var(--font-title);
+  padding: calc(8px + var(--safe-top)) 12px 8px;
+  border: 0;
 }
 
 .studio-stage,
-.studio-options,
-.studio-scene,
-.studio-piece,
-.studio-piece canvas,
-.studio-strip button {
-  border-radius: 0;
-}
-
-.studio-tab {
-  min-height: 44px;
-  font: 500 12px / 1 var(--font-caps) !important;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.studio-tab[aria-selected="true"] {
-  color: var(--gold-light) !important;
-}
-
-.studio-group-title {
-  color: var(--gold-light);
-  font: 500 11px / 1 var(--font-caps);
-  letter-spacing: 0.14em;
-}
-
-.studio-piece[aria-pressed="true"] {
-  background: rgba(201, 155, 66, 0.12);
-}
-
-@media (max-width: 900px) {
-  .home-presets {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-preset:nth-child(4) {
-    border-left: 0;
-  }
-
-  .home-preset:nth-child(n + 4) {
-    border-top: 1px solid var(--studio-line);
-  }
-}
-
-@media (max-width: 700px) {
-  .home-start {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-resume {
-    grid-template: none / 120px minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .home-resume .plate {
-    --notch: 14px;
-    min-height: 120px;
-  }
-
-  .studio-tile {
-    padding: 10px 8px;
-  }
-
-  .studio-tile-text,
-  .studio-tile-preview,
-  .studio-tile-title small {
-    display: none;
-  }
-
-  .studio-bar-title {
-    font-size: 20px;
-  }
-
-  .studio-tile-title {
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    text-align: center;
-  }
-
-  .studio-tile {
-    min-height: 56px;
-  }
-
-  .home-drawings {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
-
-  .home-open-file {
-    margin-left: 0;
-  }
+.studio-options {
+  border: 0;
 }
 
 .studio-stage {
@@ -681,4 +414,43 @@
 .studio-stage-row .studio-play {
   padding: 4px 10px;
   font-size: 13px;
+}
+
+.studio-tab {
+  min-height: 44px;
+}
+
+.studio-group-title {
+  color: var(--ui-mute);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .gallery-bar {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding-inline: 14px 6px;
+  }
+
+  .gallery-workshops {
+    order: 3;
+    width: 100%;
+    margin: 0 0 0 -12px;
+  }
+
+  .home-drawings {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 20px 14px;
+    padding: 12px 14px 24px;
+  }
+
+  .home-footer {
+    padding-left: 14px;
+  }
+
+  .studio-bar-title {
+    font-size: 15px;
+  }
 }

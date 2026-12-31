@@ -48,7 +48,7 @@
 
 .character-library-selection {
   flex: 1;
-  color: #aaa;
+  color: var(--ui-mute);
 }
 
 .character-library-list {
@@ -59,7 +59,7 @@
 
 .character-library-category-title {
   margin: 10px 0 6px;
-  color: var(--gold-light);
+  color: var(--highlight-color);
 }
 
 .character-library-items {
@@ -71,10 +71,10 @@
 .character-library-item {
   width: 76px;
   padding: 4px;
-  border: 2px solid #3a2c19;
+  border: 2px solid var(--ui-raised);
   border-radius: 0;
-  background: #1a130c;
-  color: white;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
   cursor: pointer;
   text-align: center;
   font: inherit;
@@ -82,11 +82,11 @@
 }
 
 .character-library-item:hover {
-  border-color: #888;
+  border-color: var(--ui-mute);
 }
 
 .character-library-item.selected {
-  border-color: var(--gold-light);
+  border-color: var(--highlight-color);
 }
 
 .character-library-item canvas {
@@ -95,21 +95,21 @@
   height: 96px;
   margin: 0 auto 4px;
   image-rendering: pixelated;
-  background: #e8e2d6;
+  background: var(--ui-ink);
 }
 
 .character-library-status {
   display: block;
   font-size: 0.85em;
-  color: #9c9;
+  color: var(--ui-faint);
 }
 
 .character-library-status.original {
-  color: #888;
+  color: var(--ui-mute);
 }
 
 .character-library-status.new {
-  color: #8cf;
+  color: var(--highlight-color);
 }
 
 .character-library-field {
@@ -127,6 +127,6 @@
 }
 
 .character-library-add-info {
-  color: #f99;
+  color: #d4574e;
   min-height: 1.2em;
 }

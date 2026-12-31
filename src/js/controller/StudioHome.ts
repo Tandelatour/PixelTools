@@ -15,16 +15,14 @@ import type { DrawingsService } from "@/service/DrawingsService";
 import { selectPalette } from "@/service/palette/selectPalette";
 import { Constants } from "@/Constants";
 import { Dom } from "@/utils/Dom";
+import { Theme } from "@/utils/Theme";
 import { UserAgent } from "@/utils/UserAgent";
 import { assertInitialized, escapeHtml } from "@/utils/core";
 import { editInPlace } from "@/utils/editInPlace";
 
 const MAX_SIZE = 1024;
 
-/**
- * The home screen: resume the last drawing, start a new one, or open one of
- * the collection.
- */
+/** The home screen: the gallery of drawings, and the way to start a new one. */
 export class StudioHome {
   root: HTMLElement;
   /** Shows the editor. */
@@ -85,7 +83,6 @@ export class StudioHome {
     } catch {
       this.drawings_ = [];
     }
-    this.renderResume_();
     this.renderDrawings_();
   }
 
@@ -97,48 +94,24 @@ export class StudioHome {
     return Dom.getElement<T>(selector, this.root);
   }
 
-  /** The drawing in the editor, or the last one changed. */
-  getLast_(): DrawingInfo | undefined {
-    const currentId = this.service_()?.currentId;
-    return (
-      this.drawings_.find((drawing) => drawing.id === currentId) ??
-      this.drawings_[0]
-    );
-  }
-
-  renderResume_(): void {
-    const last = this.getLast_();
-    const button = this.el_(".home-resume");
-    button.classList.toggle("is-empty", !last);
-    const image = this.el_<HTMLImageElement>(".home-resume-image");
-    image.hidden = !last;
-    if (last) {
-      image.src = last.thumbnail;
-      image.style.setProperty("--ratio", `${last.width} / ${last.height}`);
-    }
-    this.el_(".home-resume .kicker").textContent = I18n.t(
-      last ? "Resume" : "Blank page"
-    );
-    this.el_(".home-resume-name").textContent =
-      last?.name ?? I18n.t("Start drawing");
-    this.el_(".home-resume-meta").textContent = last ? meta(last) : "";
-  }
-
   renderDrawings_(): void {
     this.el_(".home-empty").hidden = this.drawings_.length > 0;
     this.el_(".home-drawings").innerHTML = this.drawings_
       .map(
         (drawing) => `
         <li class="drawing" data-drawing="${escapeHtml(drawing.id)}">
-          <button type="button" class="drawing-open" data-drawing-action="open" data-test-id="drawing-open">
-            <span class="plate"><img src="${escapeHtml(drawing.thumbnail)}" alt="" style="--ratio:${drawing.width} / ${drawing.height}" loading="lazy"></span>
+          <button type="button" class="drawing-open" data-drawing-action="open" data-test-id="drawing-open" aria-label="${escapeHtml(drawing.name)}">
+            <img src="${escapeHtml(drawing.thumbnail)}" alt="" loading="lazy">
           </button>
-          <span class="drawing-name">${escapeHtml(drawing.name)}</span>
+          <button type="button" class="drawing-name" data-drawing-action="rename">${escapeHtml(drawing.name)}</button>
           <span class="meta">${escapeHtml(meta(drawing))}</span>
-          <span class="drawing-actions">
-            <button type="button" class="text-button" data-drawing-action="rename">${escapeHtml(I18n.t("Rename"))}</button>
-            <button type="button" class="text-button" data-drawing-action="duplicate">${escapeHtml(I18n.t("Copy"))}</button>
-            <button type="button" class="text-button" data-drawing-action="delete">${escapeHtml(I18n.t("Delete"))}</button>
+          <button type="button" class="drawing-more" data-drawing-action="menu" aria-label="${escapeHtml(I18n.t("More"))}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
+          </button>
+          <span class="drawing-menu">
+            <button type="button" data-drawing-action="rename">${escapeHtml(I18n.t("Rename"))}</button>
+            <button type="button" data-drawing-action="duplicate">${escapeHtml(I18n.t("Copy"))}</button>
+            <button type="button" data-drawing-action="delete">${escapeHtml(I18n.t("Delete"))}</button>
           </span>
         </li>`
       )
@@ -147,24 +120,24 @@ export class StudioHome {
 
   renderPresets_(): void {
     // The creatures come with guides around their body.
-    const sizes = SPRITE_PRESETS.filter((preset) => !preset.visible);
-    const creatures = SPRITE_PRESETS.filter((preset) => preset.visible);
-    this.el_(".home-presets").innerHTML = sizes
-      .map(
-        (preset) => `
+    this.el_(".home-presets").innerHTML = SPRITE_PRESETS.map(
+      (preset) => `
         <button type="button" class="home-preset" data-preset="${preset.id}" data-test-id="preset-${preset.id}">
-          <span class="home-preset-shape"><i style="--w:${preset.width};--h:${preset.height}"></i></span>
-          <span class="home-preset-name">${escapeHtml(I18n.t(preset.label))}</span>
-          <span class="meta">${preset.width}×${preset.height}</span>
+          <span>${escapeHtml(I18n.t(preset.label))}</span>
+          <span class="meta">${preset.width} × ${preset.height}</span>
         </button>`
-      )
-      .join("");
-    this.el_(".home-creatures").innerHTML = creatures
-      .map(
-        (preset) =>
-          `<button type="button" class="studio-chip" data-preset="${preset.id}" title="${preset.width}×${preset.height}">${escapeHtml(I18n.t(preset.label))}</button>`
-      )
-      .join("");
+    ).join("");
+  }
+
+  setNewOpen_(isOpen: boolean): void {
+    this.el_(".home-new").hidden = !isOpen;
+    this.el_(".gallery-new").setAttribute("aria-expanded", String(isOpen));
+  }
+
+  closeMenus_(): void {
+    this.root
+      .querySelectorAll(".drawing.menu-open")
+      .forEach((item) => item.classList.remove("menu-open"));
   }
 
   onClick_(evt: MouseEvent): void {
@@ -179,13 +152,15 @@ export class StudioHome {
     }
     const action = target.closest<HTMLElement>("[data-studio-action]")?.dataset
       .studioAction;
-    if (action === "resume") {
-      const last = this.getLast_();
-      if (last) {
-        void this.open_(last.id);
-      } else {
-        this.onLeave();
-      }
+    const isNewOpen = !this.el_(".home-new").hidden;
+    if (action === "new") {
+      this.setNewOpen_(!isNewOpen);
+    } else if (isNewOpen && !target.closest(".home-new")) {
+      this.setNewOpen_(false);
+      return;
+    }
+    if (action === "theme") {
+      Theme.toggle();
     } else if (action === "open-file") {
       this.el_(".home-file-input").click();
     } else if (action === "import-all") {
@@ -196,6 +171,9 @@ export class StudioHome {
         .catch(() => notify("The backup failed."));
     }
     const drawing = target.closest<HTMLElement>("[data-drawing-action]");
+    if (drawing?.dataset.drawingAction !== "menu") {
+      this.closeMenus_();
+    }
     if (drawing) {
       void this.onDrawingAction_(drawing);
     }
@@ -212,6 +190,12 @@ export class StudioHome {
       case "open":
         await this.open_(drawing.id);
         break;
+      case "menu": {
+        const isOpen = item.classList.contains("menu-open");
+        this.closeMenus_();
+        item.classList.toggle("menu-open", !isOpen);
+        break;
+      }
       case "rename":
         editInPlace(
           Dom.getElement<HTMLElement>(".drawing-name", item),
@@ -278,6 +262,7 @@ export class StudioHome {
       piskel,
       { newDrawing: "asIs" }
     );
+    this.setNewOpen_(false);
     this.onLeave();
   }
 
@@ -292,12 +277,11 @@ export class StudioHome {
   }
 }
 
-/** "32×48 · 8 images · 31/12/2026" */
+/** "32×48 · 8 images" */
 const meta = (drawing: DrawingInfo): string =>
   [
     `${drawing.width}×${drawing.height}`,
-    drawing.frames > 1 ? `${drawing.frames} ${I18n.t("frames")}` : "",
-    new Date(drawing.date).toLocaleDateString(I18n.getLocale())
+    drawing.frames > 1 ? `${drawing.frames} ${I18n.t("frames")}` : ""
   ]
     .filter(Boolean)
     .join(" · ");

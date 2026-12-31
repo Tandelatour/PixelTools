@@ -4,122 +4,114 @@
     data-studio-screen="home"
     aria-labelledby="studio-home-title"
   >
-    <span class="arch arch-left" aria-hidden="true"></span>
-    <span class="arch arch-right" aria-hidden="true"></span>
-    <header class="studio-home-head">
-      <p class="kicker">The pixel workshop</p>
-      <h1 class="studio-title" id="studio-home-title">PixelTools</h1>
-      <span class="rule" aria-hidden="true"></span>
+    <header class="gallery-bar">
+      <h1
+        class="studio-title"
+        id="studio-home-title"
+        tabindex="-1"
+        data-studio-focus
+      >
+        PixelTools
+      </h1>
+      <nav class="gallery-workshops" aria-label="Workshops">
+        <button
+          type="button"
+          class="gallery-button"
+          data-studio-action="creator"
+          data-test-id="studio-creator"
+        >
+          Characters
+        </button>
+        <button
+          type="button"
+          class="gallery-button"
+          data-studio-action="library"
+          data-test-id="studio-library"
+        >
+          Pieces
+        </button>
+        <button
+          type="button"
+          class="gallery-button"
+          data-studio-action="decors"
+          data-test-id="studio-decors"
+        >
+          World
+        </button>
+      </nav>
+      <div class="gallery-actions">
+        <button
+          type="button"
+          class="gallery-button"
+          data-studio-action="open-file"
+          data-test-id="studio-open-file"
+        >
+          Import
+        </button>
+        <button
+          type="button"
+          class="topbar-button"
+          data-studio-action="theme"
+          aria-label="Light or dark theme"
+          title="Light or dark theme"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4a8 8 0 1 0 0 16z" class="filled" />
+            <path d="M12 4a8 8 0 0 1 0 16 8 8 0 0 1 0-16z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="topbar-button gallery-new"
+          data-studio-action="new"
+          aria-expanded="false"
+          aria-label="New drawing"
+          title="New drawing"
+          data-test-id="studio-new"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <div class="home-start">
-      <button
-        type="button"
-        class="home-resume"
-        data-studio-action="resume"
-        data-studio-focus
-        data-test-id="studio-resume"
-      >
-        <span class="plate"> <img class="home-resume-image" alt=""> </span>
-        <span class="home-resume-text">
-          <span class="kicker">Resume</span>
-          <span class="home-resume-name"></span>
-          <span class="meta home-resume-meta"></span>
-        </span>
-      </button>
-
-      <div class="home-new" data-test-id="studio-new">
-        <h2 class="kicker">New drawing</h2>
-        <div class="home-presets"></div>
-        <div class="home-creatures"></div>
-        <form class="home-custom">
-          <label
-            >Width
-            <input
-              name="width"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="1024"
-              value="32"
-              required
-            >
-          </label>
-          <span aria-hidden="true">×</span>
-          <label
-            >Height
-            <input
-              name="height"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="1024"
-              value="32"
-              required
-            >
-          </label>
-          <button type="submit" class="studio-button studio-button-ghost">
-            Create
-          </button>
-          <button
-            type="button"
-            class="studio-button studio-button-ghost home-open-file"
-            data-studio-action="open-file"
-          >
-            Open an image or a file
-          </button>
-        </form>
-      </div>
+    <div class="home-new" hidden>
+      <h2 class="home-new-title">New drawing</h2>
+      <form class="home-custom">
+        <input
+          name="width"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="1024"
+          value="32"
+          required
+          aria-label="Width"
+        >
+        <span aria-hidden="true">×</span>
+        <input
+          name="height"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="1024"
+          value="32"
+          required
+          aria-label="Height"
+        >
+        <button type="submit" class="studio-button">Create</button>
+      </form>
+      <div class="home-presets"></div>
     </div>
 
-    <nav class="studio-tiles" aria-label="Workshops">
-      <button
-        type="button"
-        class="studio-tile"
-        data-studio-action="creator"
-        data-test-id="studio-creator"
-      >
-        <canvas
-          class="studio-tile-preview"
-          width="32"
-          height="48"
-          aria-hidden="true"
-        ></canvas>
-        <span class="studio-tile-title"><small>I</small>Characters</span>
-        <span class="studio-tile-text">Build one, piece by piece</span>
+    <ul class="home-drawings" data-test-id="studio-drawings"></ul>
+    <div class="home-empty" hidden>
+      <p>No drawing yet.</p>
+      <button type="button" class="studio-button" data-studio-action="new">
+        New drawing
       </button>
-      <button
-        type="button"
-        class="studio-tile"
-        data-studio-action="library"
-        data-test-id="studio-library"
-      >
-        <span class="studio-tile-title"><small>II</small>Pieces</span>
-        <span class="studio-tile-text">Bodies, hair, faces to retouch</span>
-      </button>
-      <button
-        type="button"
-        class="studio-tile"
-        data-studio-action="decors"
-        data-test-id="studio-decors"
-      >
-        <span class="studio-tile-title"><small>III</small>World</span>
-        <span class="studio-tile-text">Maps and objects of the game</span>
-      </button>
-    </nav>
-
-    <section class="home-collection" aria-labelledby="home-collection-title">
-      <header class="home-collection-head">
-        <h2 id="home-collection-title">The collection</h2>
-        <p class="home-collection-note">
-          Every drawing is saved here by itself, on this device.
-        </p>
-      </header>
-      <ul class="home-drawings" data-test-id="studio-drawings"></ul>
-      <p class="home-empty" hidden>
-        Nothing yet. Your first drawing will show up here.
-      </p>
-    </section>
+    </div>
 
     <footer class="home-footer">
       <p class="home-offline">Ready to work without a connection</p>
@@ -179,7 +171,7 @@
         data-studio-action="home"
         data-studio-focus
       >
-        &larr; Collection
+        Gallery
       </button>
       <h2 class="studio-bar-title" id="studio-creator-title">
         Character creator

@@ -24,7 +24,7 @@
 
 .transformations-show-more-link {
   position: absolute;
-  color: #a1927e;
+  color: var(--ui-mute);
   right: 10px;
   font-weight: normal;
   cursor: pointer;
@@ -32,9 +32,9 @@
 }
 
 .transformations-show-more-link:hover {
-  color: white;
+  color: var(--ui-ink);
 }
 
 .show-more .transformations-show-more-link {
-  color: #efd28a;
+  color: var(--highlight-color);
 }

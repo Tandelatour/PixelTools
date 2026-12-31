@@ -2,6 +2,7 @@ import { Events } from "@/Events";
 import { app } from "@/app";
 import type { Shortcut } from "@/service/keyboard/Shortcut";
 import { Shortcuts } from "@/service/keyboard/Shortcuts";
+import { MobileLayoutController } from "@/controller/MobileLayoutController";
 import { Dom } from "@/utils/Dom";
 import { EventUtils } from "@/utils/Event";
 import { Template } from "@/utils/Template";
@@ -63,6 +64,7 @@ export class SettingsController {
   drawerContainer: HTMLElement;
   isExpanded: boolean;
   currentSetting: unknown | null;
+  lastSetting_: string = "export";
   currentController: SettingController | null | undefined;
 
   constructor(piskelController: PublicPiskelController) {
@@ -94,6 +96,13 @@ export class SettingsController {
     );
 
     $.subscribe(Events.CLOSE_SETTINGS_DRAWER, this.closeDrawer_.bind(this));
+    $.subscribe(Events.POPOVER_CHANGED, (_evt, name) => {
+      if (name === "actions" && !this.isExpanded) {
+        this.loadSetting_(this.lastSetting_);
+      } else if (name !== "actions" && this.isExpanded) {
+        this.closeDrawer_();
+      }
+    });
   }
 
   onSettingsContainerClick_(evt: Event): void {
@@ -104,7 +113,7 @@ export class SettingsController {
 
     if (this.currentSetting != setting) {
       this.loadSetting_(setting);
-    } else {
+    } else if (MobileLayoutController.isActive()) {
       this.closeDrawer_();
     }
 
@@ -113,6 +122,10 @@ export class SettingsController {
   }
 
   onBodyClick_(evt: Event): void {
+    if (!MobileLayoutController.isActive()) {
+      // The panel of the top bar takes care of it.
+      return;
+    }
     const target = evt.target as HTMLElement;
 
     const isInDrawerContainer = Dom.isParent(target, this.drawerContainer);
@@ -131,6 +144,7 @@ export class SettingsController {
     this.destroyCurrentController_();
 
     this.currentSetting = setting;
+    this.lastSetting_ = setting;
     const Controller = assertInitialized(
       settings[setting].controller,
       "controller"

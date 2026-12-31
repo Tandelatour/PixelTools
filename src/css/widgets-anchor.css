@@ -24,7 +24,7 @@
   width: 20px;
   height: 20px;
 
-  background: #8e7d66;
+  background: var(--ui-faint);
 
   font-size: 8px;
   text-align: center;
@@ -33,12 +33,12 @@
 
 .disabled .anchor-option {
   cursor: default;
-  background: #392f20;
-  border-color: #392f20 !important;
+  background: var(--ui-raised);
+  border-color: var(--ui-raised) !important;
 }
 
 .anchor-option:hover {
-  border: 3px solid white;
+  border: 3px solid var(--ui-ink);
 }
 
 .anchor-option.selected {
@@ -62,11 +62,11 @@
 }
 
 .disabled .anchor-option.selected:before {
-  background: #392f20;
+  background: var(--ui-raised);
 }
 
 .disabled .anchor-option[data-neighbor]:before {
-  border-color: #392f20 !important;
+  border-color: var(--ui-raised) !important;
 }
 
 .anchor-option[data-neighbor]:before {

@@ -43,8 +43,8 @@
   height: var(--mobile-top-bar);
   padding: var(--safe-top) 4px 0;
   box-sizing: content-box;
-  background: #1a150d;
-  border-bottom: 1px solid #0a0805;
+  background: var(--ui-panel);
+  border-bottom: 1px solid var(--ui-bg);
   z-index: 1100;
 }
 
@@ -63,17 +63,17 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #e5dbce;
+  color: var(--ui-ink);
   font: bold 13px var(--ui-font);
   -webkit-tap-highlight-color: transparent;
 }
 
 .mobile-toolbar-button:active {
-  background: #2d2419;
+  background: var(--ui-panel-2);
 }
 
 .mobile-toolbar-button.selected {
-  background: #2d2419;
+  background: var(--ui-panel-2);
   color: var(--highlight-color);
 }
 
@@ -116,8 +116,8 @@
   height: var(--mobile-tools-bar);
   padding-bottom: var(--safe-bottom);
   padding-right: 52px;
-  background: #1a150d;
-  border-top: 1px solid #0a0805;
+  background: var(--ui-panel);
+  border-top: 1px solid var(--ui-bg);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -193,11 +193,11 @@
 }
 
 .mobile-layout .tool-icon:hover {
-  background-color: #241d14;
+  background-color: var(--ui-panel-2);
 }
 
 .mobile-layout .tool-icon.selected:hover {
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
 }
 
 .mobile-layout .cheatsheet-link,
@@ -214,7 +214,7 @@
   bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom));
   z-index: 1050;
   height: auto;
-  background: #0e0b07;
+  background: var(--ui-bg);
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
   transition: transform 200ms ease-out;
   visibility: hidden;
@@ -436,8 +436,8 @@
   height: var(--mobile-color-strip);
   padding: 0 8px;
   box-sizing: border-box;
-  background: #1a150d;
-  border-top: 1px solid #0a0805;
+  background: var(--ui-panel);
+  border-top: 1px solid var(--ui-bg);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -470,11 +470,11 @@
 }
 
 .mobile-color.secondary {
-  border: 3px dashed #c2ac8d;
+  border: 3px dashed var(--ui-mute);
 }
 
 .mobile-color-strip-empty {
-  color: #a79986;
+  color: var(--ui-mute);
   font: 12px var(--ui-font);
   white-space: nowrap;
 }
@@ -492,10 +492,10 @@
   height: var(--mobile-tools-bar);
   padding: 0;
   border: 0;
-  border-left: 1px solid #0a0805;
-  background: #1a150d;
-  box-shadow: -10px 0 10px -4px #1a150d;
-  color: #e5dbce;
+  border-left: 1px solid var(--ui-bg);
+  background: var(--ui-panel);
+  box-shadow: -10px 0 10px -4px var(--ui-panel);
+  color: var(--ui-ink);
   z-index: 1062;
   -webkit-tap-highlight-color: transparent;
 }
@@ -509,7 +509,7 @@
 
 .mobile-layout.mobile-tools-open .mobile-tools-toggle {
   color: var(--highlight-color);
-  background: #2d2419;
+  background: var(--ui-panel-2);
 }
 
 .mobile-layout.mobile-tools-open .left-sticky-section.sticky-section {
@@ -547,9 +547,9 @@
   bottom: calc(var(--mobile-bottom-bar) + var(--safe-bottom) + 10px);
   padding: 10px 12px;
   border-radius: 8px;
-  background: #2d2419;
+  background: var(--ui-panel-2);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  color: #efe9e1;
+  color: var(--ui-ink);
   font: 13px / 1.4 var(--ui-font);
   z-index: 1045;
 }
@@ -565,7 +565,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--highlight-color);
-  color: #0e0b07;
+  color: var(--ui-bg);
   font: bold 13px var(--ui-font);
 }
 
@@ -616,19 +616,19 @@
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #2d2419;
-  color: #efe9e1;
+  background: var(--ui-panel-2);
+  color: var(--ui-ink);
   font: bold 26px / 1 var(--ui-font);
   -webkit-tap-highlight-color: transparent;
 }
 
 .mobile-zoom-button:active {
-  background: #3c3122;
+  background: var(--ui-raised);
 }
 
 .mobile-zoom-button.active {
   background: var(--highlight-color);
-  color: #0e0b07;
+  color: var(--ui-bg);
 }
 
 /* Hidden while the tools grid or a drawer covers the screen. */

@@ -18,8 +18,8 @@ la suivante.
 
 Le détail est dans [specs/studio.md](specs/studio.md).
 
-- Un écran d'accueil avec des tuiles : « Dessiner », « Créer un
-  personnage », « Bibliothèque ».
+- Un écran d'accueil : la galerie des dessins, avec les liens
+  « Personnages », « Pièces » et « Monde ».
 - Le créateur de personnage (aujourd'hui `cosyrpg/Tools/CreateurPersonnage.html`)
   entre dans le Studio. Il lit directement la bibliothèque : plus d'export
   en .zip à recharger.

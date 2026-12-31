@@ -16,7 +16,7 @@
  */
 
 .palettes-list-container .toolbox-buttons {
-  background-color: #282117;
+  background-color: var(--ui-panel-2);
   height: 24px;
   padding: 0;
 }
@@ -48,7 +48,7 @@
 .palettes-list-ramp-size {
   height: 100%;
 
-  color: #c1ab8c;
+  color: var(--ui-mute);
   font-size: 0.75em;
 
   text-align: left;
@@ -64,8 +64,8 @@
 .palettes-list-select:focus,
 .palettes-list-ramp-size:hover,
 .palettes-list-ramp-size:focus {
-  background-color: #30271b;
-  color: white;
+  background-color: var(--ui-panel-2);
+  color: var(--ui-ink);
 }
 
 .palettes-list-select:focus,
@@ -133,7 +133,7 @@
 
 .palettes-list-palette-shade-notice {
   padding: 0 5px 5px;
-  color: #c1ab8c;
+  color: var(--ui-mute);
   font-size: 0.75em;
   text-align: center;
 }
@@ -205,8 +205,8 @@
   width: 100%;
   height: 24px;
   border-radius: 0;
-  background-color: #282117;
-  color: #c1ab8c;
+  background-color: var(--ui-panel-2);
+  color: var(--ui-mute);
   font-size: 0.75em;
   font-weight: normal;
 }
@@ -217,8 +217,8 @@
 
 .palettes-list-convert-toggle:hover,
 .palettes-list-convert.open .palettes-list-convert-toggle {
-  background-color: #30271b;
-  color: white;
+  background-color: var(--ui-panel-2);
+  color: var(--ui-ink);
 }
 
 .palettes-list-convert-menu {
@@ -230,9 +230,9 @@
   display: flex;
   flex-direction: column;
   padding: 3px;
-  border: 1px solid #3f3424;
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
-  background-color: #282117;
+  background-color: var(--ui-panel-2);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
@@ -248,7 +248,7 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: white;
+  color: var(--ui-ink);
   font: inherit;
   font-size: 0.8em;
   text-align: left;
@@ -260,20 +260,20 @@
 }
 
 .palettes-list-convert-button span {
-  color: #a1927e;
+  color: var(--ui-mute);
   font-size: 0.9em;
 }
 
 .palettes-list-convert-button:hover {
-  background-color: #392e20;
+  background-color: var(--ui-raised);
 }
 
 .palettes-list-convert-help {
   margin: 0;
   padding: 5px 8px 6px;
-  border-bottom: 1px solid #3f3424;
+  border-bottom: 1px solid var(--ui-raised);
   margin-bottom: 3px;
-  color: #a1927e;
+  color: var(--ui-mute);
   font-size: 0.75em;
   line-height: 1.35;
 }

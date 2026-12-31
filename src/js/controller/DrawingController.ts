@@ -98,6 +98,8 @@ export class DrawingController {
   currentToolBehavior: BaseTool | null;
   resizeObserver: ResizeObserver | null;
   resizeTimer: number | undefined;
+  /** The whole sprite is in view: it stays so when the area is resized. */
+  isFitted = true;
   isPickingColor: boolean | undefined;
   _clientX: number | undefined;
   _clientY: number | undefined;
@@ -322,7 +324,9 @@ export class DrawingController {
     );
     const ratio = this.compositeRenderer.getDisplaySize().width / initialWidth;
     const newZoom = ratio * this.compositeRenderer.getZoom();
-    this.compositeRenderer.setZoom(newZoom);
+    this.compositeRenderer.setZoom(
+      this.isFitted ? this.calculateZoom_() : newZoom
+    );
 
     $.publish(Events.ZOOM_CHANGED);
   }
@@ -1173,6 +1177,7 @@ export class DrawingController {
 
   resetZoom_(): void {
     this.setZoom_(this.calculateZoom_());
+    this.isFitted = true;
   }
 
   getZoomStep_(): number {
@@ -1180,6 +1185,7 @@ export class DrawingController {
   }
 
   setZoom_(zoom: number): void {
+    this.isFitted = false;
     this.compositeRenderer.setZoom(zoom);
     $.publish(Events.ZOOM_CHANGED);
   }

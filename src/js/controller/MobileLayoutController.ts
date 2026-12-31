@@ -331,10 +331,14 @@ export class MobileLayoutController {
     const isMobile = assertInitialized(this.mediaQuery, "mediaQuery").matches;
     document.body.classList.toggle(MOBILE_CLASS, isMobile);
     document.body.classList.toggle(WORKSPACE_CLASS, !isMobile);
-    // The pen sizes: in the tools row, or in the bar over the drawing.
+    // The pen sizes: in the tools row, or beside the drawing.
     Dom.getElement<HTMLElement>(
       isMobile ? "#tool-section .vertical-centerer" : ".tool-options-size"
     ).prepend(Dom.getElement<HTMLElement>(".pen-size-container"));
+    // The two colors: in the tools row, or over the palette.
+    Dom.getElement<HTMLElement>(
+      isMobile ? "#tool-section .vertical-centerer" : ".popover-colors-current"
+    ).append(Dom.getElement<HTMLElement>(".palette-wrapper"));
     if (!isMobile) {
       this.closeDrawers_();
       document.body.classList.remove(TOOLS_OPEN_CLASS);

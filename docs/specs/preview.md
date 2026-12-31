@@ -18,10 +18,10 @@ neighboring frames while drawing.
 - `preview.fps-saved` The FPS is part of the document: it is saved in
   `.piskel` files and used for GIF export.
 - `preview.sizes` Three preview sizes are available:
-  - `1x` (`alt+1`): original size. This is the default.
+  - `1x` (`alt+1`): original size.
   - Best (`alt+2`): the largest integer zoom that fits. The button is
     labeled with that zoom (e.g. `4x`).
-  - `Full` (`alt+3`): fills the preview area.
+  - `Full` (`alt+3`): fills the preview area. This is the default.
 - `preview.size-options` Only sizes that make sense for the current sprite
   are offered (e.g. only `Full` when the sprite is larger than the preview
   area). When only one size makes sense, the size buttons are disabled.
@@ -57,5 +57,5 @@ neighboring frames while drawing.
 
 ## UI and shortcuts
 
-Animated preview at the top of the right column. Shortcuts: `alt+1`,
+Animated preview at the left of the timeline. Shortcuts: `alt+1`,
 `alt+2`, `alt+3`, `alt+O`, `alt+G`.

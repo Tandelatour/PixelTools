@@ -28,13 +28,13 @@ Let users experiment freely: any change to the sprite can be undone.
   as a single step.
 - `undo-redo.new-drawing` Opening another drawing starts a new history: undo
   never leads to another drawing, which is in the collection.
-- `undo-redo.buttons` The undo and redo buttons of the top bar are off when
+- `undo-redo.buttons` The undo and redo buttons are off when
   there is nothing to undo or redo.
 - `undo-redo.cap` The number of recorded states is capped; the oldest
   states are dropped first.
 
 ## UI and shortcuts
 
-Buttons in the top bar, and shortcuts: `ctrl+Z`, `ctrl+Y`, `ctrl+shift+Z`. On
+Buttons in the bar at the left of the drawing (in the top bar on a phone), and shortcuts: `ctrl+Z`, `ctrl+Y`, `ctrl+shift+Z`. On
 touch screens, a two-finger tap undoes and a three-finger tap redoes (see
 `canvas.touch-tap-undo`).

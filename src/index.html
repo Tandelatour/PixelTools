@@ -8,11 +8,20 @@
   <meta name="description" content="">
   <meta name="author" content="Julian Descottes">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0e0b07">
+  <meta name="theme-color" content="#242426">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PixelTools">
+  <script>
+    // The theme, before the first paint: see utils/Theme.ts
+    try {
+      if (localStorage.getItem("pixeltools.theme") === "light") {
+        document.documentElement.classList.add("theme-light");
+        document.querySelector('meta[name="theme-color"]').content = "#f7f6f3";
+      }
+    } catch (e) {}
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
@@ -23,7 +32,7 @@
     style="
     position:fixed;
     top:0;right:0;bottom:0;left:0;
-    background:#0e0b07;
+    background:var(--ui-canvas, #1c1c1e);
     opacity:1;
     text-align:center;
     z-index : 20000;
@@ -48,7 +57,7 @@
       <span class="mobile-toolbar-glyph">&#8631;</span>
     </button>
     <button type="button" class="mobile-toolbar-button studio-home-button" aria-label="Home">
-      <span class="mobile-toolbar-glyph">&#8962;</span><span class="mobile-toolbar-label">Collection</span>
+      <span class="mobile-toolbar-glyph">&#8962;</span><span class="mobile-toolbar-label">Gallery</span>
     </button>
     <span class="mobile-toolbar-spacer"></span>
     <button type="button" class="mobile-toolbar-button pwa-install-button" data-pwa-install aria-label="Install PixelTools as an app" title="Install PixelTools as an app">
@@ -75,24 +84,6 @@
   <div id="main-wrapper" class="main-wrapper">
     @@include('templates/drawing-tools.html', {})
 
-    <div id="tool-options" class="tool-options" data-test-id="tool-options">
-      <span class="tool-options-name"></span>
-      <ul class="tool-options-family"></ul>
-      <div class="tool-options-size"></div>
-      <div class="cursor-coordinates" data-test-id="cursor-coordinates"></div>
-      <button
-        type="button"
-        class="topbar-button"
-        data-workspace-action="panel"
-        aria-label="Show or hide the panels"
-        title="Show or hide the panels"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 5h16v14H4zM14 5v14" />
-        </svg>
-      </button>
-    </div>
-
     <div id="column-wrapper" class="column-wrapper">
       <div class="column left-column">
         <div id="timeline-actions" class="timeline-actions">
@@ -110,6 +101,13 @@
           <div class="canvas-background"></div>
         </div>
         <div id="plant-shape-picker" class="plant-shape-picker" data-test-id="plant-shape-picker"></div>
+        <div id="side-bar" class="side-bar" data-test-id="side-bar">
+          <div class="tool-options-size"></div>
+          <button type="button" class="topbar-button" data-quick-tool="tool-colorpicker" aria-label="Color picker" title="Color picker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4 8-8 3 3-8 8zM11.5 6.5l6 6M14.5 9.5l3.7-3.7a1.8 1.8 0 0 0-2.6-2.6L12 7"/></svg></button>
+          <button type="button" class="topbar-button" data-topbar-action="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button type="button" class="topbar-button" data-topbar-action="redo" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button>
+        </div>
+        <div class="cursor-coordinates" data-test-id="cursor-coordinates"></div>
         <div id="mobile-zoom-controls" class="mobile-zoom-controls" data-test-id="mobile-zoom-controls">
           <button type="button" class="mobile-zoom-button" data-zoom-action="in" data-test-id="mobile-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
           <button type="button" class="mobile-zoom-button" data-zoom-action="out" data-test-id="mobile-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
@@ -120,29 +118,30 @@
 
       <div class="column right-column">
         @@include('templates/preview.html', {})
-        <div class="panel-tabs" role="tablist">
-          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="colors" data-test-id="panel-tab-colors">Colors</button>
-          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="layers" data-test-id="panel-tab-layers">Layers</button>
-          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="motion" data-test-id="panel-tab-motion">Motion</button>
-          <button type="button" role="tab" class="panel-tab-button" data-panel-tab="library" data-test-id="panel-tab-library">Pieces</button>
+        <div class="popover" data-popover-panel="layers">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" class="panel-tab-button" data-panel-tab="layers" data-test-id="panel-tab-layers">Layers</button>
+            <button type="button" role="tab" class="panel-tab-button" data-panel-tab="library" data-test-id="panel-tab-library">Pieces</button>
+          </div>
+          <div class="panel" data-panel="layers">
+            @@include('templates/layers-list.html', {})
+          </div>
+          <div class="panel" data-panel="library">
+            @@include('templates/character-library-panel.html', {})
+          </div>
         </div>
-        <div class="panel" data-panel="layers">
-          @@include('templates/layers-list.html', {})
-        </div>
-        <div class="panel" data-panel="motion">
+        <div class="popover" data-popover-panel="motion">
           @@include('templates/transformations.html', {})
           @@include('templates/tags-list.html', {})
         </div>
-        <div class="panel" data-panel="colors">
+        <div class="popover" data-popover-panel="colors">
+          <div class="popover-colors-current"></div>
           @@include('templates/palettes-list.html', {})
-        </div>
-        <div class="panel" data-panel="library">
-          @@include('templates/character-library-panel.html', {})
         </div>
       </div>
     </div>
 
-    <div id="application-action-section" data-pskl-controller="settings" class="sticky-section right-sticky-section">
+    <div id="application-action-section" data-popover-panel="actions" data-pskl-controller="settings" class="sticky-section right-sticky-section">
       <div class="sticky-section-wrap">
         @@include('templates/settings.html', {})
         <div class="drawer vertical-centerer">

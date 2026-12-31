@@ -1,3 +1,4 @@
+import { Theme } from "@/utils/Theme";
 import type { Frame } from "@/model/Frame";
 import type { RenderedFrame } from "@/model/frame/RenderedFrame";
 import { UserSettings } from "@/utils/UserSettings";
@@ -56,6 +57,7 @@ export class CachedFrameRenderer extends FrameRenderer {
       offset.y,
       size.width,
       size.height,
+      Theme.getCanvasColor(),
       frame.getHash()
     ].join("-");
 

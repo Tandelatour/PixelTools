@@ -27,9 +27,10 @@ Common to all drawing tools:
 - `drawing-tools.transparent-color` Drawing with a transparent color is
   allowed and behaves like erasing.
 
-- `drawing-tools.families` On a computer and a tablet, the tool column shows
-  one tool per family. The bar over the drawing shows the name of the current
-  tool, the others of its family, and the pen sizes when it uses them.
+- `drawing-tools.top-bar` On a computer and a tablet, the pen, the eraser, the
+  paint bucket, the selection and the move tool have a button in the top bar.
+  The selection button takes the last selection tool used. A second tap on
+  the current tool opens the list of all tools, with their names.
 
 `alt`+click and middle-click pick a color whatever the tool, see
 [canvas.md](canvas.md).
@@ -125,7 +126,7 @@ Common to all drawing tools:
 
 ## UI and shortcuts
 
-Tool buttons in the left toolbar, with the vertical-symmetry toggle,
-the pen size picker above them and the primary/secondary color pickers
-below. Tool keys are listed in the table above and can be remapped (see
+Tool buttons in the top bar and in the list of all tools, with the
+vertical-symmetry toggle. The pen sizes are in the bar at the left of the
+drawing. On a phone, all are in the bottom bar. Tool keys are listed in the table above and can be remapped (see
 [keyboard-shortcuts.md](keyboard-shortcuts.md)).

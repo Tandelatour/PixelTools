@@ -24,14 +24,22 @@ progress bars.
 
 ### Layouts
 
-- `editor.workspace` On a computer and a tablet: a bar at the top (home,
-  undo, redo, name, settings), the tools on the left, the frames under the
-  drawing, and the panels on the right in four tabs: Colors, Layers, Motion
-  (transformations and tags) and Pieces. The last tab is remembered.
-- `editor.workspace-portrait` In portrait, up to 1100px wide, the panels go
-  across the bottom, beside the preview.
-- `editor.hide-panels` A button at the right of the tool bar hides the
-  panels, to draw on the whole width. It is remembered.
+- `editor.workspace` On a computer and a tablet, the drawing takes the whole
+  window under one top bar. On its left: Gallery, actions (export, import,
+  size, file, settings), transformations and tags, selection, move, and the
+  timeline. In the middle, the name, which a tap renames. On its right: pen,
+  eraser, paint bucket, all tools, layers, and the current color.
+- `editor.side-bar` A small bar at the left of the drawing has the pen sizes,
+  the color picker, undo and redo.
+- `editor.popovers` Actions, transformations, tools, layers and colors open
+  in a panel under their button, one at a time. A second tap on the button
+  closes it. A touch on the drawing closes it without drawing, except for the
+  layers and the colors from 1000px wide, which stay open while drawing.
+- `editor.timeline` The timeline (preview, speed, onion skin and frames) shows
+  under the drawing when there is more than one frame. Its button shows or
+  hides it for the current drawing.
+- `editor.fitted` A drawing seen whole stays so when its area changes size:
+  rotation, timeline. Once zoomed, it keeps its zoom, in proportion.
 - `editor.phone` Up to 700px wide, and on short touch screens, the phone
   layout applies: tools at the bottom, frames, panels and settings in
   drawers.
@@ -63,7 +71,7 @@ Creature presets also frame the visible size of the creature with guides:
 | Elf | 32×48 | 26×48 | 16 | Body, Clothes, Hair, Details, Outline |
 | Ogre | 64×64 | 56×60 | 32 | Body, Clothes, Hair, Details, Outline |
 
-- `editor.preset-new` The home screen lists the presets with their size.
+- `editor.preset-new` The "+" list of the gallery has the presets with their size.
   Picking one starts a new drawing named after the preset, at its size, with
   its layers and one empty frame.
 - `editor.preset-grid` A sprite created or resized from a preset turns the

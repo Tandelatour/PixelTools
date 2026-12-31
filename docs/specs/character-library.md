@@ -106,5 +106,5 @@ one file. A character editor can later build characters from it.
 
 ## UI and shortcuts
 
-"Pieces" workshop of the home screen. Library button (books) of the layers
-panel. "Pieces" tab of the panels. Double-clicking an element opens it.
+"Pieces" link of the gallery. Library button (books) of the layers
+panel. "Pieces" tab of the layers panel. Double-clicking an element opens it.

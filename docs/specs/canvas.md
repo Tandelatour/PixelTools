@@ -64,8 +64,8 @@ The bottom bar shows:
 - `canvas.coords-zoom` the zoom level;
 - `canvas.coords-frame` the current frame as `index/count`.
 
-- `canvas.coords-below-panels` The bar sits over the drawing, at the right of the
-  bar of the current tool. It shows neither the frame, which the timeline
+- `canvas.coords-below-panels` The bar sits over the drawing, at its bottom, and
+  shows on screens with a mouse only. It shows neither the frame, which the timeline
   tells, nor on a phone.
 - `canvas.zoom-buttons` Zoom in, zoom out, move and fit buttons are at the
   bottom right of the drawing (on the right edge on a phone).
@@ -73,8 +73,9 @@ The bottom bar shows:
 ### Rendering aids
 
 - `canvas.background` A checkerboard is drawn behind transparent pixels.
-  Four variants (light, medium, low-contrast medium, low-contrast dark)
-  are chosen in preferences; low-contrast dark is the default.
+  Five variants (light, medium, and low-contrast light, medium and dark)
+  are chosen in preferences. The default is low-contrast dark, and
+  low-contrast light with the light theme.
 - `canvas.grid` An optional pixel grid is drawn over the sprite, with
   configurable size, spacing and color (see [settings.md](settings.md)).
   `alt+G` toggles it.

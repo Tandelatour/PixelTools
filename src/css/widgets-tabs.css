@@ -36,7 +36,7 @@
 
 .tab-item.selected {
   border-color: var(--highlight-color);
-  border-bottom-color: #2d2419;
+  border-bottom-color: var(--ui-panel-2);
   border-style: solid;
   border-width: 1px;
 }

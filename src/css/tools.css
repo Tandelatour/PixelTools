@@ -4,12 +4,12 @@
   width: 46px;
   height: 46px;
   margin: 1px;
-  background-color: #241d14;
+  background-color: var(--ui-panel-2);
 }
 
 .tool-icon.selected {
   cursor: default;
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
 }
 
 .mirror-mode-toggle.selected {
@@ -26,7 +26,7 @@
 }
 
 .tool-icon:hover {
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
 }
 
 /*
@@ -73,11 +73,11 @@
 .icon-tool-palette-shade {
   background-image: linear-gradient(
     90deg,
-    #362c1f 0 20%,
+    var(--ui-raised) 0 20%,
     transparent 20% 26%,
-    #8b7b64 26% 48%,
+    var(--ui-faint) 26% 48%,
     transparent 48% 54%,
-    #e9e1d6 54% 76%,
+    var(--ui-ink) 54% 76%,
     transparent 76% 100%
   );
   background-size: 30px 12px;
@@ -179,7 +179,7 @@
   width: 16px;
   height: 16px;
   text-indent: -10000px;
-  border: 1px solid black;
+  border: 1px solid var(--ui-line);
   background: white;
   cursor: pointer;
   position: relative;
@@ -204,7 +204,7 @@
   background-color: white;
   height: 16px;
   width: 16px;
-  border: 2px solid #0a0805;
+  border: 2px solid var(--ui-bg);
   background-size: 16px 16px;
   background-position: 0 0;
   background-image: -webkit-gradient(

@@ -8,12 +8,15 @@ import { TagUtils } from "@/utils/TagUtils";
 import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
+import { MobileLayoutController } from "@/controller/MobileLayoutController";
 import { PopupPreviewController } from "./PopupPreviewController";
 import { PreviewActionsController } from "./PreviewActionsController";
 
-// Preview is a square of PREVIEW_SIZE x PREVIEW_SIZE
-// Keep in sync with .canvas-container-wrapper in toolbox-animated-preview.css
-const PREVIEW_SIZE = 160;
+// The preview is a square: in the timeline, or in the drawer of a phone.
+// Keep in sync with .canvas-container-wrapper in workspace.css and
+// toolbox-animated-preview.css
+const getPreviewSize = (): number =>
+  MobileLayoutController.isActive() ? 160 : 92;
 
 const RENDER_MINIMUM_DELAY = 300;
 
@@ -75,6 +78,7 @@ export class PreviewController {
 
     this.updateZoom_();
     this.updateContainerDimensions_();
+    window.addEventListener("resize", () => this.onFrameSizeChange_());
   }
 
   openPopupPreview(): void {
@@ -185,8 +189,8 @@ export class PreviewController {
    */
   calculateZoom_(): number {
     const frame = this.piskelController.getCurrentFrame();
-    const hZoom = PREVIEW_SIZE / frame.getHeight();
-    const wZoom = PREVIEW_SIZE / frame.getWidth();
+    const hZoom = getPreviewSize() / frame.getHeight();
+    const wZoom = getPreviewSize() / frame.getWidth();
 
     return Math.min(hZoom, wZoom);
   }
@@ -204,8 +208,8 @@ export class PreviewController {
     let height;
 
     if (isSeamless) {
-      height = PREVIEW_SIZE;
-      width = PREVIEW_SIZE;
+      height = getPreviewSize();
+      width = getPreviewSize();
     } else {
       const zoom = this.getZoom();
       const frame = this.piskelController.getCurrentFrame();
@@ -217,11 +221,11 @@ export class PreviewController {
     containerEl.style.height = height + "px";
     containerEl.style.width = width + "px";
 
-    const horizontalMargin = (PREVIEW_SIZE - height) / 2;
+    const horizontalMargin = (getPreviewSize() - height) / 2;
     containerEl.style.marginTop = horizontalMargin + "px";
     containerEl.style.marginBottom = horizontalMargin + "px";
 
-    const verticalMargin = (PREVIEW_SIZE - width) / 2;
+    const verticalMargin = (getPreviewSize() - width) / 2;
     containerEl.style.marginLeft = verticalMargin + "px";
     containerEl.style.marginRight = verticalMargin + "px";
   }

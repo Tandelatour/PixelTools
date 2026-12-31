@@ -24,9 +24,9 @@ closed tabs, and never lose changes silently.
 - `save-and-storage.autosave` The sprite of the editor saves itself in the
   collection, on this device, one second after a change, and at once when
   the page is hidden or closed. A sprite that is still blank is not saved.
-- `save-and-storage.autosave-status` The top bar says "Saved", "Saving…" or
-  "Not saved". A failed save also shows a message, and is tried again at the
-  next change.
+- `save-and-storage.autosave-status` Nothing shows while saving works. After a failed
+  save the top bar says "Not saved", a message shows, and the save is tried
+  again at the next change.
 - `save-and-storage.new-keeps-old` Whatever opens another sprite (a preset,
   a file, a backup, a library piece) starts a new drawing: the one that was
   open stays in the collection, so there is no confirmation.
@@ -105,5 +105,5 @@ closed tabs, and never lose changes silently.
 
 - Save drawer.
 - Import drawer: browse local saves, browse backups.
-- Top bar (sprite name, state of the save), home screen (collection).
+- Top bar (sprite name, state of the save), gallery.
 - Shortcuts: `ctrl+S`.

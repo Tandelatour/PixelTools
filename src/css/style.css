@@ -1,5 +1,6 @@
 body {
-  background: #0e0b07;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
 }
 
 /* Browser fixes */
@@ -76,7 +77,7 @@ body {
 }
 
 .tooltip-descriptor {
-  color: #a1927e;
+  color: var(--ui-mute);
 }
 
 .tooltip-descriptor:last-child {
@@ -85,7 +86,7 @@ body {
 
 .tooltip-descriptor-button {
   padding: 2px;
-  border: 1px Solid #483b29;
+  border: 1px Solid var(--ui-raised);
   font-size: 0.8em;
   margin-right: 5px;
   min-width: 35px;

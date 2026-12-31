@@ -28,8 +28,8 @@ import { Dom } from "@/utils/Dom";
 import { assertInitialized } from "@/utils/core";
 
 /**
- * The tools, by family. The tool column shows one tool per family, the last
- * one used; the bar over the drawing shows the others of its family.
+ * The tools, by family. A button of the top bar stands for its family: it
+ * selects the last tool used in it.
  */
 const TOOL_GROUPS: (new () => BaseTool)[][] = [
   [SimplePen],
@@ -45,14 +45,18 @@ const TOOL_GROUPS: (new () => BaseTool)[][] = [
 
 export class ToolController {
   tools: BaseTool[];
-  /** The tool the column shows for each family. */
-  shownTools_: Set<string> = new Set();
+  /** The last tool used in each family. */
+  lastTools_: BaseTool[];
   toolIconBuilder: ToolIconBuilder;
   currentSelectedTool: BaseTool | undefined;
 
   constructor() {
     this.tools = TOOL_GROUPS.flatMap((group) =>
       group.map((Tool) => new Tool())
+    );
+
+    this.lastTools_ = TOOL_GROUPS.map(
+      ([First]) => this.tools.find((t) => t.constructor === First) as BaseTool
     );
 
     this.toolIconBuilder = new ToolIconBuilder();
@@ -75,11 +79,16 @@ export class ToolController {
       this.onToolIconClicked_.bind(this)
     );
 
-    // The other tools of the family, in the bar over the drawing.
-    Dom.getElement<HTMLElement>("#tool-options").addEventListener(
-      "click",
-      this.onToolIconClicked_.bind(this)
-    );
+    // The buttons around the drawing. A second tap on the pen, or on any
+    // tool with others in its family, opens them all.
+    document.addEventListener("click", (evt) => {
+      const button = (evt.target as HTMLElement).closest<HTMLElement>(
+        "[data-quick-tool]"
+      );
+      if (button) {
+        this.onQuickTool_(String(button.dataset.quickTool));
+      }
+    });
 
     $.subscribe(Events.SELECT_TOOL, this.onSelectToolEvent_.bind(this));
     $.subscribe(Events.SHORTCUTS_CHANGED, this.createToolsDom_.bind(this));
@@ -138,64 +147,60 @@ export class ToolController {
       tool instanceof PaletteShade && tool.darkenMode
     );
 
-    this.updateToolOptions_(tool);
+    this.updateQuickTools_(tool);
 
     $.publish(Events.TOOL_SELECTED, [tool]);
   }
 
-  /** The name of the tool, its family and the pen size over the drawing. */
-  updateToolOptions_(tool: BaseTool): void {
-    const group = this.getGroup_(tool);
-    const ids = group.map((other) => String(other.toolId));
-    ids.forEach((id) => this.shownTools_.delete(id));
-    this.shownTools_.add(String(tool.toolId));
-    this.updateShownTools_();
+  /** Show the current tool in the top bar, and the pen sizes if it has any. */
+  updateQuickTools_(tool: BaseTool): void {
+    const group = this.getGroupIndex_(tool);
+    this.lastTools_[group] = tool;
 
-    const options = Dom.getElement<HTMLElement>("#tool-options");
-    Dom.getElement<HTMLElement>(".tool-options-name", options).textContent =
-      I18n.t(tool.getHelpText() ?? "");
-    const family = Dom.getElement<HTMLElement>(".tool-options-family", options);
-    family.hidden = group.length < 2;
-    family.innerHTML =
-      group.length < 2
-        ? ""
-        : group
-            .map((other) => this.toolIconBuilder.createIcon(other, "bottom"))
-            .join("");
-    family.querySelectorAll<HTMLElement>("[data-tool-id]").forEach((icon) => {
-      icon.removeAttribute("data-test-id");
-      icon.classList.toggle("selected", icon.dataset.toolId === tool.toolId);
-      icon.classList.toggle(
-        "palette-shade-darken",
-        icon.dataset.toolId === tool.toolId &&
-          tool instanceof PaletteShade &&
-          tool.darkenMode
-      );
-    });
-    options.classList.toggle("no-pen-size", !tool.supportsDynamicPenSize());
-  }
-
-  getGroup_(tool: BaseTool): BaseTool[] {
-    // Some tools extend others: compare the classes themselves.
-    const classes =
-      TOOL_GROUPS.find((group) =>
-        group.some((Tool) => tool.constructor === Tool)
-      ) ?? [];
-    return this.tools.filter((other) =>
-      classes.some((Tool) => other.constructor === Tool)
+    let isShown = false;
+    document
+      .querySelectorAll<HTMLElement>("[data-quick-tool]")
+      .forEach((button) => {
+        const quickTool = this.getToolById_(String(button.dataset.quickTool));
+        const isCurrent = quickTool
+          ? this.getGroupIndex_(quickTool) === group
+          : false;
+        isShown = isShown || isCurrent;
+        button.classList.toggle("selected", isCurrent);
+      });
+    // A tool without its button: the one that opens all the tools shows it.
+    const more = Dom.getElement<HTMLElement>(".topbar-more");
+    more.classList.toggle("selected", !isShown);
+    more.querySelector(".topbar-more-icon")?.remove();
+    if (!isShown) {
+      const icon = document.createElement("span");
+      icon.className = "topbar-more-icon icon-" + tool.toolId;
+      more.append(icon);
+    }
+    document.body.classList.toggle(
+      "no-pen-size",
+      !tool.supportsDynamicPenSize()
     );
   }
 
-  /** Mark the tools left out of the column (the phone shows them all). */
-  updateShownTools_(): void {
-    document
-      .querySelectorAll<HTMLElement>("#tools-container [data-tool-id]")
-      .forEach((icon) =>
-        icon.classList.toggle(
-          "tool-in-family",
-          !this.shownTools_.has(String(icon.dataset.toolId))
-        )
-      );
+  getGroupIndex_(tool: BaseTool): number {
+    // Some tools extend others: compare the classes themselves.
+    return TOOL_GROUPS.findIndex((group) =>
+      group.some((Tool) => tool.constructor === Tool)
+    );
+  }
+
+  onQuickTool_(toolId: string): void {
+    const tool = this.getToolById_(toolId);
+    if (!tool) {
+      return;
+    }
+    const last = this.lastTools_[this.getGroupIndex_(tool)];
+    if (last === this.currentSelectedTool) {
+      $.publish(Events.TOGGLE_POPOVER, ["tools"]);
+    } else {
+      this.selectTool_(last);
+    }
   }
 
   /**
@@ -245,13 +250,11 @@ export class ToolController {
     }
     const container = Dom.getElement<HTMLElement>("#tools-container");
     container.innerHTML = html + this.createMirrorModeDom_();
-    if (!this.shownTools_.size) {
-      TOOL_GROUPS.forEach(([First]) => {
-        const tool = this.tools.find((t) => t.constructor === First);
-        this.shownTools_.add(String(tool?.toolId));
-      });
+    if (this.currentSelectedTool) {
+      container
+        .querySelector(`[data-tool-id="${this.currentSelectedTool.toolId}"]`)
+        ?.classList.add("selected");
     }
-    this.updateShownTools_();
     this.updateMirrorModeUi_();
   }
 
@@ -259,6 +262,7 @@ export class ToolController {
     return [
       '<li class="tool-icon icon-tool-vertical-mirror-pen mirror-mode-toggle"',
       ' data-mirror-mode="true" title="Vertical symmetry mode (V)"',
+      ` data-label="${I18n.t("Symmetry")}"`,
       ' rel="tooltip" data-placement="right"></li>'
     ].join("");
   }

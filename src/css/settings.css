@@ -27,13 +27,13 @@
   right: 0;
   font-size: 11px;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--ui-ink);
   text-align: center;
 }
 
 .drawer-content {
   overflow: hidden;
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
   height: 550px;
   max-height: 100%;
   width: 280px;
@@ -48,7 +48,7 @@
 
 .right-sticky-section .tool-icon.has-expanded-drawer {
   position: relative;
-  background-color: #2d2419;
+  background-color: var(--ui-panel-2);
   margin-right: 0;
   padding-right: 2px;
   border-left: 3px solid var(--highlight-color);
@@ -62,7 +62,7 @@
   margin: 10px 20px;
   font-size: 12px;
   font-weight: bold;
-  color: #dbcebc;
+  color: var(--ui-ink);
 }
 
 .settings-section .button {
@@ -73,7 +73,7 @@
   margin-top: 20px;
   margin-bottom: 10px;
   text-transform: uppercase;
-  border-bottom: 1px #c1ab8c solid;
+  border-bottom: 1px var(--ui-mute) solid;
   padding-bottom: 5px;
   color: var(--highlight-color);
 }

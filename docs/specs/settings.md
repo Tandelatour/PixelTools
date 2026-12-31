@@ -9,10 +9,11 @@ such as the canvas size.
 
 - `settings.storage` Preferences are saved in this browser
   and are not part of `.piskel` files.
-- `settings.drawers` The Settings and Size sheets of the top bar open
-  from the right toolbar. `Escape` or clicking outside closes the open
-  drawer.
-- `settings.drawer-toggle` Clicking the icon of the open drawer closes it.
+- `settings.drawers` The actions button (wrench) of the top bar opens a panel
+  with five sheets: Export, Import, Size, File and Settings. It opens on the
+  last one used. `Escape` or clicking outside closes it.
+- `settings.drawer-toggle` On a phone, clicking the icon of the open drawer
+  closes it.
 
 ### Preferences drawer
 
@@ -21,8 +22,11 @@ Three tabs: Misc, Grid and Tile mode.
 - `settings.last-tab` The drawer reopens on the last tab used (Misc by
   default).
 
+- `settings.theme` **Theme** (Misc): dark (default) or light. It is kept in
+  this browser and applied before the first paint. The checkerboard follows
+  it, unless another one was picked.
 - `settings.background` **Background** (Misc): canvas checkerboard style,
-  one of four, low-contrast dark by default.
+  one of five (see `canvas.background`).
 - `settings.layer-preview` **Show other layers** (Misc): switch that controls
   whether non-current layers are drawn on the canvas. On by default.
 - `settings.layer-opacity` **Preview opacity** (Misc): intensity of
@@ -83,4 +87,4 @@ Three tabs: Misc, Grid and Tile mode.
 
 ## UI and shortcuts
 
-Top bar: Settings and Size sheets.
+Top bar: Settings and Size sheets of the actions panel.

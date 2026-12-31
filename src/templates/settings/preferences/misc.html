@@ -1,10 +1,20 @@
 <script type="text/html" id="templates/settings/preferences/misc.html">
   <div class="preferences-panel-misc">
     <div class="settings-item">
+      <label for="theme-select">Theme</label>
+      <select id="theme-select" class="theme-select" data-test-id="theme-select">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+    <div class="settings-item">
       <label>Background</label>
       <div class="background-picker-wrapper">
         <div class="background-picker light-picker-background" data-background="light-canvas-background"
               rel="tooltip" data-placement="bottom" title="light / high contrast">
+        </div>
+        <div class="background-picker lowcont-light-picker-background" data-background="lowcont-light-canvas-background"
+              rel="tooltip" data-placement="bottom" title="light / low contrast">
         </div>
         <div class="background-picker medium-picker-background" data-background="medium-canvas-background"
               rel="tooltip" data-placement="bottom" title="medium / high contrast">

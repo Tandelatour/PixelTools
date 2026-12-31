@@ -5,11 +5,11 @@
 .textfield {
   box-sizing: border-box;
 
-  background: black;
-  border: 1px solid #392f20;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-raised);
   border-radius: 2px;
   padding: 3px 10px;
-  color: white;
+  color: var(--ui-ink);
 
   height: 23px;
 }
@@ -19,7 +19,7 @@
 }
 
 .textfield[disabled="disabled"] {
-  background: #241d14;
+  background: var(--ui-panel-2);
 }
 
 .textfield:focus {
@@ -34,13 +34,13 @@
 .button {
   box-sizing: border-box;
   height: 24px;
-  background-color: #635138;
+  background-color: var(--ui-raised);
   border-style: none;
   border-radius: 2px;
   cursor: pointer;
   text-decoration: none;
 
-  color: white;
+  color: var(--ui-ink);
   font-weight: bold;
   font-size: 1rem;
   text-align: center;
@@ -54,19 +54,19 @@
 
 .button-primary {
   background-color: var(--highlight-color);
-  color: black;
+  color: var(--on-accent);
 }
 
 .button-primary:hover {
   background-color: white;
-  color: black;
+  color: var(--on-accent);
 }
 
 .button[disabled],
 .button[disabled]:hover {
   cursor: default;
-  background-color: #211b12;
-  color: #635138;
+  background-color: var(--ui-panel);
+  color: var(--ui-faint);
 }
 
 .import-size-field,

@@ -34,8 +34,8 @@
 .character-library-panel-body {
   gap: 6px;
   padding: 6px;
-  background: #1a150d;
-  border-top: 1px solid #635138;
+  background: var(--ui-panel);
+  border-top: 1px solid var(--ui-raised);
 }
 
 .character-library-panel-row {
@@ -73,7 +73,7 @@
 .character-library-panel-modes {
   display: flex;
   flex-shrink: 0;
-  border: 1px solid #392f20;
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
   overflow: hidden;
 }
@@ -85,22 +85,22 @@
   border: none;
   font-size: 12px;
   font-weight: bold;
-  color: #cfbea6;
-  background: #282117;
+  color: var(--ui-mute);
+  background: var(--ui-panel-2);
   cursor: pointer;
 }
 
 .character-library-panel-mode + .character-library-panel-mode {
-  border-left: 1px solid #392f20;
+  border-left: 1px solid var(--ui-raised);
 }
 
 .character-library-panel-mode:hover {
-  color: white;
+  color: var(--ui-ink);
 }
 
 .character-library-panel-mode.selected {
-  color: black;
-  background: var(--highlight-color, #efd28a);
+  color: var(--on-accent);
+  background: var(--highlight-color, var(--highlight-color));
 }
 
 .character-library-panel-category {
@@ -110,9 +110,9 @@
   margin: 0;
   padding: 0 5px;
   font-size: 12px;
-  color: white;
-  background: #282117;
-  border: 1px solid #392f20;
+  color: var(--ui-ink);
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
 }
 
@@ -120,7 +120,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.35;
-  color: #cfbea6;
+  color: var(--ui-mute);
 }
 
 /* Banner of the element open in the editor. */
@@ -129,9 +129,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  border: 1px solid var(--highlight-color, #efd28a);
+  border: 1px solid var(--highlight-color, var(--highlight-color));
   border-radius: 0;
-  background: rgba(201, 155, 66, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
 }
 
 .character-library-panel-editing.visible {
@@ -140,7 +140,7 @@
 
 .character-library-panel-editing-label {
   font-size: 11px;
-  color: #cfbea6;
+  color: var(--ui-mute);
 }
 
 .character-library-panel-editing-name,
@@ -167,11 +167,11 @@
 
 .character-library-panel-cell.opened .character-library-panel-item,
 .character-library-panel-cell.selected .character-library-panel-item {
-  border-color: var(--highlight-color, #efd28a);
+  border-color: var(--highlight-color, var(--highlight-color));
 }
 
 .character-library-panel-cell.selected .character-library-panel-item {
-  box-shadow: 0 0 0 1px var(--highlight-color, #efd28a);
+  box-shadow: 0 0 0 1px var(--highlight-color, var(--highlight-color));
 }
 
 .character-library-panel-status {
@@ -209,14 +209,14 @@
   width: 32px;
   height: 48px;
   padding: 2px;
-  border: 1px solid #392f20;
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
-  background: #282117;
+  background: var(--ui-panel-2);
   cursor: pointer;
 }
 
 .character-library-panel-item:hover {
-  border-color: var(--highlight-color, #efd28a);
+  border-color: var(--highlight-color, var(--highlight-color));
 }
 
 .character-library-panel-item canvas {
@@ -250,9 +250,9 @@
   justify-content: center;
   width: 100%;
   height: 132px;
-  border: 1px solid #392f20;
+  border: 1px solid var(--ui-raised);
   border-radius: 0;
-  background: #282117;
+  background: var(--ui-panel-2);
 }
 
 .character-library-panel-compare canvas {
@@ -263,7 +263,7 @@
 .character-library-panel-compare figcaption {
   max-width: 100%;
   font-size: 11px;
-  color: #cfbea6;
+  color: var(--ui-mute);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,12 +1,27 @@
 <div class="vertical-centerer">
   <div
-    data-setting="user"
-    data-test-id="setting-user"
-    class="tool-icon icon-settings-gear-white"
+    data-setting="export"
+    data-test-id="setting-export"
+    class="tool-icon icon-settings-export-white"
     role="button"
-    aria-label="Settings"
+    aria-label="Export"
   >
-    <span class="setting-label" data-setting="user">Settings</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 15V4M8 8l4-4 4 4M4 14v6h16v-6" />
+    </svg>
+    <span class="setting-label" data-setting="export">Export</span>
+  </div>
+  <div
+    data-setting="import"
+    data-test-id="setting-import"
+    class="tool-icon icon-settings-open-folder-white"
+    role="button"
+    aria-label="Import"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4v11M8 11l4 4 4-4M4 16v4h16v-4" />
+    </svg>
+    <span class="setting-label" data-setting="import">Import</span>
   </div>
   <div
     data-setting="resize"
@@ -15,6 +30,9 @@
     role="button"
     aria-label="Size"
   >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" />
+    </svg>
     <span class="setting-label" data-setting="resize">Size</span>
   </div>
   <div
@@ -24,24 +42,21 @@
     role="button"
     aria-label="File"
   >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 3h9l5 5v13H5zM14 3v5h5" />
+    </svg>
     <span class="setting-label" data-setting="save">File</span>
   </div>
   <div
-    data-setting="import"
-    data-test-id="setting-import"
-    class="tool-icon icon-settings-open-folder-white"
+    data-setting="user"
+    data-test-id="setting-user"
+    class="tool-icon icon-settings-gear-white"
     role="button"
-    aria-label="Import"
+    aria-label="Settings"
   >
-    <span class="setting-label" data-setting="import">Import</span>
-  </div>
-  <div
-    data-setting="export"
-    data-test-id="setting-export"
-    class="tool-icon icon-settings-export-white"
-    role="button"
-    aria-label="Export"
-  >
-    <span class="setting-label" data-setting="export">Export</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
+    </svg>
+    <span class="setting-label" data-setting="user">Settings</span>
   </div>
 </div>

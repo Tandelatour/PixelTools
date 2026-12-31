@@ -49,4 +49,4 @@ See also `export.json-tags` and `export.gif-tag`.
 
 ## UI and shortcuts
 
-Tags panel in the right column, under the layers. No shortcuts.
+Tags panel, under the transformations (wand button of the top bar). No shortcuts.

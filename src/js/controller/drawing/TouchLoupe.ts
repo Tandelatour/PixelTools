@@ -1,3 +1,4 @@
+import { Theme } from "@/utils/Theme";
 import { Constants } from "@/Constants";
 import type { Frame } from "@/model/Frame";
 import type { Layer } from "@/model/Layer";
@@ -89,7 +90,7 @@ export class TouchLoupe {
         const inside = overlay.containsPixel(c, r);
         // Checkerboard for transparency, dark outside the sprite.
         if (!inside) {
-          context.fillStyle = Constants.ZOOMED_OUT_BACKGROUND_COLOR;
+          context.fillStyle = Theme.getCanvasColor();
           context.fillRect(x, y, CELL, CELL);
           continue;
         }

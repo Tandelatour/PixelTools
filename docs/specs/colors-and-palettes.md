@@ -144,5 +144,5 @@ colors from the sprite (see [drawing-tools.md](drawing-tools.md) and
 ## UI and shortcuts
 
 - Color pickers at the bottom of the left toolbar.
-- Palettes panel in the right column, palette dialog.
+- Palettes panel, from the color disc of the top bar, palette dialog.
 - Shortcuts: `X`, `D`, `alt+P`, `1`–`9`, `<`, `>`.

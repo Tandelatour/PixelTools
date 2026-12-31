@@ -22,11 +22,11 @@
   height: auto;
   padding: 3px 6px;
   font-size: 11px;
-  color: white;
+  color: var(--ui-ink);
   text-align: left;
 }
 
 .resize-presets .resize-preset-button.selected {
   background-color: var(--highlight-color);
-  color: black;
+  color: var(--on-accent);
 }

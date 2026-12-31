@@ -120,7 +120,7 @@
 .export-panel-section {
   padding: 5px;
   margin-top: 10px;
-  border: 1px solid #413525;
+  border: 1px solid var(--ui-raised);
   border-radius: 2px;
 }
 

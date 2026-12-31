@@ -14,5 +14,5 @@
 
 .import-highlight {
   font-weight: bold;
-  color: white;
+  color: var(--ui-ink);
 }
