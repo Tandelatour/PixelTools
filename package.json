@@ -50,7 +50,7 @@
     "gifuct-js": "2.1.2",
     "husky": "9.1.7",
     "magic-string": "0.30.21",
-    "nw-builder": "4.28.0",
+    "nw-builder": "4.28.2",
     "playwright": "1.61.1",
     "png-ts": "0.0.3",
     "pngjs": "7.0.0",
@@ -68,6 +68,6 @@
     "height": 700
   },
   "dependencies": {
-    "ag-psd": "^34.2.8"
+    "ag-psd": "^34.4.5"
   }
 }
