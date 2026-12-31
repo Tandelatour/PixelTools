@@ -300,7 +300,7 @@ export class PreviewActionsController {
     this.fpsRangeInput.value = String(0);
     // set proper value
     this.fpsRangeInput.value = String(fps);
-    this.fpsCounterDisplay.innerHTML = fps + " FPS";
+    this.fpsCounterDisplay.textContent = fps + " FPS";
   }
 
   toggleOnionSkin_(): void {

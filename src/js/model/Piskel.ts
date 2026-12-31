@@ -1,3 +1,4 @@
+import { Constants } from "@/Constants";
 import { Events } from "@/Events";
 import type { Guide } from "@/utils/GuideUtils";
 import { MathUtils } from "@/utils/Math";
@@ -33,6 +34,15 @@ export class Piskel {
     fps: number,
     descriptor: Descriptor
   ) {
+    // These values may come from a file: anything but numbers is refused, so
+    // that text (markup, for instance) never reaches the interface.
+    width = Number(width);
+    height = Number(height);
+    fps = Number(fps);
+    if (!Number.isFinite(fps) || fps < 0) {
+      fps = Constants.DEFAULT.FPS;
+    }
+
     if (width && height && descriptor) {
       this.layers = [];
       this.width = width;
