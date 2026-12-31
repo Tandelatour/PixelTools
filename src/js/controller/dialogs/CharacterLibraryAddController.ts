@@ -58,10 +58,12 @@ export class CharacterLibraryAddController extends AbstractDialogController {
 
   async fill_(): Promise<void> {
     const layer = this.piskelController.getCurrentLayer();
-    const opened = this.service.opened;
+    const opened = app.drawingsService?.library.link;
     // The element opened in the editor keeps its category and name.
     const fromOpened =
-      opened && opened.name === layer.getName() ? opened : null;
+      opened?.kind === "piece" && opened.name === layer.getName()
+        ? opened
+        : null;
 
     const select = this.el_<HTMLSelectElement>(".character-library-category");
     let categories: string[];
@@ -196,7 +198,6 @@ export class CharacterLibraryAddController extends AbstractDialogController {
       element.anchor = existing.anchor;
     }
     await this.service.save(element);
-    this.service.opened = { category, name };
     notify(I18n.t("Added to the library: ") + category + " – " + name);
     this.closeDialog();
   }

@@ -138,6 +138,7 @@
   display: flex;
 }
 
+.character-library-panel-editing-state,
 .character-library-panel-editing-label {
   font-size: 11px;
   color: var(--ui-mute);

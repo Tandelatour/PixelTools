@@ -62,8 +62,7 @@ export const renderThumbnail = function (
  */
 export const openElementInEditor = function (
   piskelController: PublicPiskelController,
-  service: CharacterLibraryService,
-  entry: LibraryElement,
+  entry: LibraryEntry,
   entries: LibraryElement[]
 ): boolean {
   const front = REFERENCE_PARTS.map(
@@ -86,7 +85,14 @@ export const openElementInEditor = function (
   });
   // The element's layer, above the reference.
   piskelController.setCurrentLayerIndex(1);
-  service.opened = { category: entry.category, name: entry.name };
+  const { status, ...element } = entry;
+  app.drawingsService?.library.follow({
+    kind: "piece",
+    category: entry.category,
+    name: entry.name,
+    before: status === "original" ? null : element,
+    changed: false
+  });
   $.publish(Events.CHARACTER_LIBRARY_CHANGED);
   const human = SpritePresets.get("human");
   if (human) {
@@ -153,6 +159,8 @@ export class CharacterLibraryController extends AbstractDialogController {
 
   async refresh_(): Promise<void> {
     try {
+      // The piece in the editor may still be to save.
+      await app.drawingsService?.saveNow();
       this.entries = await this.service.list();
     } catch {
       notify(I18n.t("The character library could not be opened."));
@@ -231,12 +239,7 @@ export class CharacterLibraryController extends AbstractDialogController {
   onOpen_(): void {
     if (
       this.selected &&
-      openElementInEditor(
-        this.piskelController,
-        this.service,
-        this.selected,
-        this.entries
-      )
+      openElementInEditor(this.piskelController, this.selected, this.entries)
     ) {
       this.closeDialog();
     }

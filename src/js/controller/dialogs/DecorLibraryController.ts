@@ -2,11 +2,8 @@ import { Events } from "@/Events";
 import { app } from "@/app";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { I18n } from "@/i18n/I18n";
-import {
-  DRAWING_LAYER_NAME,
-  type DecorEntry,
-  DecorLibrary
-} from "@/model/library/DecorLibrary";
+import { type DecorEntry, DecorLibrary } from "@/model/library/DecorLibrary";
+import type { LibraryLink } from "@/model/library/LibraryLink";
 import { MAP_GROUNDS, MAP_PLACES } from "@/model/library/MapLegend";
 import { createDecorPiskel } from "@/model/library/DecorPiskel";
 import {
@@ -40,7 +37,7 @@ export const decorFileName = function (entry: DecorEntry): string {
 /**
  * The decor library window: every decor of the game, the ones still to
  * redraw at 32 px and the ones done. A decor opens in the editor over its
- * enlarged model; the drawing is then saved back here.
+ * enlarged model; the drawing then saves itself back here.
  */
 export class DecorLibraryController extends AbstractDialogController {
   piskelController: PublicPiskelController;
@@ -63,8 +60,8 @@ export class DecorLibraryController extends AbstractDialogController {
     this.addEventListener(this.el_(".decor-library-open"), "click", () =>
       this.onOpen_()
     );
-    this.addEventListener(this.el_(".decor-library-save"), "click", () =>
-      this.onSave_()
+    this.addEventListener(this.el_(".decor-library-restore"), "click", () =>
+      this.onRestore_()
     );
     this.addEventListener(this.el_(".decor-library-reset"), "click", () =>
       this.onReset_()
@@ -82,14 +79,22 @@ export class DecorLibraryController extends AbstractDialogController {
     );
   }
 
+  /** The decor in the editor. */
+  opened_(): (LibraryLink & { kind: "decor" }) | null {
+    const link = app.drawingsService?.library.link;
+    return link?.kind === "decor" ? link : null;
+  }
+
   async refresh_(): Promise<void> {
     try {
+      // The decor in the editor may still be to save.
+      await app.drawingsService?.saveNow();
       this.entries = await this.service.list();
     } catch {
       notify(I18n.t("The decor library could not be opened."));
       return;
     }
-    const keep = this.selected?.id ?? this.service.opened;
+    const keep = this.selected?.id ?? this.opened_()?.id;
     this.selected = this.entries.find((entry) => entry.id === keep) ?? null;
     this.render_();
   }
@@ -99,11 +104,15 @@ export class DecorLibraryController extends AbstractDialogController {
     this.el_(".decor-library-progress").textContent =
       I18n.t("Redrawn: ") + done + " / " + this.entries.length;
 
-    const opened = this.entries.find((e) => e.id === this.service.opened);
+    const opened = this.opened_();
     this.el_(".decor-library-opened").textContent = opened
-      ? I18n.t("In the editor: ") + opened.name
+      ? I18n.t("In the editor: ") +
+        opened.name +
+        ". " +
+        (app.drawingsService?.library.problem ??
+          I18n.t("Saved in the library by itself."))
       : "";
-    (this.el_(".decor-library-save") as HTMLButtonElement).disabled = !opened;
+    this.el_(".decor-library-restore").hidden = !opened?.changed;
 
     const list = this.el_(".decor-library-list");
     list.innerHTML = "";
@@ -222,7 +231,13 @@ export class DecorLibraryController extends AbstractDialogController {
     });
     // The drawing layer, above the model.
     this.piskelController.setCurrentLayerIndex(1);
-    this.service.opened = entry.id;
+    app.drawingsService?.library.follow({
+      kind: "decor",
+      id: entry.id,
+      name: entry.name,
+      before: entry.drawing,
+      changed: false
+    });
     const size = DecorLibrary.targetSize(entry);
     UserSettings.set(
       UserSettings.GRID_SPACING,
@@ -237,29 +252,16 @@ export class DecorLibraryController extends AbstractDialogController {
     this.closeDialog();
   }
 
-  async onSave_(): Promise<void> {
-    const entry = this.entries.find((e) => e.id === this.service.opened);
-    if (!entry) {
+  /** Put the decor of the editor back as it was, and open it again. */
+  async onRestore_(): Promise<void> {
+    const link = await app.drawingsService?.restoreLibrary();
+    if (link?.kind !== "decor") {
       return;
     }
-    const layer = this.piskelController
-      .getPiskel()
-      .getLayersByName(DRAWING_LAYER_NAME)[0];
-    const size = DecorLibrary.targetSize(entry);
-    // A map may change size; its name tells it is still this one.
-    const same = entry.map
-      ? this.piskelController.getPiskel().getDescriptor().name === entry.name
-      : this.piskelController.getWidth() === size.width &&
-        this.piskelController.getHeight() === size.height;
-    if (!layer || !same) {
-      notify(
-        I18n.t("The sprite in the editor is not this decor: open it again.")
-      );
-      return;
-    }
-    await this.service.save(entry.id, layer.getFrames());
-    notify(I18n.t("Drawing saved: ") + entry.name);
     await this.refresh_();
+    this.selected = this.entries.find((e) => e.id === link.id) ?? null;
+    await this.onOpen_();
+    notify(I18n.t("Version before put back. The retouch is in the gallery."));
   }
 
   async onReset_(): Promise<void> {

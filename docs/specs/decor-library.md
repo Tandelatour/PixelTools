@@ -49,10 +49,11 @@ redrawn on the game's new 32 px grid, over the image the game shows today.
   color means. A map can be resized: it is saved, listed and opened again
   at its new size, without the model, which no longer fits. Maps are left
   out of the Procreate pack.
-- `decor-library.save` While a decor is open, the window names it and
-  "Save the drawing" keeps all the frames of the "Dessin" layer as its
-  drawing; the decor is then redrawn. A sprite that is no longer that
-  decor (another size, no "Dessin" layer) is refused with a message.
+- `decor-library.save` While a decor is open, all the frames of its "Dessin"
+  layer save themselves as its drawing (`save-and-storage.library-link`); the
+  decor is then redrawn. The window names the decor in the editor, and
+  "Version before" brings it back (`save-and-storage.library-restore`).
+  Opening a decor without drawing on it leaves it as it was.
 - `decor-library.kept` Drawings are kept in the browser between sessions.
 - `decor-library.reset` "Back to the model" forgets the drawing of a
   redrawn decor, after confirmation: it is to redraw again.

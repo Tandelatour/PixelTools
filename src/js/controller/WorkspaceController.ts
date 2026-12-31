@@ -53,6 +53,8 @@ export class WorkspaceController {
           TIMELINE_HIDDEN_CLASS
         );
         this.updateTimeline_();
+      } else if (action === "library-link") {
+        this.openLibrary_();
       }
     });
 
@@ -89,10 +91,36 @@ export class WorkspaceController {
     );
     showStatus("saved");
 
+    $.subscribe(Events.LIBRARY_LINK_CHANGED, () => this.updateLibraryLink_());
+    this.updateLibraryLink_();
+
     this.initColor_();
     this.initPopovers_();
     this.initTimeline_();
     this.initTouch_();
+  }
+
+  /** Beside the name, for a drawing that retouches the library. */
+  updateLibraryLink_(): void {
+    const library = app.drawingsService?.library;
+    const button = Dom.getElement<HTMLElement>(".library-link");
+    const problem = library?.problem ?? null;
+    button.hidden = !library?.link;
+    button.textContent = I18n.t(problem ? "Not in the library" : "In library");
+    button.title = problem ?? I18n.t("Saved in the library by itself.");
+    button.classList.toggle("has-problem", !!problem);
+  }
+
+  /** Where the previous version of the piece or the decor can come back. */
+  openLibrary_(): void {
+    if (app.drawingsService?.library.link?.kind === "decor") {
+      $.publish(Events.DIALOG_SHOW, { dialogId: "decor-library" });
+      return;
+    }
+    this.showTab_("library");
+    if (this.popover_ !== "layers") {
+      this.togglePopover_("layers");
+    }
   }
 
   /** The disc of the top bar has the current color. */

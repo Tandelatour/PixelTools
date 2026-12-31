@@ -185,6 +185,26 @@
   user-select: text;
 }
 
+/* A drawing that saves itself in the library too. */
+.topbar .library-link {
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 13px;
+  background: var(--ui-panel-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.topbar .library-link[hidden] {
+  display: none;
+}
+
+.topbar .library-link.has-problem {
+  background: var(--brand);
+  color: #ffffff;
+}
+
 /* Saving is the rule: only say when it isn't done. */
 .drawing-status {
   display: none;

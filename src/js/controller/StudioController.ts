@@ -1,4 +1,5 @@
 import { Events } from "@/Events";
+import { app } from "@/app";
 import type { PublicPiskelController } from "@/controller/piskel/PublicPiskelController";
 import { I18n } from "@/i18n/I18n";
 import {
@@ -284,6 +285,8 @@ export class StudioController {
   }
 
   async loadLibrary_(): Promise<void> {
+    // The piece in the editor may still be to save.
+    await app.drawingsService?.saveNow();
     const entries = await this.libraryService.list();
     this.library_ = indexLibrary(entries);
     this.groups_ = creatorGroups(this.library_);

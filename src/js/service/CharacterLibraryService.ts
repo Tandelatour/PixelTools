@@ -32,8 +32,6 @@ const newerColor = (color: string): string | undefined =>
 export class CharacterLibraryService {
   database: LibraryDatabase;
   ready_: Promise<unknown> | null = null;
-  /** The element last opened in the editor, to fill in the "add" window. */
-  opened: { category: string; name: string } | null = null;
 
   constructor(database: LibraryDatabase = new LibraryDatabase()) {
     this.database = database;

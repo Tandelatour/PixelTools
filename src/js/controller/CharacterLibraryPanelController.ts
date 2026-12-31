@@ -10,7 +10,6 @@ import { I18n } from "@/i18n/I18n";
 import {
   BODY_CATEGORY,
   CharacterLibrary,
-  LIBRARY_MAX_COLORS,
   type LibraryElement,
   type LibraryEntry,
   TRANSPARENT_CHAR
@@ -237,8 +236,8 @@ export const renderComparison = function (
  * - "use": clicking a thumbnail adds the element as a new layer;
  * - "edit": clicking a thumbnail selects it, then labelled buttons open it
  *   in the editor or duplicate it.
- * While an element is open in the editor, a banner on top saves it back to
- * the library or ends the edit.
+ * While an element is open in the editor, it saves itself back to the library;
+ * a banner on top brings its previous version back or ends the edit.
  */
 export class CharacterLibraryPanelController {
   piskelController: PublicPiskelController;
@@ -277,8 +276,8 @@ export class CharacterLibraryPanelController {
           this.setMode_(button.dataset.mode === "edit" ? "edit" : "use")
         )
       );
-    this.el_(".character-library-panel-save").addEventListener("click", () =>
-      this.onSave_()
+    this.el_(".character-library-panel-restore").addEventListener("click", () =>
+      this.onRestore_()
     );
     this.el_(".character-library-panel-done").addEventListener("click", () =>
       this.onDone_()
@@ -318,6 +317,10 @@ export class CharacterLibraryPanelController {
     $.subscribe(Events.PISKEL_RESET, () => {
       this.updateEditing_();
       this.updateSelection_();
+    });
+    $.subscribe(Events.LIBRARY_LINK_CHANGED, () => {
+      this.updateEditing_();
+      this.renderItems_();
     });
     // Keep the comparison in step with the drawing.
     $.subscribe(Events.PISKEL_SAVE_STATE, () =>
@@ -442,7 +445,7 @@ export class CharacterLibraryPanelController {
   renderCell_(entry: LibraryEntry): HTMLElement {
     const cell = document.createElement("div");
     cell.className = "character-library-panel-cell";
-    const opened = this.service_().opened;
+    const opened = this.opened_();
     cell.classList.toggle(
       "opened",
       !!opened &&
@@ -495,7 +498,7 @@ export class CharacterLibraryPanelController {
     }
     const entry = this.mode === "edit" ? this.selectedEntry_() : null;
     const layer = this.openedLayer_();
-    const opened = this.service_().opened;
+    const opened = this.opened_();
     const isSame =
       !!entry &&
       !!opened &&
@@ -526,17 +529,17 @@ export class CharacterLibraryPanelController {
     );
   }
 
+  /** The element opened in the editor. */
+  opened_(): { category: string; name: string } | null {
+    const link = app.drawingsService?.library.link;
+    return link?.kind === "piece" ? link : null;
+  }
+
   /** The layer of the element opened in the editor, if it is still there. */
   openedLayer_(): Layer | null {
-    const opened = this.service_().opened;
-    if (!opened) {
-      return null;
-    }
-    const controller = this.piskelController.getWrappedPiskelController();
-    return (
-      controller.getLayers().find((layer) => layer.getName() === opened.name) ??
-      null
-    );
+    return this.opened_()
+      ? (app.drawingsService?.library.layer() ?? null)
+      : null;
   }
 
   /** Show the banner of the element being edited, if its layer is there. */
@@ -544,7 +547,8 @@ export class CharacterLibraryPanelController {
     if (!this.container) {
       return;
     }
-    const opened = this.openedLayer_() ? this.service_().opened : null;
+    const opened = this.opened_();
+    const library = app.drawingsService?.library;
     this.el_(".character-library-panel-editing").classList.toggle(
       "visible",
       !!opened
@@ -552,12 +556,17 @@ export class CharacterLibraryPanelController {
     this.el_(".character-library-panel-editing-name").textContent = opened
       ? opened.category + " – " + opened.name
       : "";
+    this.el_(".character-library-panel-editing-state").textContent =
+      library?.problem ?? I18n.t("Saved in the library by itself.");
+    (
+      this.el_(".character-library-panel-restore") as HTMLButtonElement
+    ).disabled = !library?.link?.changed;
     this.updateHelp_();
   }
 
   /** End the edit: the sprite stays, but is no longer tied to the library. */
-  onDone_(): void {
-    this.service_().opened = null;
+  async onDone_(): Promise<void> {
+    await app.drawingsService?.unlink();
     this.selectedId = null;
     this.renderItems_();
     this.updateEditing_();
@@ -565,12 +574,7 @@ export class CharacterLibraryPanelController {
 
   onEdit_(entry: LibraryEntry): void {
     this.selectedId = null;
-    openElementInEditor(
-      this.piskelController,
-      this.service_(),
-      entry,
-      this.entries
-    );
+    openElementInEditor(this.piskelController, entry, this.entries);
   }
 
   async onDuplicate_(entry: LibraryEntry): Promise<void> {
@@ -579,8 +583,7 @@ export class CharacterLibraryPanelController {
     await this.refresh_();
     openElementInEditor(
       this.piskelController,
-      this.service_(),
-      copy,
+      { ...copy, status: "new" },
       this.entries
     );
   }
@@ -591,67 +594,36 @@ export class CharacterLibraryPanelController {
    */
   async onView_(entry: LibraryEntry, view: "dos" | "cote"): Promise<void> {
     const id = viewId(entry, view);
-    let element: LibraryElement | undefined = this.entries.find(
+    let element: LibraryEntry | undefined = this.entries.find(
       (other) => other.id === id
     );
     if (!element) {
-      element = pieceInView(indexLibrary(this.entries), entry, view);
-      if (!element) {
+      const made = pieceInView(indexLibrary(this.entries), entry, view);
+      if (!made) {
         notify(I18n.t("This element is not seen from there."));
         return;
       }
-      await this.service_().save(element);
+      await this.service_().save(made);
       await this.refresh_();
+      element = { ...made, status: "new" };
     }
     this.selectedId = null;
-    openElementInEditor(
-      this.piskelController,
-      this.service_(),
-      element,
-      this.entries
-    );
+    openElementInEditor(this.piskelController, element, this.entries);
   }
 
-  /** Save the layer of the element being edited back to the library. */
-  async onSave_(): Promise<void> {
-    const service = this.service_();
-    const opened = service.opened;
-    const layer = this.openedLayer_();
-    if (!opened || !layer) {
+  /** Put the element back as it was, and open it again. */
+  async onRestore_(): Promise<void> {
+    const link = await app.drawingsService?.restoreLibrary();
+    if (link?.kind !== "piece") {
       return;
     }
-    const pixels = CharacterLibrary.fromFrames(layer.getFrames());
-    if (!pixels) {
-      notify(
-        I18n.t("Too many colors: an element has at most") +
-          " " +
-          LIBRARY_MAX_COLORS +
-          "."
-      );
-      return;
+    await this.refresh_();
+    const id = CharacterLibrary.elementId(link.category, link.name);
+    const entry = this.entries.find((other) => other.id === id);
+    if (entry) {
+      openElementInEditor(this.piskelController, entry, this.entries);
     }
-    if (CharacterLibrary.isEmpty(pixels)) {
-      notify(I18n.t("The layer is empty."));
-      return;
-    }
-    const id = CharacterLibrary.elementId(opened.category, opened.name);
-    const existing = await service.get(id);
-    const element: LibraryElement = {
-      id,
-      category: opened.category,
-      name: opened.name,
-      ...pixels
-    };
-    if (existing?.anchors) {
-      element.anchors = existing.anchors;
-    }
-    if (existing?.anchor) {
-      element.anchor = existing.anchor;
-    }
-    await service.save(element);
-    notify(
-      I18n.t("Saved to the library: ") + opened.category + " – " + opened.name
-    );
+    notify(I18n.t("Version before put back. The retouch is in the gallery."));
   }
 
   /**

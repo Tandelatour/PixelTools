@@ -61,6 +61,7 @@ import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPal
 import { createMapPalette } from "./service/palette/MapPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
 import { DecorLibraryService } from "./service/DecorLibraryService";
+import { LibrarySync } from "./service/LibrarySync";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
 import { PaletteImportService } from "./service/palette/PaletteImportService";
 import { PaletteService } from "./service/palette/PaletteService";
@@ -255,7 +256,14 @@ function init(): void {
   characterLibraryPanelController.init();
 
   // Before the home screen, which lists the collection.
-  const drawingsService = new DrawingsService(piskelController);
+  const drawingsService = new DrawingsService(
+    piskelController,
+    new LibrarySync(
+      piskelController,
+      app.characterLibraryService,
+      app.decorLibraryService
+    )
+  );
   app.drawingsService = drawingsService;
   drawingsService.init();
 

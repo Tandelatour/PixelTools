@@ -12,6 +12,12 @@ import { Descriptor } from "@/model/piskel/Descriptor";
 import { RenderedFrame } from "@/model/frame/RenderedFrame";
 import type { LibraryExport } from "@/model/library/CharacterLibrary";
 import type { DecorDrawing } from "@/model/library/DecorLibrary";
+import {
+  type LibraryLink,
+  isDecor,
+  readLink
+} from "@/model/library/LibraryLink";
+import type { LibrarySync } from "@/service/LibrarySync";
 import { CanvasUtils } from "@/utils/CanvasUtils";
 import { DateUtils } from "@/utils/DateUtils";
 import { FileUtils } from "@/utils/FileUtils";
@@ -54,6 +60,8 @@ export type DrawingStatus = "saved" | "pending" | "failed";
 export class DrawingsService {
   piskelController: PublicPiskelController;
   database: DrawingsDatabase;
+  /** Saves a retouched piece or decor in the library too. */
+  library: LibrarySync;
   /** Id in the collection of the sprite in the editor. */
   currentId: string = Uuid.generate();
   status: DrawingStatus = "saved";
@@ -68,9 +76,11 @@ export class DrawingsService {
 
   constructor(
     piskelController: PublicPiskelController,
+    library: LibrarySync,
     database: DrawingsDatabase = new DrawingsDatabase()
   ) {
     this.piskelController = piskelController;
+    this.library = library;
     this.database = database;
     this.savedHash_ = this.getHash_();
   }
@@ -89,6 +99,7 @@ export class DrawingsService {
 
     $.subscribe(Events.BEFORE_NEW_DRAWING, () => this.leaveCurrent_());
     $.subscribe(Events.NEW_DRAWING, (_evt, storeNow) => {
+      this.library.follow(null);
       this.savedHash_ = storeNow ? "" : this.getHash_();
       this.schedule_();
     });
@@ -126,6 +137,31 @@ export class DrawingsService {
     this.piskelController.setPiskel(piskel, { newDrawing: "asIs" });
     this.currentId = id;
     this.isStored_ = true;
+    this.library.follow(drawing.link ?? null);
+  }
+
+  /** Stop saving the sprite in the editor to the library. */
+  async unlink(): Promise<void> {
+    await this.saveNow();
+    this.library.follow(null);
+    if (this.isStored_) {
+      this.savedHash_ = "";
+      await this.saveNow();
+    }
+  }
+
+  /**
+   * Put the library back as it was when the sprite in the editor was opened
+   * from it. The retouch stays in the collection, no longer tied to the
+   * library. Returns what it retouched.
+   */
+  async restoreLibrary(): Promise<LibraryLink | null> {
+    const { link } = this.library;
+    if (link) {
+      await this.unlink();
+      await this.library.restore(link);
+    }
+    return link;
   }
 
   async duplicate(id: string): Promise<void> {
@@ -135,8 +171,10 @@ export class DrawingsService {
       return;
     }
     const name = drawing.name + " " + I18n.t("(copy)");
+    // Only one of the two retouches the library.
+    const { link: _link, ...content } = drawing;
     await this.database.put({
-      ...drawing,
+      ...content,
       id: Uuid.generate(),
       date: Date.now(),
       name,
@@ -179,6 +217,7 @@ export class DrawingsService {
       this.currentId = Uuid.generate();
       this.isStored_ = false;
       this.savedHash_ = this.getHash_();
+      this.library.follow(null);
       this.setStatus_("saved");
     }
     await this.database.delete(id);
@@ -196,6 +235,7 @@ export class DrawingsService {
 
     // Read the sprite right away: it may be replaced or changed next.
     const id = this.currentId;
+    const saveInLibrary = this.library.read();
     const drawing = this.toDrawing_(id);
     const previousHash = this.savedHash_;
     this.savedHash_ = hash;
@@ -221,7 +261,10 @@ export class DrawingsService {
           this.setStatus_("failed");
           this.reportFailure_();
         }
-      );
+      )
+      .then(async () => {
+        await saveInLibrary?.();
+      });
     this.queue_ = save;
     return save;
   }
@@ -286,12 +329,17 @@ export class DrawingsService {
     await this.saveNow();
     const known = new Map((await this.list()).map((d) => [d.id, d.date]));
     let count = 0;
-    for (const drawing of backup.drawings) {
+    for (const { link, ...content } of backup.drawings) {
+      const drawing: Drawing = content;
+      const sound = readLink(link);
+      if (sound) {
+        drawing.link = sound;
+      }
       const date = known.get(drawing.id);
       if (drawing.id === this.currentId) {
         // It is open in the editor: keep both.
         if (date !== drawing.date) {
-          await this.database.put({ ...drawing, id: Uuid.generate() });
+          await this.database.put({ ...content, id: Uuid.generate() });
           count++;
         }
       } else if (date === undefined || date < drawing.date) {
@@ -328,6 +376,7 @@ export class DrawingsService {
     void this.saveNow();
     this.currentId = Uuid.generate();
     this.isStored_ = false;
+    this.library.link = null;
   }
 
   schedule_(): void {
@@ -371,11 +420,13 @@ export class DrawingsService {
 
   toDrawing_(id: string): Drawing {
     const piskel = this.piskelController.getPiskel();
+    const { link } = this.library;
     return {
       ...describe(piskel),
       id,
       date: Date.now(),
-      serialized: Serializer.serialize(piskel)
+      serialized: Serializer.serialize(piskel),
+      ...(link && { link: { ...link } })
     };
   }
 
@@ -495,19 +546,6 @@ const isDrawing = (value: unknown): value is Drawing => {
     typeof d.thumbnail === "string" &&
     d.thumbnail.startsWith("data:image/png;base64,") &&
     [d.date, d.width, d.height, d.frames].every(Number.isFinite)
-  );
-};
-
-const isDecor = (value: unknown): value is DecorDrawing => {
-  const d = value as Partial<DecorDrawing> | null;
-  return (
-    !!d &&
-    typeof d.id === "string" &&
-    typeof d.date === "string" &&
-    Array.isArray(d.frames) &&
-    d.frames.every(
-      (f) => typeof f === "string" && f.startsWith("data:image/png;base64,")
-    )
   );
 };
 

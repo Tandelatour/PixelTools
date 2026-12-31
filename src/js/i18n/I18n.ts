@@ -434,7 +434,23 @@ const french: Record<string, string> = {
   " tiles, pixels per tile: ": " cases, pixels par case : ",
   "The world, its zones, and every image of the game to redraw.":
     "Le monde, ses zones, et toutes les images du jeu à redessiner.",
-  "Save the drawing": "Enregistrer le dessin",
+  "Version before": "Version d'avant",
+  "Bring the decor back as it was when you opened it":
+    "Remettre le décor comme il était quand tu l’as ouvert",
+  "Bring the element back as it was when you opened it":
+    "Remettre l’élément comme il était quand tu l’as ouvert",
+  "Version before put back. The retouch is in the gallery.":
+    "Version d’avant remise. Ta retouche reste dans la galerie.",
+  "Saved in the library by itself.":
+    "S’enregistre tout seul dans la bibliothèque.",
+  "In library": "Bibliothèque",
+  "Not in the library": "Pas dans la bibliothèque",
+  "Not saved in the library.": "Pas enregistré dans la bibliothèque.",
+  "Its layer was renamed or deleted.": "Son calque a été renommé ou supprimé.",
+  "The size of the drawing changed.": "La taille du dessin a changé.",
+  "The library could not be saved.": "L’enregistrement a échoué.",
+  "This decor is no longer in the library.":
+    "Ce décor n’est plus dans la bibliothèque.",
   "Pick a decor": "Choisissez un décor",
   "Back to the model": "Revenir au modèle",
   "Download the PNG": "Télécharger le PNG",
@@ -442,11 +458,8 @@ const french: Record<string, string> = {
   Redrawn: "Refait",
   "Redrawn: ": "Refaits : ",
   "In the editor: ": "Dans l'éditeur : ",
-  "Drawing saved: ": "Dessin enregistré : ",
   "The decor library could not be opened.":
     "La bibliothèque des décors n'a pas pu s'ouvrir.",
-  "The sprite in the editor is not this decor: open it again.":
-    "Le sprite de l'éditeur n'est pas ce décor : ouvrez-le à nouveau.",
   "Forget the drawing of this decor? It will be to redraw again.":
     "Oublier le dessin de ce décor ? Il sera de nouveau à refaire.",
   Library: "Bibliothèque",
@@ -466,10 +479,7 @@ const french: Record<string, string> = {
   "Stop editing this element": "Arrêter de modifier cet élément",
   "Export the library": "Exporter la bibliothèque",
   "Duplicate and edit the copy": "Dupliquer et modifier la copie",
-  "Save the element you are editing to the library":
-    "Enregistrer dans la bibliothèque l'élément en cours de retouche",
   "Export the whole library": "Exporter toute la bibliothèque",
-  "Saved to the library: ": "Enregistré dans la bibliothèque : ",
   "Export library": "Exporter la bibliothèque",
   "Procreate pack": "Pack Procreate",
   "Download this palette for Procreate (.swatches)":

@@ -72,6 +72,7 @@ export type EventArgs = {
   PISKEL_SAVED: [];
   BEFORE_NEW_DRAWING: [];
   NEW_DRAWING: [storeNow: boolean];
+  LIBRARY_LINK_CHANGED: [];
   DRAWING_STATUS_CHANGED: [status: "saved" | "pending" | "failed"];
   BEFORE_SAVING_PISKEL: [];
   AFTER_SAVING_PISKEL: [];
@@ -180,6 +181,7 @@ export const Events: { [K in EventName]: K } = {
    * Fired when the sprite in the editor gets saved in the collection, or
    * waits for it
    */
+  LIBRARY_LINK_CHANGED: "LIBRARY_LINK_CHANGED",
   DRAWING_STATUS_CHANGED: "DRAWING_STATUS_CHANGED",
   /**
    * Fired when a save action starts

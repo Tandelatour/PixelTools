@@ -94,9 +94,11 @@ one file. A character editor can later build characters from it.
   first save a new one made from it, over a body seen from that side. An
   element not seen from there (eyes from the back) says so.
 - `character-library.panel-save` While an opened element's layer is in the
-  sprite, a banner on top of the panel names it ("Category – Name") with
-  "Save", which saves it back to the library keeping its category, name and
-  anchors, and "Done", which ends the edit and hides the banner. In "Edit"
+  sprite, it saves itself back to the library with each save of the drawing
+  (`save-and-storage.library-link`), keeping its category, name and anchors.
+  A banner on top of the panel names it ("Category – Name"), with "Version
+  before" (`save-and-storage.library-restore`) and "Done", which ends the
+  edit: the drawing stays, no longer tied to the library. In "Edit"
   mode, the "Export the library" button downloads
   `bibliotheque-personnage.zip`: the importable `bibliotheque-personnage.json`,
   a sheet `bibliotheque-personnage-planche.png` (a row per category, a 32×48

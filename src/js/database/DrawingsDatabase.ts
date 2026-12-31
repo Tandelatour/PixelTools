@@ -1,3 +1,4 @@
+import type { LibraryLink } from "@/model/library/LibraryLink";
 import { assertInitialized } from "@/utils/core";
 
 const DB_NAME = "PixelToolsDrawings";
@@ -16,6 +17,8 @@ export type DrawingInfo = {
   frames: number;
   /** The first frame, as a PNG data URL at its real size. */
   thumbnail: string;
+  /** The library piece or the decor it retouches. */
+  link?: LibraryLink;
 };
 
 /** A drawing with its content, as in a .piskel file. */

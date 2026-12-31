@@ -30,6 +30,18 @@ closed tabs, and never lose changes silently.
 - `save-and-storage.new-keeps-old` Whatever opens another sprite (a preset,
   a file, a backup, a library piece) starts a new drawing: the one that was
   open stays in the collection, so there is no confirmation.
+- `save-and-storage.library-link` A drawing opened from the character library
+  or the decor library is saved there too, by itself, each time it changes. A
+  button beside its name says so and opens the library. The drawing stays tied
+  to the library when it is opened again from the gallery or on another
+  device; a copy of it is not.
+- `save-and-storage.library-problem` The library keeps its last version, and a
+  message says why, when the drawing can't go there: more than 12 colors for
+  a piece, an empty layer, its layer renamed or deleted, another size (except
+  for a map).
+- `save-and-storage.library-restore` "Version before" puts the library back as
+  it was when the drawing was opened from it, and opens that version. The
+  retouch stays in the gallery, no longer tied to the library.
 - `save-and-storage.adoption` The first time, the sprites saved in the
   browser by older versions, and the last automatic backup, join the
   collection.

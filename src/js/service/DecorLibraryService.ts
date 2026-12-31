@@ -63,8 +63,6 @@ export class DecorLibraryService {
   database: DecorDatabase;
   sources: DecorSource[];
   ready_: Promise<void> | null = null;
-  /** The decor last opened in the editor, to save the drawing back. */
-  opened: string | null = null;
 
   constructor(
     database: DecorDatabase = new DecorDatabase(),
