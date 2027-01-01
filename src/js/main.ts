@@ -61,6 +61,7 @@ import { createCharacterRolesPalette } from "./service/palette/CharacterRolesPal
 import { createMapPalette } from "./service/palette/MapPalette";
 import { CharacterLibraryService } from "./service/CharacterLibraryService";
 import { DecorLibraryService } from "./service/DecorLibraryService";
+import { DriveSyncService } from "./service/DriveSyncService";
 import { LibrarySync } from "./service/LibrarySync";
 import { CurrentColorsPalette } from "./service/palette/CurrentColorsPalette";
 import { PaletteImportService } from "./service/palette/PaletteImportService";
@@ -220,6 +221,8 @@ function init(): void {
   // Opened lazily: IndexedDB is only touched when the library is used.
   app.characterLibraryService = new CharacterLibraryService();
   app.decorLibraryService = new DecorLibraryService();
+  app.driveSyncService = new DriveSyncService(app.decorLibraryService);
+  app.driveSyncService.init();
 
   const dialogsController = new DialogsController(piskelController);
   app.dialogsController = dialogsController;

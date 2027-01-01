@@ -137,6 +137,7 @@ export class LibrarySync {
         ...link.before,
         date: new Date().toISOString()
       });
+      this.decors.onChange?.(link.id, false);
     }
   }
 

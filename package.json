@@ -22,7 +22,7 @@
   "main": "./dest/prod/index.html",
   "scripts": {
     "prepare": "husky",
-    "build": "npm run build:sprites && vite build && node scripts/partials.js && node scripts/service-worker.js",
+    "build": "npm run build:sprites && vite build && node scripts/partials.js && node scripts/drive-relay.js && node scripts/service-worker.js",
     "build:sprites": "node scripts/sprite.js",
     "start": "npm run build && node scripts/serve.js",
     "start:pwa": "npm run build && node scripts/serve.js --pwa",

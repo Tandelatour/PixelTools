@@ -25,6 +25,7 @@
 }
 
 .decor-library-toolbar,
+.decor-library-drive,
 .decor-library-actions {
   display: flex;
   gap: 8px;
@@ -36,6 +37,11 @@
   color: var(--highlight-color);
 }
 
+.decor-library-drive [hidden] {
+  display: none;
+}
+
+.decor-library-drive-status,
 .decor-library-opened,
 .decor-library-selection {
   flex: 1;

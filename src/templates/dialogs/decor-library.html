@@ -10,12 +10,21 @@
         <span class="decor-library-opened" data-test-id="decor-library-opened"></span>
         <button type="button" class="button decor-library-restore" data-test-id="decor-library-restore" title="Bring the decor back as it was when you opened it" hidden>Version before</button>
       </div>
+      <form class="decor-library-drive" data-test-id="decor-library-drive">
+        <span class="decor-library-drive-status" data-test-id="decor-library-drive-status"></span>
+        <input class="textfield decor-library-drive-login" type="email" name="username" autocomplete="username" placeholder="Drive e-mail" hidden disabled required>
+        <input class="textfield decor-library-drive-login" type="password" name="password" autocomplete="current-password" placeholder="Drive password" hidden disabled required>
+        <input class="textfield decor-library-drive-code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" hidden>
+        <button type="submit" class="button decor-library-drive-button" data-test-id="decor-library-drive-button">Connect to the drive</button>
+        <button type="button" class="button decor-library-drive-logout" data-test-id="decor-library-drive-logout" hidden>Log out</button>
+      </form>
       <div class="decor-library-list" data-test-id="decor-library-list"></div>
       <div class="decor-library-legend" data-test-id="decor-library-legend" hidden></div>
       <div class="decor-library-actions">
         <span class="decor-library-selection" data-test-id="decor-library-selection">Pick a decor</span>
         <button type="button" class="button decor-library-reset" data-test-id="decor-library-reset" disabled>Back to the model</button>
         <button type="button" class="button decor-library-download" data-test-id="decor-library-download" disabled>Download the PNG</button>
+        <button type="button" class="button decor-library-retouch" data-test-id="decor-library-retouch" title="Start from the image of the game instead of a blank page" disabled>Start from the image</button>
         <button type="button" class="button button-primary decor-library-open" data-test-id="decor-library-open" disabled>Open</button>
       </div>
     </div>

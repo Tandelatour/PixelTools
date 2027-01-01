@@ -10,6 +10,7 @@ import {
   type DecorLibraryService,
   loadFrames
 } from "@/service/DecorLibraryService";
+import type { DriveStatus, DriveSyncService } from "@/service/DriveSyncService";
 import { COSYRPG_V4_PALETTE_ID } from "@/service/palette/CosyRpgPaletteV4";
 import { MAP_PALETTE_ID } from "@/service/palette/MapPalette";
 import { selectPalette } from "@/service/palette/selectPalette";
@@ -19,6 +20,15 @@ import { UserSettings } from "@/utils/UserSettings";
 import { assertInitialized } from "@/utils/core";
 import { AbstractDialogController } from "./AbstractDialogController";
 import { notify } from "./CharacterLibraryController";
+
+const DRIVE_LABELS: Record<DriveStatus, string> = {
+  off: "Drive: not connected. Your drawings stay on this device.",
+  code: "Drive: type the code of your authentication app.",
+  syncing: "Drive: saving…",
+  synced: "Drive: everything is saved.",
+  offline: "Drive: not reachable. The drawings will leave later.",
+  failed: "Drive: something could not be saved. Try again."
+};
 
 const STATUS_LABELS = {
   todo: "To redraw",
@@ -69,7 +79,94 @@ export class DecorLibraryController extends AbstractDialogController {
     this.addEventListener(this.el_(".decor-library-download"), "click", () =>
       this.onDownload_()
     );
-    this.refresh_();
+    this.addEventListener(this.el_(".decor-library-retouch"), "click", () =>
+      this.onOpen_(true)
+    );
+    this.addEventListener(
+      this.el_(".decor-library-drive"),
+      "submit",
+      (event: Event) => {
+        event.preventDefault();
+        this.onDrive_();
+      }
+    );
+    this.addEventListener(
+      this.el_(".decor-library-drive-logout"),
+      "click",
+      () => this.drive_().logout()
+    );
+    this.drive_().onStatus = (received) => {
+      this.renderDrive_();
+      if (received) {
+        this.refresh_();
+      }
+    };
+    this.renderDrive_();
+    this.refresh_().then(() => this.drive_().sync());
+  }
+
+  destroy(): void {
+    this.drive_().onStatus = null;
+    super.destroy();
+  }
+
+  drive_(): DriveSyncService {
+    return assertInitialized(app.driveSyncService, "driveSyncService");
+  }
+
+  renderDrive_(): void {
+    const { status } = this.drive_();
+    this.el_(".decor-library-drive-status").textContent = I18n.t(
+      DRIVE_LABELS[status]
+    );
+    const connected = status !== "off" && status !== "code";
+    this.el_(".decor-library-drive-button").textContent = I18n.t(
+      connected ? "Update now" : "Connect to the drive"
+    );
+    this.el_(".decor-library-drive-logout").hidden = !connected;
+    if (connected) {
+      this.showLogin_(false);
+    }
+    this.el_(".decor-library-drive-code").hidden = status !== "code";
+  }
+
+  logins_(): HTMLInputElement[] {
+    return [
+      ...document.querySelectorAll<HTMLInputElement>(
+        "#dialog-container .decor-library-drive-login"
+      )
+    ];
+  }
+
+  showLogin_(visible: boolean): void {
+    this.logins_().forEach((input) => {
+      input.hidden = !visible;
+      input.disabled = !visible;
+      if (!visible) {
+        input.value = "";
+      }
+    });
+  }
+
+  /** The form: show the fields, then log in; once connected, synchronize. */
+  async onDrive_(): Promise<void> {
+    const drive = this.drive_();
+    if (drive.status !== "off" && drive.status !== "code") {
+      await drive.sync();
+      return;
+    }
+    const [user, password] = this.logins_();
+    if (user.hidden) {
+      this.showLogin_(true);
+      user.focus();
+      return;
+    }
+    const code = this.el_(".decor-library-drive-code") as HTMLInputElement;
+    const error = await drive.login(user.value, password.value, code.value);
+    code.value = "";
+    if (error) {
+      notify(I18n.t(error));
+    }
   }
 
   el_(selector: string): HTMLElement {
@@ -173,6 +270,11 @@ export class DecorLibraryController extends AbstractDialogController {
       entry?.status !== "done";
     (this.el_(".decor-library-download") as HTMLButtonElement).disabled =
       entry?.status !== "done";
+    (this.el_(".decor-library-retouch") as HTMLButtonElement).disabled =
+      !entry ||
+      entry.status === "done" ||
+      entry.map !== undefined ||
+      DecorLibrary.scale(entry) !== 1;
     this.renderLegend_(entry?.map !== undefined);
     this.el_(".decor-library-selection").textContent = entry?.map
       ? entry.name +
@@ -217,7 +319,7 @@ export class DecorLibraryController extends AbstractDialogController {
     });
   }
 
-  async onOpen_(): Promise<void> {
+  async onOpen_(fromModel = false): Promise<void> {
     const entry = this.selected;
     if (!entry) {
       return;
@@ -225,7 +327,9 @@ export class DecorLibraryController extends AbstractDialogController {
     const model = await loadFrames(entry.frames);
     const drawing = entry.drawing
       ? await loadFrames(entry.drawing.frames)
-      : null;
+      : fromModel
+        ? model.map((frame) => frame.clone())
+        : null;
     this.piskelController.setPiskel(createDecorPiskel(entry, model, drawing), {
       newDrawing: "asIs"
     });

@@ -52,6 +52,15 @@ Le détail est dans [specs/studio.md](specs/studio.md).
   iPad au stylet, sur téléphone et sans connexion.
 - Une collection de dessins enregistrée toute seule sur l'appareil.
 
+### 5. Le lien avec le drive — prêt (2027-01-01)
+
+- Les décors redessinés se rangent tout seuls dans `CosyRPG/Graphismes`, sur
+  le drive (Seafile). Le détail est dans
+  [specs/decor-library.md](specs/decor-library.md).
+- Le drive refuse les demandes d'un autre site : `src/server/drive.php` fait
+  le relais. Il faut donc que l'hébergement du site exécute le PHP (8.1 ou plus).
+- `cosyrpg/Tools/Dessins32/recevoir.js` met les dessins reçus dans le jeu.
+
 ### Plus tard : le serveur
 
 - Un serveur sur le VPS, avec des comptes, pour partager la même

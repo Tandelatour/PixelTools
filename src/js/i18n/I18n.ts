@@ -451,6 +451,29 @@ const french: Record<string, string> = {
   "The library could not be saved.": "L’enregistrement a échoué.",
   "This decor is no longer in the library.":
     "Ce décor n’est plus dans la bibliothèque.",
+  "Drive: not connected. Your drawings stay on this device.":
+    "Drive : pas connecté. Tes dessins restent sur cet appareil.",
+  "Drive: type the code of your authentication app.":
+    "Drive : tape le code de ton application de sécurité.",
+  "Drive: saving…": "Drive : enregistrement…",
+  "Drive: everything is saved.": "Drive : tout est enregistré.",
+  "Drive: not reachable. The drawings will leave later.":
+    "Drive : pas joignable. Les dessins partiront plus tard.",
+  "Drive: something could not be saved. Try again.":
+    "Drive : un dessin n’a pas pu être enregistré. Réessaie.",
+  "Connect to the drive": "Se connecter au drive",
+  "Update now": "Mettre à jour",
+  "Log out": "Se déconnecter",
+  "Drive e-mail": "E-mail du drive",
+  "Drive password": "Mot de passe du drive",
+  "6-digit code": "Code à 6 chiffres",
+  "Wrong e-mail or password.": "E-mail ou mot de passe incorrect.",
+  "The drive can't be reached.": "Le drive ne répond pas.",
+  "The folder CosyRPG/Graphismes is not on this drive.":
+    "Le dossier CosyRPG/Graphismes n’est pas sur ce drive.",
+  "Start from the image": "Partir de l’image",
+  "Start from the image of the game instead of a blank page":
+    "Commencer avec l’image du jeu au lieu d’une page vide",
   "Pick a decor": "Choisissez un décor",
   "Back to the model": "Revenir au modèle",
   "Download the PNG": "Télécharger le PNG",

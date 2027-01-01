@@ -24,7 +24,8 @@ const EXCLUDED = [
   /\.map$/,
   /^js\/piskel-packaged-\d/,
   /^piskelapp-partials\//,
-  /^sw\.js$/
+  /^sw\.js$/,
+  /\.php$/
 ];
 
 function walk(dir) {

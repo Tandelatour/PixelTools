@@ -63,24 +63,40 @@ const crop = (png, rect) => {
   return out;
 };
 
+/** Several 32 px tiles drawn together, row by row (null: an empty place). */
+const assemble = (rows) => {
+  const out = new PNG({ width: rows[0].length * 32, height: rows.length * 32 });
+  rows.forEach((row, y) =>
+    row.forEach((file, x) => {
+      if (file) {
+        const tile = PNG.sync.read(fs.readFileSync(path.join(art, file)));
+        PNG.bitblt(tile, out, 0, 0, 32, 32, x * 32, y * 32);
+      }
+    })
+  );
+  return out;
+};
+
 const main = () => {
   const { elements } = JSON.parse(fs.readFileSync(LIST, "utf8"));
   const fromGame = fs.existsSync(art);
   fs.mkdirSync(COPIES, { recursive: true });
   const seen = new Set();
   const out = elements.map((el) => {
-    const id = slug(el.category) + "/" + slug(el.name);
+    const id = el.id ?? slug(el.category) + "/" + slug(el.name);
     if (seen.has(id)) {
       throw new Error("Two decors are named " + id);
     }
     seen.add(id);
-    const frames = expand(el.frames).map((file, index) => {
+    const frames = expand(el.frames ?? [el.sheet]).map((file, index) => {
       const copy = path.join(
         COPIES,
         id.replace("/", "--") + "-" + index + ".png"
       );
       if (el.map) {
         fs.copyFileSync(path.join(ROOT, "misc/decors", file), copy);
+      } else if (el.sheet && fromGame) {
+        fs.writeFileSync(copy, PNG.sync.write(assemble(el.sheet)));
       } else if (fromGame) {
         const source = path.join(art, file);
         const png = crop(PNG.sync.read(fs.readFileSync(source)), el.rect);
@@ -97,7 +113,8 @@ const main = () => {
     return {
       id,
       category: el.category,
-      name: el.name,
+      name: el.old ? el.name + " (avant la 0.13)" : el.name,
+      ...(el.old ? { old: true } : {}),
       ppu: el.ppu,
       ...(el.map ? { map: el.map } : {}),
       width,

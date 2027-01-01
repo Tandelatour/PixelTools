@@ -44,6 +44,8 @@ export type DecorSource = {
    * tile, in the colors of MapLegend.
    */
   map?: number;
+  /** No longer in the game: shown only when it was redrawn. */
+  old?: boolean;
   width: number;
   height: number;
   /** One PNG data URL per image of the animation. */
@@ -111,6 +113,7 @@ export const DecorLibrary = {
         };
         return { entry, index };
       })
+      .filter(({ entry }) => !entry.old || entry.drawing)
       .sort(
         (a, b) =>
           order(a.entry.category) - order(b.entry.category) || a.index - b.index

@@ -63,6 +63,8 @@ export class DecorLibraryService {
   database: DecorDatabase;
   sources: DecorSource[];
   ready_: Promise<void> | null = null;
+  /** Told when the user saves or forgets a drawing. */
+  onChange: ((id: string, removed: boolean) => void) | null = null;
 
   constructor(
     database: DecorDatabase = new DecorDatabase(),
@@ -122,6 +124,7 @@ export class DecorLibraryService {
     };
     await this.init();
     await this.database.put(drawing);
+    this.onChange?.(id, false);
     return drawing;
   }
 
@@ -129,5 +132,6 @@ export class DecorLibraryService {
   async remove(id: string): Promise<void> {
     await this.init();
     await this.database.delete(id);
+    this.onChange?.(id, true);
   }
 }
